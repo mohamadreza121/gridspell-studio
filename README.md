@@ -53,3 +53,5 @@ The included icons are placeholders. Replace them with your final GridSpell expo
 ## First document to read
 
 `docs/phase-1/00-PHASE-1-INDEX.md`
+
+See the [self-service workspace setup](docs/setup/SELF-SERVICE-WORKSPACE.md) for Supabase email verification and deployment.

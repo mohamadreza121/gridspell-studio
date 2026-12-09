@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { guestClaimAge, guestClaimCookie, guestClaimHash, guestClaimToken } from "@/features/requests/guest-claim";
+import { createClient } from "@/lib/supabase/server";
 import {
   backgroundOptions,
   buttonEffects,
@@ -129,31 +131,24 @@ function getEstimatedValue(input: { estimateLow?: number; estimateHigh?: number 
   return null;
 }
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > MAX_BODY_BYTES) {
     return jsonError("The submitted form is too large.", 413);
   }
 
-  const fingerprint = getRequestFingerprint(request);
-  const ipLimit = await consumeRateLimit({
-    namespace: "lead-ip",
-    identifier: fingerprint,
-    limit: 5,
-    windowSeconds: 15 * 60,
-    blockSeconds: 60 * 60
-  });
-
-  if (!ipLimit.allowed) {
-    return jsonError(
-      "Too many project inquiries were submitted from this connection. Please try again later.",
-      429,
-      ipLimit.retryAfterSeconds
-    );
-  }
-
   try {
-    const requestBody = await request.json();
+    const rawBody = await request.text();
+    if (Buffer.byteLength(rawBody) > MAX_BODY_BYTES) {
+      return jsonError("The submitted form is too large.", 413);
+    }
+
+    let requestBody: unknown;
+    try {
+      requestBody = JSON.parse(rawBody);
+    } catch {
+      return jsonError("The project brief is not valid.", 400);
+    }
     const parsed = leadSubmissionSchema.safeParse(requestBody);
 
     if (!parsed.success) {
@@ -181,9 +176,67 @@ export async function POST(request: Request) {
       );
     }
 
+    const experienceSelection = getExperienceSelection(request);
+    const projectIntakeDetails = buildProjectIntakeDetails(lead);
+    const messageBlocks = [lead.message];
+
+    if (projectIntakeDetails) {
+      messageBlocks.push(`${INTAKE_DETAILS_MARKER}\n${projectIntakeDetails}`);
+    }
+
+    if (experienceSelection) {
+      messageBlocks.push(`Experience Lab selection:\n${experienceSelection}`);
+    }
+
+    const messageForStorage = messageBlocks.join("\n\n");
+    const estimatedValue = getEstimatedValue(lead);
+
+    if (lead.workspace) {
+      const supabase = await createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return jsonError("Sign in again to submit your request.", 401);
+
+      const { data: requestId, error } = await supabase.rpc("submit_workspace_request", {
+        p_organization_id: lead.workspace.organizationId,
+        p_request_key: lead.workspace.requestKey,
+        p_project_type: lead.projectType,
+        p_budget_range: lead.budget,
+        p_timeline: lead.timeline || lead.pricingTimeline || null,
+        p_message: messageForStorage,
+        p_estimated_value: estimatedValue
+      });
+
+      if (error?.code === "42501") return jsonError(error.message, 403);
+      if (error?.code === "22023") return jsonError(error.message, 400);
+      if (error?.code === "PT429") return jsonError(error.message, 429);
+      if (error || !requestId) {
+        console.error("Workspace request failed:", error?.code);
+        return jsonError("Your request could not be saved. Please try again.", 503);
+      }
+
+      return NextResponse.json({ ok: true, requestId }, { status: 201 });
+    }
+
+    const fingerprint = getRequestFingerprint(request);
+    const ipLimit = await consumeRateLimit({
+      namespace: "lead-ip",
+      identifier: fingerprint,
+      limit: 5,
+      windowSeconds: 15 * 60,
+      blockSeconds: 60 * 60
+    });
+
+    if (!ipLimit.allowed) {
+      return jsonError(
+        "Too many project inquiries were submitted from this connection. Please try again later.",
+        429,
+        ipLimit.retryAfterSeconds
+      );
+    }
+
     const emailLimit = await consumeRateLimit({
       namespace: "lead-email",
-      identifier: lead.email,
+      identifier: lead.email.toLowerCase(),
       limit: 3,
       windowSeconds: 60 * 60,
       blockSeconds: 6 * 60 * 60
@@ -211,21 +264,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const experienceSelection = getExperienceSelection(request);
-    const projectIntakeDetails = buildProjectIntakeDetails(lead);
-    const messageBlocks = [lead.message];
-
-    if (projectIntakeDetails) {
-      messageBlocks.push(`${INTAKE_DETAILS_MARKER}\n${projectIntakeDetails}`);
-    }
-
-    if (experienceSelection) {
-      messageBlocks.push(`Experience Lab selection:\n${experienceSelection}`);
-    }
-
-    const messageForStorage = messageBlocks.join("\n\n");
-    const estimatedValue = getEstimatedValue(lead);
-
+    const claimToken = guestClaimToken(request.cookies.get(guestClaimCookie)?.value);
     const admin = createAdminClient();
     const { data, error } = await admin
       .from("leads")
@@ -239,7 +278,8 @@ export async function POST(request: Request) {
         timeline: lead.timeline || lead.pricingTimeline || null,
         message: messageForStorage,
         estimated_value: estimatedValue,
-        source: "website"
+        source: "website",
+        guest_claim_hash: guestClaimHash(claimToken)
       })
       .select("id")
       .single();
@@ -297,7 +337,16 @@ export async function POST(request: Request) {
     }
 
     await Promise.allSettled(emailJobs);
-    return NextResponse.json({ ok: true }, { status: 201 });
+    const response = NextResponse.json({ ok: true }, { status: 201 });
+    response.cookies.set(guestClaimCookie, claimToken, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+      path: "/",
+      maxAge: guestClaimAge
+    });
+
+    return response;
   } catch (error) {
     console.error(error);
     return jsonError("The form is temporarily unavailable. Please try again.", 503);

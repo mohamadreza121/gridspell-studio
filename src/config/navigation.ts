@@ -8,11 +8,13 @@ export const marketingNavigation = [
 ] as const;
 export const clientNavigation = [
   { label: "Overview", href: "/portal" },
+  { label: "Requests", href: "/portal/requests" },
   { label: "Projects", href: "/portal/projects" },
   { label: "Tasks", href: "/portal/tasks" },
   { label: "Approvals", href: "/portal/approvals" },
   { label: "Files", href: "/portal/files" },
   { label: "Messages", href: "/portal/messages" },
+  { label: "Proposals", href: "/portal/proposals" },
   { label: "Billing", href: "/portal/billing" },
   { label: "Support", href: "/portal/support" }
 ] as const;

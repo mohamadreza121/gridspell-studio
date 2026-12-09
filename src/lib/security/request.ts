@@ -1,6 +1,6 @@
 import "server-only";
 
-export function getClientIp(request: Request) {
+export function getClientIp(request: { headers: Pick<Headers, "get"> }) {
   const headers = request.headers;
   const forwarded = headers.get("x-forwarded-for");
 

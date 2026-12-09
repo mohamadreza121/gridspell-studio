@@ -809,10 +809,27 @@ export async function createProposalAction(formData: FormData) {
   }
 
   const supabase = await createClient();
+  let organizationId = organizationValue;
+  if (leadValue) {
+    const { data: lead, error } = await supabase.from("leads").select("organization_id").eq("id", leadValue).maybeSingle();
+    if (error || !lead) redirect(withMessage("/admin/proposals", "error", "The selected request could not be found."));
+    if (lead.organization_id && organizationId && organizationId !== lead.organization_id) {
+      redirect(withMessage("/admin/proposals", "error", "Use the workspace from the selected request."));
+    }
+    organizationId = lead.organization_id ?? organizationId;
+  }
+  if (projectValue) {
+    const { data: project, error } = await supabase.from("projects").select("organization_id").eq("id", projectValue).maybeSingle();
+    if (error || !project || (organizationId && project.organization_id !== organizationId)) {
+      redirect(withMessage("/admin/proposals", "error", "Select a project in the same workspace."));
+    }
+    organizationId = project.organization_id ?? organizationId;
+  }
+
   const { data, error } = await supabase
     .from("proposals")
     .insert({
-      organization_id: organizationValue,
+      organization_id: organizationId,
       lead_id: leadValue,
       project_id: projectValue,
       title: title.data,
@@ -830,7 +847,7 @@ export async function createProposalAction(formData: FormData) {
     action: "proposal_created",
     entityType: "proposal",
     entityId: data.id,
-    organizationId: organizationValue,
+    organizationId,
     projectId: projectValue,
     metadata: { title: title.data }
   });
@@ -920,7 +937,7 @@ export async function deleteProposalItemAction(formData: FormData) {
   const returnTo = proposalId.success ? `/admin/proposals/${proposalId.data}` : "/admin/proposals";
   if (!proposalId.success || !itemId.success) redirect(withMessage(returnTo, "error", "Invalid proposal item."));
   const supabase = await createClient();
-  const { error } = await supabase.from("proposal_items").delete().eq("id", itemId.data);
+  const { error } = await supabase.from("proposal_items").delete().eq("id", itemId.data).eq("proposal_id", proposalId.data);
   if (error) redirect(withMessage(returnTo, "error", error.message));
   await logActivity({
     actorId: viewer.userId,

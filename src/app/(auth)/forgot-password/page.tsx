@@ -18,9 +18,9 @@ export default async function ForgotPasswordPage({ searchParams }: Props) {
       <p className="mt-8 text-xs uppercase tracking-[0.34em] text-[#8be9ff]">
         Account recovery
       </p>
-      <h2 className="mt-5 font-display text-4xl font-semibold tracking-[-0.055em]">
+      <h1 className="mt-5 font-display text-4xl font-semibold tracking-[-0.055em]">
         Reset your password.
-      </h2>
+      </h1>
       <p className="mt-4 text-sm leading-7 text-white/42">
         Enter the email address connected to your GridSpell workspace.
       </p>

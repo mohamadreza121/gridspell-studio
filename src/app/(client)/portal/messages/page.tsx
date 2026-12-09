@@ -7,6 +7,7 @@ import {
   PortalPanel,
   formatDateTime
 } from "@/components/portal/PortalUi";
+import { WorkspaceLink } from "@/components/workspace/WorkspaceUi";
 import { sendProjectMessageAction } from "@/features/portal/actions";
 import { getPortalMessages } from "@/features/portal/data";
 
@@ -23,13 +24,14 @@ export default async function PortalMessagesPage({ searchParams }: Props) {
       <PortalPageHeader
         eyebrow="Client portal"
         title="Messages"
-        description="Keep project communication attached to the correct workspace instead of scattered across email threads."
+        description="Open the conversation for a delivery project."
+        action={<WorkspaceLink href="/portal/requests">Request conversations</WorkspaceLink>}
       />
       <FlashMessage error={query.error} message={query.message} />
 
       {data.projects.length === 0 || !data.selectedProject ? (
         <div className="mt-10">
-          <EmptyState title="No project conversation yet" text="A message thread becomes available when a project is assigned." />
+          <EmptyState title="No project conversation yet" text="You can message GridSpell from a request while your project is being scoped." href="/portal/requests" linkLabel="View requests" />
         </div>
       ) : (
         <div className="mt-9 grid gap-5 xl:grid-cols-[280px_1fr]">

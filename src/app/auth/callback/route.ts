@@ -1,30 +1,44 @@
 import { NextResponse } from "next/server";
+import { getSiteUrl } from "@/lib/env";
+import { accountPath, portalDestination } from "@/features/auth/destination";
+import { finishWorkspaceSignIn } from "@/features/auth/session";
 import { createClient } from "@/lib/supabase/server";
-
-function safeNextPath(value: string | null) {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/portal";
-  return value;
-}
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  const siteUrl = getSiteUrl();
   const code = url.searchParams.get("code");
-  const next = safeNextPath(url.searchParams.get("next"));
+  const tokenHash = url.searchParams.get("token_hash");
+  const requestedNext = url.searchParams.get("next");
+  const next = portalDestination(requestedNext);
 
-  if (!code) {
-    return NextResponse.redirect(
-      new URL("/login?error=The%20authentication%20link%20is%20invalid", url.origin)
-    );
+  if (tokenHash) {
+    const verifyUrl = new URL("/auth/verify", siteUrl);
+    verifyUrl.search = new URLSearchParams({ token_hash: tokenHash, next }).toString();
+    const response = NextResponse.redirect(verifyUrl);
+    response.headers.set("Referrer-Policy", "no-referrer");
+    response.headers.set("Cache-Control", "no-store");
+    return response;
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
-
-  if (error) {
-    return NextResponse.redirect(
-      new URL(`/login?error=${encodeURIComponent(error.message)}`, url.origin)
-    );
+  if (code) {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error && data.user) {
+      const destination =
+        requestedNext === "/update-password"
+          ? requestedNext
+          : await finishWorkspaceSignIn(supabase, data.user, next);
+      return NextResponse.redirect(new URL(destination, siteUrl));
+    }
   }
 
-  return NextResponse.redirect(new URL(next, url.origin));
+  return NextResponse.redirect(
+    new URL(
+      accountPath("/login", next, {
+        error: "The authentication link is invalid or has expired."
+      }),
+      siteUrl
+    )
+  );
 }

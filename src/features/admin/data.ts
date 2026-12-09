@@ -2,57 +2,48 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/supabase/auth";
+import { getWorkspaceRequests } from "@/features/requests/data";
+import type { RequestStatus } from "@/features/requests/model";
 
 function throwQueryError(error: { message: string } | null, context: string) {
   if (error) throw new Error(`${context}: ${error.message}`);
 }
 
+type StudioMetrics = {
+  activeProjects: number;
+  pipelineValue: number;
+  proposalsOpen: number;
+  awaitingReply: number;
+  balances: { currency: string; total: number }[];
+  pipeline: Partial<Record<RequestStatus, number>>;
+  intake: { week: string; total: number }[];
+};
+
 export async function getAdminDashboard() {
-  await requireStaff();
+  const viewer = await requireStaff();
+  const managesSales = viewer.staffRole !== "team_member";
   const supabase = await createClient();
-  const [
-    leadsResult,
-    projectsResult,
-    invoicesResult,
-    proposalsResult,
-    activitiesResult
-  ] = await Promise.all([
-    supabase.from("leads").select("id, status, estimated_value, created_at, name, company").order("created_at", { ascending: false }).limit(12),
-    supabase.from("projects").select("id, name, slug, status, progress, budget, updated_at, organizations(name)").order("updated_at", { ascending: false }).limit(8),
-    supabase.from("invoices").select("id, status, amount_due, amount_paid, currency"),
-    supabase.from("proposals").select("id, status, total, currency"),
-    supabase.from("activity_logs").select("id, action, entity_type, metadata, created_at, profiles(full_name), projects(name), organizations(name)").order("created_at", { ascending: false }).limit(12)
+
+  const [metrics, projects, activity, requests] = await Promise.all([
+    supabase.rpc("studio_dashboard_metrics"),
+    supabase.from("projects")
+      .select("id, name, slug, status, progress, updated_at, organizations(name)")
+      .in("status", ["planning", "active", "review"]).order("updated_at", { ascending: false }).limit(5),
+    supabase.from("activity_logs").select("id, action, created_at, profiles(full_name), projects(name), organizations(name)")
+      .order("created_at", { ascending: false }).limit(6),
+    managesSales ? getWorkspaceRequests({ studio: true, scope: "awaiting_reply", limit: 4 }) : []
   ]);
 
-  throwQueryError(leadsResult.error, "Unable to load leads");
-  throwQueryError(projectsResult.error, "Unable to load projects");
-  throwQueryError(invoicesResult.error, "Unable to load invoices");
-  throwQueryError(proposalsResult.error, "Unable to load proposals");
-  throwQueryError(activitiesResult.error, "Unable to load activity");
-
-  const leads = leadsResult.data ?? [];
-  const projects = projectsResult.data ?? [];
-  const invoices = invoicesResult.data ?? [];
-  const proposals = proposalsResult.data ?? [];
-  const pipelineValue = leads
-    .filter((lead) => !["won", "lost"].includes(lead.status))
-    .reduce((sum, lead) => sum + Number(lead.estimated_value ?? 0), 0);
-  const outstanding = invoices.reduce(
-    (sum, invoice) => sum + Math.max(0, Number(invoice.amount_due ?? 0) - Number(invoice.amount_paid ?? 0)),
-    0
-  );
+  throwQueryError(metrics.error, "Unable to load studio metrics");
+  throwQueryError(projects.error, "Unable to load projects");
+  throwQueryError(activity.error, "Unable to load activity");
 
   return {
-    leads,
-    projects,
-    activities: activitiesResult.data ?? [],
-    metrics: {
-      pipelineValue,
-      activeProjects: projects.filter((project) => ["planning", "active", "review"].includes(project.status)).length,
-      newLeads: leads.filter((lead) => lead.status === "new").length,
-      outstanding,
-      proposalsOpen: proposals.filter((proposal) => ["draft", "sent"].includes(proposal.status)).length
-    }
+    managesSales,
+    requests,
+    projects: projects.data ?? [],
+    activities: activity.data ?? [],
+    metrics: metrics.data as StudioMetrics
   };
 }
 
@@ -61,7 +52,7 @@ export async function getAdminLeads(status?: string) {
   const supabase = await createClient();
   let query = supabase
     .from("leads")
-    .select("id, name, email, company, phone, project_type, budget_range, timeline, message, source, status, estimated_value, assigned_to, next_follow_up_at, internal_notes, created_at, profiles(full_name)")
+    .select("id, name, email, company, phone, project_type, budget_range, timeline, message, source, status, estimated_value, assigned_to, next_follow_up_at, internal_notes, created_at, organization_id, profiles(full_name)")
     .order("created_at", { ascending: false });
   if (status && status !== "all") query = query.eq("status", status);
 
@@ -103,7 +94,7 @@ export async function getAdminProject(slug: string) {
   const [phasesResult, milestonesResult, tasksResult, membersResult, filesResult] = await Promise.all([
     supabase.from("project_phases").select("id, name, description, status, position, start_date, due_date").eq("project_id", project.id).order("position"),
     supabase.from("milestones").select("id, phase_id, title, description, status, due_date, requires_approval, approved_at").eq("project_id", project.id).order("due_date", { ascending: true }),
-    supabase.from("tasks").select("id, milestone_id, title, description, status, assigned_to, due_date, client_visible, completed_at, profiles(full_name)").eq("project_id", project.id).order("due_date", { ascending: true }),
+    supabase.from("tasks").select("id, milestone_id, title, description, status, assigned_to, due_date, client_visible, completed_at, profiles!tasks_assigned_to_fkey(full_name)").eq("project_id", project.id).order("due_date", { ascending: true }),
     supabase.from("project_members").select("user_id, role, profiles(full_name)").eq("project_id", project.id),
     supabase.from("files").select("id, file_name, folder, size_bytes, client_visible, created_at").eq("project_id", project.id).order("created_at", { ascending: false }).limit(10)
   ]);
@@ -147,21 +138,24 @@ export async function getAdminFiles(projectId?: string) {
   return { files, projects: projectsResult.data ?? [] };
 }
 
-export async function getAdminProposals() {
+export async function getAdminProposals(linkedLeadId?: string) {
   await requireStaff(["owner", "admin"]);
   const supabase = await createClient();
-  const [proposalsResult, organizationsResult, leadsResult, projectsResult] = await Promise.all([
+  const [proposalsResult, organizationsResult, leadsResult, projectsResult, linkedLead] = await Promise.all([
     supabase.from("proposals").select("id, organization_id, lead_id, project_id, title, status, subtotal, tax, total, currency, expires_at, accepted_at, created_at, organizations(name), projects(name), leads(name, company)").order("created_at", { ascending: false }),
     supabase.from("organizations").select("id, name").order("name"),
     supabase.from("leads").select("id, name, company").order("created_at", { ascending: false }).limit(100),
-    supabase.from("projects").select("id, name").order("name")
+    supabase.from("projects").select("id, name").order("name"),
+    linkedLeadId ? supabase.from("leads").select("id, name, company, organization_id, project_type").eq("id", linkedLeadId).maybeSingle() : null
   ]);
   throwQueryError(proposalsResult.error, "Unable to load proposals");
+  if (linkedLead?.error) throwQueryError(linkedLead.error, "Unable to load the linked request");
   return {
     proposals: proposalsResult.data ?? [],
     organizations: organizationsResult.data ?? [],
     leads: leadsResult.data ?? [],
-    projects: projectsResult.data ?? []
+    projects: projectsResult.data ?? [],
+    linkedLead: linkedLead?.data ?? null
   };
 }
 
@@ -171,7 +165,7 @@ export async function getAdminProposal(id: string) {
   if (!parsed) return null;
   const supabase = await createClient();
   const [proposalResult, itemsResult] = await Promise.all([
-    supabase.from("proposals").select("id, organization_id, lead_id, project_id, title, status, subtotal, tax, total, currency, public_token, expires_at, accepted_at, created_at, organizations(name), projects(name), leads(name, company)").eq("id", id).maybeSingle(),
+    supabase.from("proposals").select("id, organization_id, lead_id, project_id, title, status, subtotal, tax, total, currency, public_token, expires_at, accepted_at, client_decided_at, created_at, organizations(name), projects(name), leads(name, company)").eq("id", id).maybeSingle(),
     supabase.from("proposal_items").select("id, title, description, quantity, unit_price, optional, selected, position").eq("proposal_id", id).order("position")
   ]);
   throwQueryError(proposalResult.error, "Unable to load proposal");

@@ -98,6 +98,10 @@
     display: block;
   }
 
+  body:has([data-gridspell-workspace], [data-gridspell-auth]) > .tiny-phone-nav {
+    display: none;
+  }
+
   .tiny-phone-nav__input {
     position: fixed;
     left: -9999px;

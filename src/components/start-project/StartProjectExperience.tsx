@@ -1,8 +1,5 @@
-import Link from "next/link";
 import {
-  ArrowDown,
   ArrowRight,
-  ArrowUpRight,
   CheckCircle2,
   CircleDollarSign,
   Gauge,
@@ -17,6 +14,7 @@ import {
 import { Container } from "@/components/ui/Container";
 
 import { DeferredProjectBrief } from "./DeferredProjectBrief";
+import { StartProjectAccountActions } from "./StartProjectAccountActions";
 import styles from "./StartProjectExperience.module.css";
 import performanceStyles from "./StartProjectPerformance.module.css";
 
@@ -293,17 +291,10 @@ export function StartProjectExperience() {
               Turn the idea into a clear build plan.
             </h1>
             <p className="mt-7 max-w-2xl text-base leading-8 text-white/48 sm:text-lg sm:leading-9">
-              Share the business goal, package, budget range, timeline, and systems involved. GridSpell uses the brief to recommend a practical next step before anything is approved.
+              Choose what you want to build, send a brief, and follow the scope, proposal, and delivery in your own GridSpell workspace.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link href="#project-form" className={styles.primaryHeroAction}>
-                Build the brief <ArrowDown className="h-4 w-4" />
-              </Link>
-              <Link href="#project-route" className={styles.secondaryHeroAction}>
-                See the review path <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </div>
+            <StartProjectAccountActions />
 
             <div className="mt-10 grid grid-cols-3 gap-3 border-t border-white/[0.08] pt-6">
               {heroSignals.map((signal) => (
@@ -347,7 +338,7 @@ export function StartProjectExperience() {
               </h2>
             </div>
             <p className="max-w-3xl text-base leading-8 text-white/44 sm:text-lg sm:leading-9 xl:justify-self-end">
-              The questions are grouped by contact, scope, services, and business context. Existing pricing, demo, or Experience Lab selections stay attached automatically.
+              Use this form if you prefer to send a brief first. You can create an account with the same email in this browser to bring the request into your workspace.
             </p>
           </div>
 
