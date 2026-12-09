@@ -16,9 +16,9 @@ export default async function UpdatePasswordPage({ searchParams }: Props) {
   return (
     <div className="glass-panel rounded-[2rem] p-6 sm:p-8">
       <p className="text-xs uppercase tracking-[0.34em] text-[#8be9ff]">Security</p>
-      <h2 className="mt-5 font-display text-4xl font-semibold tracking-[-0.055em]">
+      <h1 className="mt-5 font-display text-4xl font-semibold tracking-[-0.055em]">
         Choose a new password.
-      </h2>
+      </h1>
       <p className="mt-4 text-sm leading-7 text-white/42">
         Use at least 12 characters and avoid reusing a password from another service.
       </p>

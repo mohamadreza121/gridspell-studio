@@ -1,7 +1,10 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { createClient } from "@/lib/supabase/server";
 import { requirePortalUser } from "@/lib/supabase/auth";
+import { getWorkspaceRequests } from "@/features/requests/data";
 
 export type PortalProject = {
   id: string;
@@ -42,7 +45,7 @@ function throwQueryError(error: { message: string } | null, label: string) {
   if (error) throw new Error(`${label}: ${error.message}`);
 }
 
-export async function getPortalContext(): Promise<PortalContext> {
+export const getPortalContext = cache(async (): Promise<PortalContext> => {
   const viewer = await requirePortalUser();
   const supabase = await createClient();
   const organizationIds = viewer.organizationMemberships.map(
@@ -65,10 +68,10 @@ export async function getPortalContext(): Promise<PortalContext> {
     viewer,
     organizations,
     workspaceLabel:
-      organizations[0]?.name ?? (viewer.staffRole ? "GridSpell operations" : null),
+      organizations.length > 1 ? `${organizations.length} workspaces` : organizations[0]?.name ?? (viewer.staffRole ? "GridSpell operations" : null),
     initials: makeInitials(viewer.fullName, viewer.email)
   };
-}
+});
 
 export function canContributeToProject(context: PortalContext, project: PortalProject) {
   if (context.viewer.staffRole) return true;
@@ -103,88 +106,54 @@ export async function getPortalProjects() {
 }
 
 export async function getPortalOverview() {
-  const projectData = await getPortalProjects();
-  const project =
-    projectData.projects.find((item) => item.status === "active") ??
-    projectData.projects[0] ??
-    null;
+  const [data, requests] = await Promise.all([getPortalProjects(), getWorkspaceRequests({ limit: 5 })]);
 
-  if (!project) {
-    return {
-      ...projectData,
-      project: null,
-      phases: [],
-      milestones: [],
-      tasks: [],
-      approvals: [],
-      messages: [],
-      invoices: []
-    };
-  }
+  const project = data.projects.find((item) => item.status === "active") ??
+    data.projects.find((item) => ["review", "planning"].includes(item.status)) ??
+    data.projects[0] ?? null;
 
   const supabase = await createClient();
-  const [
-    phasesResult,
-    milestonesResult,
-    tasksResult,
-    approvalsResult,
-    messagesResult,
-    invoicesResult
-  ] = await Promise.all([
-    supabase
-      .from("project_phases")
-      .select("id, name, description, status, position, start_date, due_date")
-      .eq("project_id", project.id)
-      .order("position"),
-    supabase
-      .from("milestones")
-      .select("id, title, description, status, due_date, requires_approval, approved_at")
-      .eq("project_id", project.id)
-      .order("due_date", { ascending: true }),
-    supabase
-      .from("tasks")
-      .select(
-        "id, title, description, status, due_date, assigned_to, completed_at, completed_by"
-      )
-      .eq("project_id", project.id)
-      .order("due_date", { ascending: true }),
-    supabase
-      .from("approvals")
-      .select("id, title, description, status, decision_note, decided_at, created_at")
-      .eq("project_id", project.id)
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("messages")
-      .select("id, sender_id, body, created_at")
-      .eq("project_id", project.id)
-      .order("created_at", { ascending: false })
-      .limit(4),
-    supabase
-      .from("invoices")
-      .select(
-        "id, invoice_number, status, amount_due, amount_paid, currency, issued_at, due_at"
-      )
-      .eq("project_id", project.id)
-      .order("created_at", { ascending: false })
-      .limit(3)
+  const memberships = data.viewer.organizationMemberships.map((membership) => membership.organizationId);
+  const [openRequests, approvals, proposals, phases, milestones, invoices, messages] = await Promise.all([
+    supabase.rpc("workspace_open_request_count"),
+    supabase.from("approvals").select("id", { count: "exact", head: true }).eq("status", "in_review"),
+    memberships.length > 0
+      ? supabase.from("proposals").select("id", { count: "exact", head: true })
+          .in("organization_id", memberships).eq("status", "sent")
+          .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+      : { count: 0, error: null },
+    project ? supabase.from("project_phases")
+      .select("id, name, status, due_date").eq("project_id", project.id).order("position") : null,
+    project ? supabase.from("milestones")
+      .select("title, due_date").eq("project_id", project.id)
+      .not("status", "in", "(approved,completed)").order("due_date").limit(1).maybeSingle() : null,
+    supabase.from("invoices").select("id", { count: "exact", head: true }).in("status", ["open", "overdue"]),
+    project ? supabase.from("messages").select("body, created_at")
+      .eq("project_id", project.id).order("created_at", { ascending: false }).limit(1).maybeSingle() : null
   ]);
 
-  throwQueryError(phasesResult.error, "Unable to load phases");
-  throwQueryError(milestonesResult.error, "Unable to load milestones");
-  throwQueryError(tasksResult.error, "Unable to load tasks");
-  throwQueryError(approvalsResult.error, "Unable to load approvals");
-  throwQueryError(messagesResult.error, "Unable to load messages");
-  throwQueryError(invoicesResult.error, "Unable to load invoices");
+  throwQueryError(openRequests.error, "Unable to count requests");
+  throwQueryError(approvals.error, "Unable to count approvals");
+  throwQueryError(proposals.error, "Unable to count proposals");
+  throwQueryError(phases?.error ?? null, "Unable to load phases");
+  throwQueryError(milestones?.error ?? null, "Unable to load milestones");
+  throwQueryError(invoices.error, "Unable to count invoices");
+  throwQueryError(messages?.error ?? null, "Unable to load project messages");
 
   return {
-    ...projectData,
+    ...data,
+    requests,
     project,
-    phases: phasesResult.data ?? [],
-    milestones: milestonesResult.data ?? [],
-    tasks: tasksResult.data ?? [],
-    approvals: approvalsResult.data ?? [],
-    messages: messagesResult.data ?? [],
-    invoices: invoicesResult.data ?? []
+    phases: phases?.data ?? [],
+    milestone: milestones?.data ?? null,
+    latestMessage: messages?.data ?? null,
+    openInvoices: invoices.count ?? 0,
+    metrics: {
+      requests: Number(openRequests.data ?? 0),
+      projects: data.projects.filter((item) => ["active", "planning", "review"].includes(item.status)).length,
+      approvals: approvals.count ?? 0,
+      proposals: proposals.count ?? 0
+    }
   };
 }
 

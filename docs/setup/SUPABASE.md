@@ -1,24 +1,11 @@
 # Supabase setup
 
-1. Create a Supabase project.
-2. Copy `.env.example` to `.env.local`.
-3. Add the Project URL, publishable key, and secret key.
-4. Run `supabase/migrations/202606230001_initial_platform.sql` in SQL Editor.
-5. Run `supabase/seed.sql`.
-6. Keep public signups disabled and add local/production callback URLs.
-7. Create your user, then make it owner:
+1. Create or select the GridSpell Supabase project.
+2. Copy `.env.example` to `.env.local` and add the project URL, publishable key, and server-side secret key.
+3. Apply the SQL migrations in order. Use `npx supabase db push` for a linked project or `npm run supabase:reset` for a disposable local database.
+4. Run the [client workspace setup](SELF-SERVICE-WORKSPACE.md) for email confirmation and signup.
+5. Create your studio user and assign the existing owner role with `npm run auth:bootstrap-owner`. See [the existing auth guide](PHASE-4-SUPABASE-AUTH.md) for bootstrap settings.
 
-```sql
-update public.profiles set role='owner'
-where id=(select id from auth.users where email='YOUR_EMAIL');
-```
+The migrations create the private `project-files` bucket and constrain object access to authorized project members. Keep `SUPABASE_SECRET_KEY` server-side.
 
-Never expose `SUPABASE_SECRET_KEY` in a browser variable. The lead form uses a server route. Protected client records use RLS.
-
-The migration creates a private `project-files` bucket. Add Storage object policies after finalizing the folder convention, for example `organization-id/project-id/...`.
-
-Generate database types after the schema stabilizes:
-
-```powershell
-npx supabase gen types typescript --project-id YOUR_PROJECT_ID > src/types/database.ts
-```
+For an updated local schema, regenerate types with `npm run supabase:types`.

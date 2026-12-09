@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LockKeyhole, MailCheck, UserRound } from "lucide-react";
 import { ActionButton } from "@/components/ui/ActionControl";
 import { acceptInvitationAction } from "@/features/auth/actions";
@@ -19,7 +20,8 @@ export default async function AcceptInvitePage({ searchParams }: Props) {
     .from("client_invitations")
     .select("id, full_name, role, expires_at, organizations(name)")
     .eq("status", "pending")
-    .ilike("email", user.email ?? "")
+    .gt("expires_at", new Date().toISOString())
+    .or(`auth_user_id.is.null,auth_user_id.eq.${user.id}`)
     .order("created_at", { ascending: false })
     .limit(1);
 
@@ -29,13 +31,13 @@ export default async function AcceptInvitePage({ searchParams }: Props) {
     return (
       <div className="glass-panel rounded-[2rem] p-6 sm:p-8">
         <MailCheck className="h-7 w-7 text-[#8be9ff]" />
-        <h2 className="mt-6 font-display text-4xl font-semibold tracking-[-0.055em]">
+        <h1 className="mt-6 font-display text-4xl font-semibold tracking-[-0.055em]">
           No pending invitation was found.
-        </h2>
+        </h1>
         <p className="mt-4 text-sm leading-7 text-white/42">
-          You are signed in as {user.email}. Ask GridSpell to resend the invitation to
-          this exact address.
+          You are signed in as {user.email}.
         </p>
+        <Link href="/portal" className="mt-6 inline-flex min-h-10 items-center text-[#c3baff] hover:underline">Open your workspace</Link>
       </div>
     );
   }
@@ -49,9 +51,9 @@ export default async function AcceptInvitePage({ searchParams }: Props) {
       <p className="text-xs uppercase tracking-[0.34em] text-[#8be9ff]">
         Complete onboarding
       </p>
-      <h2 className="mt-5 font-display text-4xl font-semibold tracking-[-0.055em]">
+      <h1 className="mt-5 font-display text-4xl font-semibold tracking-[-0.055em]">
         Join {organization?.name ?? "your GridSpell workspace"}.
-      </h2>
+      </h1>
       <p className="mt-4 text-sm leading-7 text-white/42">
         Confirm your name and create the password you will use for the client portal.
       </p>

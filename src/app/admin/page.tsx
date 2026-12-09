@@ -1,199 +1,248 @@
 import Link from "next/link";
 import {
-  ArrowRight,
-  BriefcaseBusiness,
+  ArrowUpRight,
   CircleDollarSign,
+  ClipboardList,
   FolderKanban,
   Inbox,
-  MessageSquareText,
-  Settings2,
-  UsersRound
+  ReceiptText
 } from "lucide-react";
-
+import { ActivityChart } from "@/components/workspace/ActivityChart";
+import { RequestList } from "@/components/workspace/RequestList";
 import {
-  AdminHeader,
-  AdminPanel,
-  EmptyState,
-  MetricCard,
-  StatusBadge,
-  formatDate,
-  formatMoney
-} from "@/components/admin/AdminUi";
-import { ActionLink } from "@/components/ui/ActionControl";
+  displayDate,
+  displayMoney,
+  primaryButton,
+  WorkspaceEmpty,
+  WorkspaceHeading,
+  WorkspaceLink,
+  WorkspaceMetric,
+  WorkspacePanel,
+  WorkspaceStatus
+} from "@/components/workspace/WorkspaceUi";
 import { getAdminDashboard } from "@/features/admin/data";
+import { requestStages, type RequestStatus } from "@/features/requests/model";
 
 export default async function AdminDashboardPage() {
   const data = await getAdminDashboard();
+  const { metrics } = data;
+  const stages = Object.keys(requestStages) as RequestStatus[];
+  const largestStage = Math.max(1, ...Object.values(metrics.pipeline));
 
   return (
-    <section>
-      <AdminHeader
-        eyebrow="Operations"
-        title="Studio dashboard."
-        text="See the sales pipeline, active delivery work, outstanding revenue, and the latest client activity from one operational view."
-        action={
-          <ActionLink href="/admin/projects">
-            Open projects <ArrowRight className="h-4 w-4" />
-          </ActionLink>
+    <>
+      <WorkspaceHeading
+        title="Studio overview"
+        description={
+          data.managesSales
+            ? "Track project requests, sales activity, and work in delivery."
+            : "Track delivery projects and recent workspace activity."
         }
-      />
+      >
+        <Link
+          href={data.managesSales ? "/admin/leads?view=workspace" : "/admin/projects"}
+          className={primaryButton}
+        >
+          {data.managesSales ? "Open request inbox" : "Open projects"}{" "}
+          <ArrowUpRight className="size-4" aria-hidden="true" />
+        </Link>
+      </WorkspaceHeading>
 
-      <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <MetricCard
-          label="Pipeline"
-          value={formatMoney(data.metrics.pipelineValue)}
-          detail="Qualified opportunities not yet closed"
-        />
-        <MetricCard
-          label="New leads"
-          value={String(data.metrics.newLeads)}
-          detail="Unreviewed project inquiries"
-        />
-        <MetricCard
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        {data.managesSales ? (
+          <>
+            <WorkspaceMetric
+              href="/admin/leads?view=workspace&status=awaiting_reply"
+              label="Requests awaiting reply"
+              value={metrics.awaitingReply}
+              icon={Inbox}
+              detail="Open client conversations"
+              tone="amber"
+            />
+            <WorkspaceMetric
+              href="/admin/leads"
+              label="Pipeline value"
+              value={displayMoney(metrics.pipelineValue)}
+              icon={CircleDollarSign}
+              detail="Estimated value in CAD"
+            />
+          </>
+        ) : null}
+        <WorkspaceMetric
+          href="/admin/projects"
           label="Active projects"
-          value={String(data.metrics.activeProjects)}
+          value={metrics.activeProjects}
+          icon={FolderKanban}
           detail="Planning, active, or in review"
+          tone="blue"
         />
-        <MetricCard
-          label="Open proposals"
-          value={String(data.metrics.proposalsOpen)}
-          detail="Draft or sent proposals"
-        />
-        <MetricCard
-          label="Outstanding"
-          value={formatMoney(data.metrics.outstanding)}
-          detail="Unpaid invoice balance"
-        />
+        {data.managesSales ? (
+          <>
+            <WorkspaceMetric
+              href="/admin/proposals"
+              label="Open proposals"
+              value={metrics.proposalsOpen}
+              icon={ClipboardList}
+              detail="Draft or sent"
+            />
+            <WorkspaceMetric
+              href="/admin/invoices"
+              label="Outstanding invoices"
+              value={
+                metrics.balances.length > 1
+                  ? "Multiple currencies"
+                  : displayMoney(
+                      metrics.balances[0]?.total ?? 0,
+                      metrics.balances[0]?.currency,
+                      true
+                    )
+              }
+              icon={ReceiptText}
+              detail={
+                metrics.balances.length > 1
+                  ? metrics.balances
+                      .map(
+                        (balance) =>
+                          `${displayMoney(balance.total, balance.currency)} ${balance.currency}`
+                      )
+                      .join(" · ")
+                  : "Open and overdue balances"
+              }
+              tone="green"
+            />
+          </>
+        ) : null}
       </div>
 
-      <div className="mt-6 grid gap-6 2xl:grid-cols-[1.15fr_.85fr]">
-        <AdminPanel eyebrow="Delivery" title="Active projects">
-          <div className="mt-6 grid gap-3">
-            {data.projects.length ? (
-              data.projects.map((project) => {
+      {data.managesSales ? (
+        <div className="mt-5 grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.38fr)_minmax(0,1fr)]">
+          <WorkspacePanel
+            title="Incoming inquiries"
+            detail="Website and portal submissions by week"
+          >
+            <ActivityChart points={metrics.intake} />
+          </WorkspacePanel>
+          <WorkspacePanel
+            title="Sales pipeline"
+            detail="Lead counts by stage"
+            action={<WorkspaceLink href="/admin/leads">All leads</WorkspaceLink>}
+          >
+            <ul className="mt-4 grid gap-2">
+              {stages.map((stage) => {
+                const value = metrics.pipeline[stage] ?? 0;
+                return (
+                  <li key={stage}>
+                    <Link
+                      href={`/admin/leads?status=${stage}`}
+                      className="grid min-h-7 grid-cols-[minmax(5.25rem,1.3fr)_minmax(0,1fr)_2ch] items-center gap-2 rounded px-1 text-xs text-[#d3d4e3] hover:bg-[#23223a] hover:text-white"
+                    >
+                      <span>{requestStages[stage].studio}</span>
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 overflow-hidden rounded-full bg-[#303348]"
+                      >
+                        <span
+                          className="block h-full rounded-full bg-[#b09bf7]"
+                          style={{ width: `${(value / largestStage) * 100}%` }}
+                        />
+                      </span>
+                      <span className="text-right font-semibold tabular-nums">
+                        {value}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </WorkspacePanel>
+        </div>
+      ) : null}
+
+      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.38fr)_minmax(0,1fr)]">
+        {data.managesSales ? (
+          <WorkspacePanel
+            title="Needs a studio reply"
+            detail="New requests and the latest client replies"
+            action={
+              <WorkspaceLink href="/admin/leads?view=workspace&status=awaiting_reply">
+                Open queue
+              </WorkspaceLink>
+            }
+          >
+            {data.requests.length ? (
+              <RequestList requests={data.requests} studio />
+            ) : (
+              <WorkspaceEmpty
+                title="You’re caught up"
+                description="Open requests awaiting a studio response will appear here."
+              />
+            )}
+          </WorkspacePanel>
+        ) : null}
+        <WorkspacePanel
+          title="Active delivery"
+          action={<WorkspaceLink href="/admin/projects">All projects</WorkspaceLink>}
+        >
+          {data.projects.length ? (
+            <ul className="mt-4 divide-y divide-[#282c3f] border-t border-[#282c3f]">
+              {data.projects.map((project) => {
                 const organization = Array.isArray(project.organizations)
                   ? project.organizations[0]
                   : project.organizations;
-
                 return (
-                  <Link
-                    key={project.id}
-                    href={`/admin/projects/${project.slug}`}
-                    className="rounded-2xl border border-white/[.07] bg-black/10 p-4 transition hover:border-[#7c5cff]/35 hover:bg-white/[.035]"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div>
-                        <p className="font-medium text-white">{project.name}</p>
-                        <p className="mt-1 text-sm text-white/34">
-                          {organization?.name ?? "No organization"} · Updated {formatDate(project.updated_at)}
-                        </p>
+                  <li key={project.id}>
+                    <Link
+                      className="block rounded-lg px-2 py-3 hover:bg-[#1c1d30]"
+                      href={`/admin/projects/${project.slug}`}
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="break-words text-sm font-semibold">
+                            {project.name}
+                          </p>
+                          {organization?.name ? (
+                            <p className="mt-1 text-xs text-[#a4aac0]">
+                              {organization.name}
+                            </p>
+                          ) : null}
+                        </div>
+                        <WorkspaceStatus tone="blue">
+                          {project.status.replaceAll("_", " ")}
+                        </WorkspaceStatus>
                       </div>
-                      <StatusBadge value={project.status} />
-                    </div>
-                    <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[.06]">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#7c5cff] to-[#29d6ff]"
-                        style={{ width: `${project.progress}%` }}
-                      />
-                    </div>
-                    <p className="mt-2 text-xs text-white/28">
-                      {project.progress}% complete · {formatMoney(project.budget)}
-                    </p>
-                  </Link>
+                      <div className="mt-2.5 flex items-center gap-2">
+                        <div
+                          className="h-1.5 grow overflow-hidden rounded-full bg-[#303348]"
+                          aria-hidden="true"
+                        >
+                          <div
+                            className="h-full rounded-full bg-[#a4cffa]"
+                            style={{ width: `${project.progress}%` }}
+                          />
+                        </div>
+                        <span className="text-xs font-medium text-[#cacee0]">
+                          {project.progress}%
+                        </span>
+                      </div>
+                    </Link>
+                  </li>
                 );
-              })
-            ) : (
-              <EmptyState>No projects have been created yet.</EmptyState>
-            )}
-          </div>
-          <Link
-            href="/admin/projects"
-            className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#8be9ff] transition hover:text-white"
-          >
-            Manage all projects <ArrowRight className="h-4 w-4" />
-          </Link>
-        </AdminPanel>
-
-        <AdminPanel eyebrow="Sales" title="Recent leads">
-          <div className="mt-6 grid gap-3">
-            {data.leads.length ? (
-              data.leads.slice(0, 6).map((lead) => (
-                <Link
-                  key={lead.id}
-                  href="/admin/leads"
-                  className="flex items-start justify-between gap-4 rounded-2xl border border-white/[.07] bg-black/10 p-4 transition hover:border-white/[.15]"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-white/72">{lead.name}</p>
-                    <p className="mt-1 text-xs text-white/30">
-                      {lead.company || "Independent client"} · {formatDate(lead.created_at)}
-                    </p>
-                  </div>
-                  <StatusBadge value={lead.status} />
-                </Link>
-              ))
-            ) : (
-              <EmptyState>No leads have arrived yet.</EmptyState>
-            )}
-          </div>
-          <Link
-            href="/admin/leads"
-            className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#8be9ff] transition hover:text-white"
-          >
-            Open lead pipeline <ArrowRight className="h-4 w-4" />
-          </Link>
-        </AdminPanel>
-      </div>
-
-      <div className="mt-6 grid gap-6 xl:grid-cols-[.9fr_1.1fr]">
-        <AdminPanel eyebrow="Quick actions" title="Operate the workspace">
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            {[
-              {
-                label: "Client invitations",
-                detail: "Create organizations and invite client accounts.",
-                href: "/admin/clients",
-                icon: UsersRound
-              },
-              {
-                label: "Project delivery",
-                detail: "Manage phases, tasks, approvals, and files.",
-                href: "/admin/projects",
-                icon: FolderKanban
-              },
-              {
-                label: "Communications",
-                detail: "Reply to project messages and support requests.",
-                href: "/admin/communications",
-                icon: MessageSquareText
-              },
-              {
-                label: "Portal testing",
-                detail: "Create demo data and preview the client experience.",
-                href: "/admin/settings",
-                icon: Settings2
-              }
-            ].map(({ label, detail, href, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                className="group rounded-2xl border border-white/[.07] bg-black/10 p-5 transition hover:-translate-y-0.5 hover:border-[#8be9ff]/25 hover:bg-white/[.035]"
-              >
-                <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/[.08] bg-white/[.035] text-[#8be9ff]">
-                  <Icon className="h-4 w-4" />
-                </span>
-                <p className="mt-5 text-sm font-medium text-white/70">{label}</p>
-                <p className="mt-2 text-xs leading-6 text-white/30">{detail}</p>
-                <ArrowRight className="mt-4 h-4 w-4 text-white/25 transition group-hover:translate-x-1 group-hover:text-[#8be9ff]" />
-              </Link>
-            ))}
-          </div>
-        </AdminPanel>
-
-        <AdminPanel eyebrow="Activity" title="Latest workspace changes">
-          <div className="mt-6 grid gap-3">
-            {data.activities.length ? (
-              data.activities.slice(0, 8).map((activity) => {
+              })}
+            </ul>
+          ) : (
+            <WorkspaceEmpty
+              title="No active projects"
+              description="Delivery projects will appear here when they are created."
+            />
+          )}
+        </WorkspacePanel>
+        <WorkspacePanel
+          title="Recent activity"
+          action={<WorkspaceLink href="/admin/activity">View activity</WorkspaceLink>}
+        >
+          {data.activities.length ? (
+            <ul className="mt-4 divide-y divide-[#282c3f] border-t border-[#282c3f]">
+              {data.activities.map((activity) => {
                 const actor = Array.isArray(activity.profiles)
                   ? activity.profiles[0]
                   : activity.profiles;
@@ -203,50 +252,37 @@ export default async function AdminDashboardPage() {
                 const organization = Array.isArray(activity.organizations)
                   ? activity.organizations[0]
                   : activity.organizations;
-
                 return (
-                  <div
+                  <li
                     key={activity.id}
-                    className="grid grid-cols-[40px_1fr] gap-4 rounded-2xl border border-white/[.07] bg-black/10 p-4"
+                    className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 py-3 text-xs"
                   >
-                    <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/[.08] bg-white/[.035] text-[#8be9ff]">
-                      <BriefcaseBusiness className="h-4 w-4" />
-                    </span>
                     <div>
-                      <p className="text-sm text-white/58">
+                      <p className="text-sm font-semibold capitalize text-[#ddd9ee]">
                         {activity.action.replaceAll("_", " ")}
                       </p>
-                      <p className="mt-1 text-xs text-white/25">
+                      <p className="mt-1 text-[#a4aac0]">
                         {actor?.full_name || "System"}
-                        {project?.name ? ` · ${project.name}` : ""}
-                        {!project?.name && organization?.name ? ` · ${organization.name}` : ""}
-                        {` · ${formatDate(activity.created_at)}`}
+                        {project?.name || organization?.name
+                          ? ` · ${project?.name || organization?.name}`
+                          : ""}
                       </p>
                     </div>
-                  </div>
+                    <span className="text-[#a4aac0]">
+                      {displayDate(activity.created_at)}
+                    </span>
+                  </li>
                 );
-              })
-            ) : (
-              <EmptyState>No activity has been recorded yet.</EmptyState>
-            )}
-          </div>
-        </AdminPanel>
+              })}
+            </ul>
+          ) : (
+            <WorkspaceEmpty
+              title="No recent activity"
+              description="Updates to projects and proposals will appear here."
+            />
+          )}
+        </WorkspacePanel>
       </div>
-
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <Link href="/admin/invoices" className="rounded-2xl border border-white/[.08] bg-white/[.025] p-5 transition hover:border-white/[.16]">
-          <CircleDollarSign className="h-5 w-5 text-[#8be9ff]" />
-          <p className="mt-4 text-sm font-medium text-white/68">Invoices and payments</p>
-        </Link>
-        <Link href="/admin/proposals" className="rounded-2xl border border-white/[.08] bg-white/[.025] p-5 transition hover:border-white/[.16]">
-          <BriefcaseBusiness className="h-5 w-5 text-[#8be9ff]" />
-          <p className="mt-4 text-sm font-medium text-white/68">Proposals and scope</p>
-        </Link>
-        <Link href="/portal" className="rounded-2xl border border-white/[.08] bg-white/[.025] p-5 transition hover:border-white/[.16]">
-          <Inbox className="h-5 w-5 text-[#8be9ff]" />
-          <p className="mt-4 text-sm font-medium text-white/68">Preview the client portal</p>
-        </Link>
-      </div>
-    </section>
+    </>
   );
 }

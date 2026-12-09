@@ -21,17 +21,12 @@ export async function MarketingShell({ children }: { children: ReactNode }) {
   let viewer: MarketingViewer | null = null;
   if (context) {
     const staff = Boolean(context.staffRole);
-    const hasWorkspace = context.organizationMemberships.length > 0;
 
     viewer = {
       fullName: context.fullName,
       email: context.email,
-      href: staff ? "/admin" : hasWorkspace ? "/portal" : "/accept-invite",
-      label: staff
-        ? "Admin dashboard"
-        : hasWorkspace
-          ? "Client portal"
-          : "Complete setup",
+      href: staff ? "/admin" : "/portal",
+      label: staff ? "Admin dashboard" : "Client portal",
       initials: initials(context.fullName, context.email)
     };
   }

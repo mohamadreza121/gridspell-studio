@@ -183,3 +183,16 @@ test("invalid project briefs still surface field errors and focus the first fiel
   await expect(page.getByText("Select an investment range.", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Your name")).toBeFocused();
 });
+
+test("the account entry points carry the selected project into the portal", async ({ page }) => {
+  await page.goto("/start-project?package=growth&timeline=8%20weeks&source=website-redesign");
+  const destination = "/portal/requests/new?package=growth&timeline=8+weeks&source=website-redesign";
+
+  for (const [label, pathname] of [
+    ["Start in your workspace", "/sign-up"],
+    ["Sign in", "/login"]
+  ]) {
+    const link = page.getByRole("link", { name: label, exact: true });
+    await expect(link).toHaveAttribute("href", `${pathname}?${new URLSearchParams({ next: destination })}`);
+  }
+});

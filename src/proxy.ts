@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { accountPath } from "@/features/auth/destination";
 
 function clearSupabaseAuthCookies(
   request: NextRequest,
@@ -46,7 +47,7 @@ export async function proxy(request: NextRequest) {
 
   // Keep this immediately after createServerClient. It validates/refreshes
   // the cookie session before Server Components read it.
-  const { error } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
 
   // A local database reset removes auth.refresh_tokens. Browsers may still
   // hold the old cookie, so remove it instead of logging the same error on
@@ -58,6 +59,13 @@ export async function proxy(request: NextRequest) {
 
   if (staleRefreshToken) {
     clearSupabaseAuthCookies(request, supabaseResponse);
+  }
+
+  const { pathname, search, origin } = request.nextUrl;
+  if (!data?.claims && request.method === "GET" && (pathname === "/portal" || pathname.startsWith("/portal/"))) {
+    const response = NextResponse.redirect(new URL(accountPath("/login", pathname + search), origin));
+    supabaseResponse.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
+    return response;
   }
 
   return supabaseResponse;

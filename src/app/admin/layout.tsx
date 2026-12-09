@@ -30,14 +30,14 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   return (
     <DashboardShell
-      title="GridSpell Admin"
+      title="Studio dashboard"
       navigation={navigation}
       homeHref="/admin"
       viewer={{
         fullName: viewer.fullName,
         email: viewer.email,
         initials: initials(viewer.fullName, viewer.email),
-        workspaceLabel: viewer.staffRole ? viewer.staffRole.replaceAll("_", " ") : "Staff"
+        workspaceLabel: viewer.staffRole ? viewer.staffRole.replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase()) : "Staff"
       }}
     >
       {children}

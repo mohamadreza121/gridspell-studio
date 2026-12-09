@@ -1,0 +1,138 @@
+.form {
+  border: 1px solid #282c3f;
+  border-radius: 1rem;
+  background: #151824;
+}
+
+.form :global(.project-brief-header) {
+  display: grid;
+  gap: 0.65rem;
+  border-bottom: 1px solid #282c3f;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.form :global(.project-origin-context) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.form :global(.project-origin-index) {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: #262039;
+  color: #c9bdff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.form :global(.project-origin-source) {
+  display: none;
+}
+
+.form :global(.project-brief-body) {
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.form :global(.project-brief-step) {
+  min-width: 0;
+  margin: 0 0 1.5rem;
+  padding: 0 0 1.35rem;
+  border-bottom: 1px solid #282c3f;
+}
+
+.form :global(.project-brief-step legend) {
+  margin-bottom: 0.95rem;
+  color: #f2f1fa;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.form :global(.project-fields-grid),
+.form :global(.project-services-grid) {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.form :global(.project-field-label) {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+  margin-top: 0;
+  color: #d7d9e7;
+  font-size: 0.875rem;
+}
+
+.form :global(.project-field-label textarea) {
+  min-height: 8.5rem;
+  padding-left: 2.4rem;
+}
+
+.form :global(.project-services-grid) {
+  margin-top: 0.85rem;
+}
+
+.form :global(.project-service-option) {
+  position: relative;
+  display: flex;
+  min-height: 42px;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid #33364b;
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  color: #d7d9e7;
+  font-size: 0.82rem;
+}
+
+.form :global(.project-service-option:has(input:checked)) {
+  border-color: #9a84de;
+  background: #251f3b;
+}
+
+.form :global(.project-service-option:focus-within) {
+  outline: 2px solid #c9bdff;
+  outline-offset: 2px;
+}
+
+.form :global(.project-checkmark) {
+  display: grid;
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #737791;
+  border-radius: 0.28rem;
+  color: transparent;
+}
+
+.form :global(.project-service-option:has(input:checked) .project-checkmark) {
+  border-color: #c9bdff;
+  background: #c9bdff;
+  color: #17112c;
+}
+
+.form :global(.project-submit-zone) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding-top: 0.4rem;
+}
+
+.form :global(.project-submit-zone p) {
+  color: #a4aac0;
+}
+
+@media (min-width: 640px) {
+  .form :global(.project-fields-grid),
+  .form :global(.project-services-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

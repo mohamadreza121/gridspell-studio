@@ -8,7 +8,7 @@ export function AdminHeader({ eyebrow = "Admin", title, text, action }: { eyebro
       <div>
         <p className="text-xs uppercase tracking-[.34em] text-[#8be9ff]">{eyebrow}</p>
         <h1 className="mt-4 font-display text-4xl font-semibold tracking-[-.04em] sm:text-5xl">{title}</h1>
-        {text ? <p className="mt-4 max-w-3xl text-sm leading-7 text-white/42">{text}</p> : null}
+        {text ? <p className="mt-4 max-w-3xl text-sm leading-7 text-[#a4aac0]">{text}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -24,7 +24,7 @@ export function AdminNotice({ error, message }: { error?: string; message?: stri
 
 export function AdminPanel({ title, eyebrow, children, className }: { title?: string; eyebrow?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-[1.55rem] border border-white/[.09] bg-white/[.025] p-5 sm:p-6", className)}>
+    <section className={cn("rounded-[1rem] border border-[#282c3f] bg-[#151824] p-5 sm:p-6", className)}>
       {eyebrow ? <p className="text-[.62rem] uppercase tracking-[.28em] text-white/25">{eyebrow}</p> : null}
       {title ? <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-.035em] text-white">{title}</h2> : null}
       {children}
@@ -55,7 +55,7 @@ export function StatusBadge({ value }: { value: string }) {
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border border-dashed border-white/10 p-6 text-sm text-white/32">{children}</div>;
+  return <div className="rounded-2xl border border-dashed border-white/10 p-6 text-sm text-[#a4aac0]">{children}</div>;
 }
 
 export function TextLink({ href, children }: { href: string; children: ReactNode }) {

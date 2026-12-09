@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Building2,
@@ -138,7 +139,15 @@ function getEstimateLabel(low: string | null, high: string | null) {
   return `${formatCurrency(lowNumber)}–${formatCurrency(highNumber)}`;
 }
 
-export function ProjectBriefForm() {
+type WorkspaceBrief = {
+  name: string;
+  email: string;
+  organizations: { id: string; name: string }[];
+};
+
+export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) {
+  const router = useRouter();
+  const requestKey = useRef<string | null>(null);
   const searchParams = useSearchParams();
   const rawPackageId = searchParams.get("package") ?? "";
   const selectedPackageId = normalizePackageId(rawPackageId);
@@ -157,6 +166,8 @@ export function ProjectBriefForm() {
   );
   const estimateLabel = getEstimateLabel(estimateLow, estimateHigh);
   const defaultBudget = budgetFromPackage(selectedPackageId);
+  const [packageChoice, setPackageChoice] = useState(selectedPackage?.id ?? "");
+  const [budgetChoice, setBudgetChoice] = useState(defaultBudget);
   const sourceLabel = projectSource ? humanizeContext(projectSource) : "";
   const importedContext = [
     originalAddOns,
@@ -204,8 +215,8 @@ export function ProjectBriefForm() {
     }
 
     const data = {
-      name: readField("name"),
-      email: readField("email"),
+      name: workspace?.name || readField("name"),
+      email: workspace?.email || readField("email"),
       company: readField("company"),
       phone: readField("phone"),
       currentWebsite: readField("currentWebsite"),
@@ -223,7 +234,7 @@ export function ProjectBriefForm() {
       turnstileToken: readField("turnstileToken")
     };
 
-    const turnstileRequired = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+    const turnstileRequired = !workspace && Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
     if (turnstileRequired && !data.turnstileToken) {
       setStatus("error");
@@ -254,17 +265,28 @@ export function ProjectBriefForm() {
     }
 
     try {
+      const workspaceSubmission = workspace
+        ? {
+            organizationId: readField("organizationId"),
+            requestKey: (requestKey.current ??= window.crypto.randomUUID())
+          }
+        : undefined;
+
       const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+        body: JSON.stringify({ ...data, workspace: workspaceSubmission })
       });
-      const payload = (await response.json()) as { error?: string };
+      const payload = (await response.json()) as { error?: string; requestId?: string };
 
       if (!response.ok) {
         throw new Error(payload.error ?? "Your project brief could not be submitted.");
       }
 
+      if (workspace && payload.requestId) {
+        router.replace(`/portal/requests/${payload.requestId}?submitted=1`);
+        return;
+      }
       form.reset();
       window.turnstile?.reset();
       trackAnalyticsEvent("generate_lead", {
@@ -294,8 +316,12 @@ export function ProjectBriefForm() {
           Your project is ready for review.
         </h2>
         <p className="mt-5 max-w-xl leading-8 text-white/46">
-          GridSpell will review the business goal, scope, budget, and timing before the next conversation.
+          Create an account with the same email in this browser to track your brief and reply to GridSpell from your workspace.
         </p>
+        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+          <Link href="/sign-up?next=%2Fportal%2Frequests" className="text-[#c3baff] hover:underline">Create an account</Link>
+          <Link href="/login?next=%2Fportal%2Frequests" className="text-[#c3baff] hover:underline">Sign in</Link>
+        </div>
       </div>
     );
   }
@@ -307,15 +333,16 @@ export function ProjectBriefForm() {
   });
 
   return (
-    <form onSubmit={submit} noValidate className="project-brief-form">
+    <form onSubmit={submit} noValidate className={`project-brief-form${workspace ? " workspace-project-brief" : ""}`}>
       <input type="hidden" name="formStartedAt" value={formStartedAt} />
-      <input type="hidden" name="estimateLow" value={estimateLow} />
-      <input type="hidden" name="estimateHigh" value={estimateHigh} />
-      <input type="hidden" name="pricingTimeline" value={pricingTimeline} />
+      <input type="hidden" name="estimateLow" value={packageChoice === selectedPackageId ? estimateLow : ""} />
+      <input type="hidden" name="estimateHigh" value={packageChoice === selectedPackageId ? estimateHigh : ""} />
+      <input type="hidden" name="pricingTimeline" value={packageChoice === selectedPackageId ? pricingTimeline : ""} />
       <input type="hidden" name="addOns" value={importedContext} />
 
+      {(!workspace || hasImportedContext || selectedPackage) ? (
       <header className="project-brief-header">
-        <div>
+        {!workspace ? <div>
           <p className="text-xs uppercase tracking-[0.34em] text-[#8be9ff]">Project brief</p>
           <h2 className="mt-4 max-w-2xl font-display text-3xl font-semibold tracking-[-0.05em] sm:text-5xl">
             Map the useful details.
@@ -323,11 +350,11 @@ export function ProjectBriefForm() {
           <p className="mt-4 max-w-2xl text-sm leading-7 text-white/42">
             Each section captures one decision layer. Package, pricing, and demo context stay connected to the submission.
           </p>
-        </div>
-        <span className="inline-flex w-fit items-center gap-2 border-l border-[#8be9ff]/30 px-3 py-2 text-xs text-white/38">
+        </div> : null}
+        {!workspace ? <span className="inline-flex w-fit items-center gap-2 border-l border-[#8be9ff]/30 px-3 py-2 text-xs text-white/38">
           <WandSparkles className="h-3.5 w-3.5 text-[#8be9ff]" />
           About 4 minutes
-        </span>
+        </span> : null}
 
         {hasImportedContext ? (
           <div className="project-origin-context">
@@ -363,13 +390,29 @@ export function ProjectBriefForm() {
           </div>
         ) : null}
       </header>
+      ) : null}
 
       <div className="project-brief-body">
+        {workspace ? (
+          <fieldset className="project-brief-step">
+            <legend>Workspace</legend>
+            <div className="project-fields-grid">
+              <label className="project-field-label">
+                Submit to
+                <select name="organizationId" className="form-field">
+                  {workspace.organizations.map((organization) => <option key={organization.id} value={organization.id}>{organization.name}</option>)}
+                </select>
+              </label>
+              <label className="project-field-label">
+                Current website (optional)
+                <input name="currentWebsite" maxLength={220} inputMode="url" className="form-field" placeholder="https://yourwebsite.com" {...commonInputProps("currentWebsite")} />
+                <FieldError id="currentWebsite-error" message={fieldErrors.currentWebsite} />
+              </label>
+            </div>
+          </fieldset>
+        ) : (
         <fieldset className="project-brief-step">
-          <legend>
-            <span className="project-step-number">01</span>
-            Contact
-          </legend>
+          <legend>Contact</legend>
           <div className="project-fields-grid">
             <label className="project-field-label">
               Your name
@@ -417,12 +460,10 @@ export function ProjectBriefForm() {
             </label>
           </div>
         </fieldset>
+        )}
 
         <fieldset className="project-brief-step">
-          <legend>
-            <span className="project-step-number">02</span>
-            Scope and pricing
-          </legend>
+          <legend>Scope and pricing</legend>
           <div className="project-fields-grid">
             <label className="project-field-label">
               What are you building?
@@ -440,7 +481,13 @@ export function ProjectBriefForm() {
               Selected package
               <span className="relative block">
                 <FieldIcon><Layers3 className="h-4 w-4" /></FieldIcon>
-                <select name="selectedPackage" defaultValue={selectedPackage?.id ?? ""} className="form-field form-field-with-icon" {...commonInputProps("selectedPackage")}>
+                <select name="selectedPackage" value={packageChoice} className="form-field form-field-with-icon" {...commonInputProps("selectedPackage")} onChange={(event) => {
+                  const nextPackage = event.target.value;
+                  setPackageChoice(nextPackage);
+                  if (!budgetChoice || budgetChoice === budgetFromPackage(packageChoice)) setBudgetChoice(budgetFromPackage(nextPackage));
+                  clearFieldError("selectedPackage");
+                  clearFieldError("budget");
+                }}>
                   <option value="">Not selected yet</option>
                   {packages.map((item) => <option key={item.id} value={item.id}>{item.name} — {item.price}</option>)}
                 </select>
@@ -452,7 +499,10 @@ export function ProjectBriefForm() {
               Estimated investment
               <span className="relative block">
                 <FieldIcon><CircleDollarSign className="h-4 w-4" /></FieldIcon>
-                <select name="budget" required defaultValue={defaultBudget} className="form-field form-field-with-icon" {...commonInputProps("budget")}>
+                <select name="budget" required value={budgetChoice} className="form-field form-field-with-icon" {...commonInputProps("budget")} onChange={(event) => {
+                  setBudgetChoice(event.target.value);
+                  clearFieldError("budget");
+                }}>
                   <option value="" disabled>Select budget range</option>
                   {budgetOptions.map((option) => <option key={option} value={option}>{option}</option>)}
                 </select>
@@ -472,10 +522,7 @@ export function ProjectBriefForm() {
         </fieldset>
 
         <fieldset className="project-brief-step">
-          <legend>
-            <span className="project-step-number">03</span>
-            Services needed
-          </legend>
+          <legend>Services needed <span className="text-sm font-normal text-[#a5abc0]">(optional)</span></legend>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-white/38">
             Select everything that might be useful. GridSpell will narrow this into a clear scope before a proposal is written.
           </p>
@@ -492,10 +539,7 @@ export function ProjectBriefForm() {
         </fieldset>
 
         <fieldset className="project-brief-step">
-          <legend>
-            <span className="project-step-number">04</span>
-            Context
-          </legend>
+          <legend>Project goals</legend>
           <label className="project-field-label mt-6">
             Business problem and goal
             <span className="relative block">
@@ -506,9 +550,9 @@ export function ProjectBriefForm() {
           </label>
         </fieldset>
 
-        <div className="border-b border-white/[0.08] py-8">
-          <TurnstileWidget />
-        </div>
+        {!workspace ? (
+          <div className="border-b border-white/[0.08] py-8"><TurnstileWidget /></div>
+        ) : null}
 
         {status === "error" ? (
           <p className="border-l-2 border-[#ff5f6d] bg-[#ff5f6d]/8 px-4 py-3 text-sm leading-6 text-[#ff9aa3]" role="alert" aria-live="assertive">
@@ -518,10 +562,10 @@ export function ProjectBriefForm() {
 
         <div className="project-submit-zone">
           <p className="max-w-md text-xs leading-6 text-white/28">
-            Every inquiry is reviewed for scope, fit, timing, and a realistic path to delivery. Submitting does not create an automatic quote.
+            {workspace ? "We’ll review the brief and follow up in your request thread." : "GridSpell will review your scope, budget, and timing before preparing a proposal."}
           </p>
           <ActionButton type="submit" disabled={status === "submitting"}>
-            {status === "submitting" ? "Submitting…" : "Submit project brief"}
+            {status === "submitting" ? "Submitting…" : workspace ? "Submit request" : "Submit project brief"}
             <ArrowRight className="h-4 w-4" />
           </ActionButton>
         </div>

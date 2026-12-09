@@ -9,7 +9,7 @@ const optionalNumber = z.preprocess(
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : undefined;
   },
-  z.number().nonnegative().optional()
+  z.number().nonnegative().max(9_999_999_999.99).optional()
 );
 
 export const leadSchema = z.object({
@@ -22,7 +22,7 @@ export const leadSchema = z.object({
   selectedPackage: optionalText(80),
   budget: z.string().trim().min(2, "Select an investment range.").max(120),
   timeline: z.string().trim().max(100).optional().default(""),
-  servicesNeeded: z.array(z.string().trim().max(80)).optional().default([]),
+  servicesNeeded: z.array(z.string().trim().max(80)).max(20).optional().default([]),
   estimateLow: optionalNumber,
   estimateHigh: optionalNumber,
   pricingTimeline: optionalText(100),
@@ -38,6 +38,10 @@ export const leadSchema = z.object({
 });
 
 export const leadSubmissionSchema = leadSchema.extend({
+  workspace: z.object({
+    organizationId: z.uuid(),
+    requestKey: z.uuid()
+  }).optional(),
   formStartedAt: z.coerce.number().int().positive(),
   turnstileToken: z.string().trim().max(4096).optional().default("")
 });

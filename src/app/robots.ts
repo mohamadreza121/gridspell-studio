@@ -8,8 +8,8 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
         disallow: [
-          "/admin/",
-          "/portal/",
+          "/admin",
+          "/portal",
           "/api/",
           "/monitoring",
           "/auth/",
@@ -17,7 +17,9 @@ export default function robots(): MetadataRoute.Robots {
           "/sign-up",
           "/forgot-password",
           "/update-password",
-          "/accept-invite"
+          "/accept-invite",
+          "/confirm-invite",
+          "/confirm-account"
         ]
       }
     ],

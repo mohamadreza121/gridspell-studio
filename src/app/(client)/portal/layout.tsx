@@ -11,7 +11,8 @@ export default async function PortalLayout({ children }: { children: ReactNode }
 
   return (
     <DashboardShell
-      title="Client Portal"
+      title="Client workspace"
+      newRequest={context.viewer.organizationMemberships.some((membership) => membership.role === "client")}
       navigation={clientNavigation}
       viewer={{
         fullName: context.viewer.fullName,
@@ -27,15 +28,14 @@ export default async function PortalLayout({ children }: { children: ReactNode }
               Staff portal preview
             </p>
             <p className="mt-2 text-sm leading-6 text-white/42">
-              You are viewing the real client interface with staff access. Use a client
-              invitation in a separate browser session to verify client-only permissions.
+              This workspace is open with your studio permissions.
             </p>
           </div>
           <Link
-            href="/admin/settings"
+            href="/admin"
             className="shrink-0 text-sm font-medium text-[#8be9ff] transition hover:text-white"
           >
-            Testing settings →
+            Studio dashboard →
           </Link>
         </div>
       ) : null}

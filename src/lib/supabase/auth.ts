@@ -9,6 +9,8 @@ import {
 } from "@/types/auth";
 
 export const getCurrentUser = cache(async () => {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)) return null;
   const supabase = await createClient();
   const {
     data: { user },
@@ -63,7 +65,7 @@ export async function requireStaff(allowedRoles: readonly StaffRole[] = staffRol
   return viewer;
 }
 
-export async function requirePortalUser() {
+export const requirePortalUser = cache(async () => {
   const viewer = await getViewerContext();
   if (!viewer) redirect("/login");
 
@@ -71,5 +73,23 @@ export async function requirePortalUser() {
     return viewer;
   }
 
-  redirect("/accept-invite");
-}
+  const supabase = await createClient();
+  const { data: workspaceId, error } = await supabase.rpc("ensure_client_workspace");
+
+  if (error || !workspaceId) {
+    throw new Error(`Unable to open the workspace: ${error?.message ?? "No membership returned"}`);
+  }
+
+  const { data: membership, error: membershipError } = await supabase.from("organization_members")
+    .select("organization_id, role").eq("user_id", viewer.userId)
+    .eq("organization_id", workspaceId).maybeSingle();
+  if (membershipError || !membership) throw new Error("Unable to read workspace membership.");
+
+  return {
+    ...viewer,
+    organizationMemberships: [{
+      organizationId: membership.organization_id,
+      role: membership.role as ClientRole
+    }]
+  };
+});

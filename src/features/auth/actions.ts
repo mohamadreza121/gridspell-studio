@@ -4,7 +4,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getSiteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { accountPath, portalDestination, verificationCookie } from "@/features/auth/destination";
+import { finishWorkspaceSignIn } from "@/features/auth/session";
+import { consumeRateLimit } from "@/lib/security/rate-limit";
+import { getClientIp } from "@/lib/security/request";
+import { verifyTurnstile } from "@/lib/security/turnstile";
 
 const INVITE_COOKIE = "gridspell_invite_token";
 
@@ -59,57 +64,130 @@ function withMessage(path: string, key: "error" | "message", message: string) {
 }
 
 export async function signInAction(formData: FormData) {
-  const emailResult = emailSchema.safeParse(formString(formData, "email"));
+  const next = portalDestination(formData.get("next"));
+  const email = emailSchema.safeParse(formString(formData, "email"));
   const password = String(formData.get("password") ?? "");
 
-  if (!emailResult.success || !password) {
-    redirect(withMessage("/login", "error", "Enter your email address and password."));
+  if (!email.success || !password) {
+    redirect(accountPath("/login", next, { error: "Enter your email address and password." }));
   }
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({
-    email: emailResult.data,
+    email: email.data.toLowerCase(),
     password
   });
 
   if (error || !data.user) {
-    redirect(withMessage("/login", "error", "The email or password is incorrect."));
+    const message = error?.code === "email_not_confirmed"
+      ? "Verify your email before signing in. You can resend the link from the account page."
+      : "The email or password is incorrect.";
+    redirect(accountPath("/login", next, { error: message }));
   }
 
-  const [{ data: staffRole }, { data: organizationMembership }, { data: invitation }] =
-    await Promise.all([
-      supabase
-        .from("app_user_roles")
-        .select("role")
-        .eq("user_id", data.user.id)
-        .maybeSingle(),
-      supabase
-        .from("organization_members")
-        .select("organization_id")
-        .eq("user_id", data.user.id)
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from("client_invitations")
-        .select("id")
-        .eq("status", "pending")
-        .ilike("email", emailResult.data)
-        .limit(1)
-        .maybeSingle()
+  redirect(await finishWorkspaceSignIn(supabase, data.user, next));
+}
+
+type RegistrationState = { error?: string; email?: string; sent?: boolean; attempts: number };
+
+const registrationSchema = z.object({
+  fullName: z.string().trim().min(2, "Enter your name.").max(100),
+  workspaceName: z.string().trim().max(120),
+  email: emailSchema.max(180),
+  password: passwordSchema,
+  turnstileToken: z.string().max(4096)
+});
+
+export async function registerClientAction(
+  previous: RegistrationState,
+  formData: FormData
+): Promise<RegistrationState> {
+  const attempts = previous.attempts + 1;
+  const resend = formData.get("intent") === "resend";
+  const email = emailSchema.max(180).safeParse(formString(formData, "email").toLowerCase());
+  if (!email.success) return { error: "Enter a valid email address.", attempts, sent: resend };
+
+  const next = portalDestination(formData.get("next"));
+  const token = formString(formData, "turnstileToken");
+  const input = !resend ? registrationSchema.safeParse({
+    fullName: formString(formData, "fullName"),
+    workspaceName: formString(formData, "workspaceName"),
+    email: email.data,
+    password: String(formData.get("password") ?? ""),
+    turnstileToken: token
+  }) : null;
+  const fail = (error: string): RegistrationState => ({ error, email: email.data, sent: resend, attempts });
+
+  if (input?.success === false) return fail(input.error.issues[0].message);
+
+  try {
+    const headerValues = await headers();
+    const ip = getClientIp({ headers: headerValues });
+    const limits = await Promise.all([
+      consumeRateLimit({ namespace: "registration-ip", identifier: ip, limit: 12, windowSeconds: 900, blockSeconds: 900 }),
+      consumeRateLimit({ namespace: "registration-email", identifier: email.data, limit: 4, windowSeconds: 3600, blockSeconds: 3600 })
     ]);
+    if (limits.some((limit) => !limit.allowed)) return fail("Too many attempts. Try again later.");
 
-  if (staffRole) redirect("/admin");
-  if (organizationMembership) redirect("/portal");
-  if (invitation) redirect("/accept-invite");
+    const verification = await verifyTurnstile({
+      token: token.slice(0, 4096),
+      remoteIp: ip,
+      expectedAction: "client_registration"
+    });
+    if (!verification.success) return fail("Complete the security check and try again.");
 
-  await supabase.auth.signOut();
-  redirect(
-    withMessage(
-      "/login",
-      "error",
-      "This account does not have an active GridSpell workspace invitation."
-    )
-  );
+    const supabase = await createClient();
+    const query = new URLSearchParams({ next });
+    const emailRedirectTo = `${getSiteUrl()}/auth/callback?${query}`;
+    const { error } = input?.success
+      ? await supabase.auth.signUp({
+          email: email.data,
+          password: input.data.password,
+          options: {
+            emailRedirectTo,
+            data: { full_name: input.data.fullName, workspace_name: input.data.workspaceName }
+          }
+        })
+      : await supabase.auth.resend({ type: "signup", email: email.data, options: { emailRedirectTo } });
+
+    if (error?.code === "signup_disabled") return fail("Account registration is temporarily unavailable.");
+    if (error?.status === 429) return fail("Wait a moment before requesting another email.");
+    if (error && !["user_already_exists", "email_exists", "user_not_found"].includes(error.code ?? "")) {
+      console.error("Client registration failed:", error.code ?? error.status);
+      return fail("We could not send the verification email. Please try again.");
+    }
+
+    return { email: email.data, sent: true, attempts };
+  } catch {
+    return fail("Account registration is temporarily unavailable. Please try again.");
+  }
+}
+
+export async function verifyClientEmailAction() {
+  const cookieStore = await cookies();
+  const value = cookieStore.get(verificationCookie)?.value;
+  cookieStore.delete(verificationCookie);
+
+  if (!value) {
+    redirect("/sign-up?error=This+verification+link+has+expired.");
+  }
+
+  let details: { token: string; next: string };
+  try {
+    details = JSON.parse(value);
+    if (!/^[a-zA-Z0-9_-]{20,256}$/.test(details?.token)) throw new Error("Invalid token");
+  } catch {
+    redirect("/sign-up?error=The+verification+link+is+invalid.");
+  }
+  const next = portalDestination(details.next);
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.verifyOtp({ type: "email", token_hash: details.token });
+
+  if (error || !data.user) {
+    redirect(accountPath("/sign-up", next, { error: "The verification link is invalid or has expired." }));
+  }
+
+  redirect(await finishWorkspaceSignIn(supabase, data.user, next));
 }
 
 export async function forgotPasswordAction(formData: FormData) {

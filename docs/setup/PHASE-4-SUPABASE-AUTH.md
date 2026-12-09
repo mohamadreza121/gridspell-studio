@@ -6,7 +6,7 @@ This phase adds:
 - Next.js 16 `src/proxy.ts` token refresh
 - email/password login
 - password reset
-- invitation-only client onboarding
+- staff invitations and client workspace membership
 - automatic profile creation
 - staff roles: `owner`, `admin`, `team_member`
 - client organization roles: `client`, `client_viewer`
@@ -143,7 +143,7 @@ The real invitation email flow is tested from `/admin/clients`:
 6. Complete `/accept-invite`.
 7. Confirm the account lands in `/portal`.
 
-Public signup is intentionally disabled. `/sign-up` only explains the invitation process.
+New clients can also register directly. Use the [self-service workspace setup](SELF-SERVICE-WORKSPACE.md) to configure signup email and automatic workspace creation.
 
 ## 9. Create the hosted Supabase project
 
@@ -156,7 +156,7 @@ Public signup is intentionally disabled. `/sign-up` only explains the invitation
      - `https://YOUR-DOMAIN/auth/callback`
 4. In **Authentication → Providers → Email**:
    - keep email/password enabled
-   - disable public email signups
+   - follow the [self-service workspace setup](SELF-SERVICE-WORKSPACE.md) for public email signups
 5. In **Project Connect** or **Settings → API Keys**, copy:
    - Project URL
    - Publishable key
@@ -207,7 +207,7 @@ This writes `src/types/database.generated.ts`.
 
 ## Security rules
 
-- Public signup stays disabled.
+- Public signup creates a client workspace only after the user verifies their email.
 - Secret/service-role keys are server-only.
 - Staff authorization is stored in `app_user_roles`, not editable profile metadata.
 - Client access comes from `organization_members` and `project_members`.

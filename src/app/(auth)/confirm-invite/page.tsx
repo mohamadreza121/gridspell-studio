@@ -15,9 +15,9 @@ export default function ConfirmInvitePage() {
         Secure invitation
       </p>
 
-      <h2 className="mt-5 font-display text-4xl font-semibold tracking-[-0.055em]">
+      <h1 className="mt-5 font-display text-4xl font-semibold tracking-[-0.055em]">
         Confirm your client invitation.
-      </h2>
+      </h1>
 
       <p className="mt-4 text-sm leading-7 text-white/42">
         Continue to verify your invitation and create the password for your

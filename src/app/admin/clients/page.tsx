@@ -23,18 +23,16 @@ export default async function ClientsPage({ searchParams }: Props) {
       .limit(25),
     supabase
       .from("organization_members")
-      .select("user_id, role, created_at, organizations(name), profiles(full_name)")
+      .select("organization_id, user_id, role, created_at, organizations(name), profiles(full_name)")
       .order("created_at", { ascending: false })
       .limit(25)
   ]);
 
   return (
     <section>
-      <p className="text-xs uppercase tracking-[.34em] text-[#8be9ff]">Admin</p>
-      <h1 className="mt-4 font-display text-4xl font-semibold">Clients and invitations.</h1>
+      <h1 className="mt-4 font-display text-4xl font-semibold">Clients and workspaces</h1>
       <p className="mt-4 max-w-3xl text-sm leading-7 text-white/40">
-        Client registration is invitation-only. Creating an invitation also creates the
-        organization that will own the client workspace.
+        Clients create their own workspace after verifying their email. Use invitations when you want to set up a workspace for a particular contact.
       </p>
 
       {params.error ? (
@@ -125,7 +123,7 @@ export default async function ClientsPage({ searchParams }: Props) {
       </div>
 
       <div className="mt-6 rounded-[1.5rem] border border-white/[.09] bg-white/[.025] p-6">
-        <p className="text-xs uppercase tracking-[.28em] text-white/28">Active members</p>
+        <p className="text-xs uppercase tracking-[.28em] text-white/28">Recent workspace members</p>
         <div className="mt-6 grid gap-3 md:grid-cols-2">
           {(members ?? []).length ? (
             members?.map((member) => {
@@ -138,7 +136,7 @@ export default async function ClientsPage({ searchParams }: Props) {
 
               return (
                 <article
-                  key={`${member.user_id}-${organization?.name ?? "organization"}`}
+                  key={`${member.user_id}-${member.organization_id}`}
                   className="rounded-2xl border border-white/[.075] bg-black/10 p-4"
                 >
                   <p className="font-medium text-white">{profile?.full_name || "Client user"}</p>
@@ -149,7 +147,7 @@ export default async function ClientsPage({ searchParams }: Props) {
               );
             })
           ) : (
-            <p className="text-sm text-white/32">No accepted client memberships yet.</p>
+            <p className="text-sm text-white/32">No client workspaces yet.</p>
           )}
         </div>
       </div>

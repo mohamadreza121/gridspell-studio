@@ -22,7 +22,7 @@ export function PortalPageHeader({
           {title}
         </h1>
         {description ? (
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-white/40">{description}</p>
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#a4aac0]">{description}</p>
         ) : null}
       </div>
       {action}
@@ -40,7 +40,7 @@ export function PortalPanel({
   return (
     <section
       className={cn(
-        "rounded-[1.6rem] border border-white/[.085] bg-white/[.025] p-5 shadow-[0_24px_80px_rgba(0,0,0,.18)] sm:p-6",
+        "rounded-[1rem] border border-[#282c3f] bg-[#151824] p-5 sm:p-6",
         className
       )}
     >
@@ -66,7 +66,7 @@ export function StatusBadge({ status }: { status: string }) {
         positive && "border-[#35d07f]/25 bg-[#35d07f]/8 text-[#7ce3aa]",
         warning && "border-[#ff8b5f]/25 bg-[#ff8b5f]/8 text-[#ffb29a]",
         review && "border-[#8be9ff]/25 bg-[#8be9ff]/8 text-[#8be9ff]",
-        !positive && !warning && !review && "border-white/10 bg-white/[.035] text-white/42"
+        !positive && !warning && !review && "border-white/10 bg-white/[.035] text-[#a4aac0]"
       )}
     >
       {normalized}
@@ -92,7 +92,7 @@ export function EmptyState({
           <FolderOpen className="h-6 w-6" />
         </span>
         <h2 className="mt-5 font-display text-2xl font-semibold">{title}</h2>
-        <p className="mt-3 text-sm leading-7 text-white/38">{text}</p>
+        <p className="mt-3 text-sm leading-7 text-[#a4aac0]">{text}</p>
         {href && linkLabel ? (
           <Link
             href={href}
@@ -116,6 +116,7 @@ export function FlashMessage({
   if (!error && !message) return null;
   return (
     <div
+      role={error ? "alert" : "status"}
       className={cn(
         "mt-6 rounded-2xl border px-4 py-3 text-sm",
         error

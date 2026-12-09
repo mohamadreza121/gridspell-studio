@@ -3,11 +3,14 @@ import { ActionButton } from "@/components/ui/ActionControl";
 import { AdminHeader, AdminNotice, AdminPanel, EmptyState, StatusBadge, formatDate, formatMoney } from "@/components/admin/AdminUi";
 import { addLeadActivityAction, updateLeadAction } from "@/features/admin/actions";
 import { getAdminLeads } from "@/features/admin/data";
+import { getWorkspaceRequests } from "@/features/requests/data";
+import { RequestList } from "@/components/workspace/RequestList";
+import { secondaryButton, WorkspaceEmpty, WorkspaceHeading, WorkspaceLink, WorkspacePanel } from "@/components/workspace/WorkspaceUi";
 
 const statuses = ["all", "new", "qualified", "discovery_booked", "proposal_sent", "negotiating", "won", "lost"] as const;
 const intakeDetailsMarker = "--- Project intake details ---";
 
-type Props = { searchParams: Promise<{ status?: string; error?: string; message?: string }> };
+type Props = { searchParams: Promise<{ status?: string; error?: string; message?: string; view?: string; page?: string }> };
 
 function splitLeadMessage(message: string) {
   const marker = `\n\n${intakeDetailsMarker}\n`;
@@ -36,6 +39,38 @@ function splitLeadMessage(message: string) {
 
 export default async function LeadsPage({ searchParams }: Props) {
   const params = await searchParams;
+  if (params.view === "workspace") {
+    const scope = params.status === "awaiting_reply" ? "awaiting_reply" : "all";
+    const pageSize = 16;
+    const requestedPage = Number(params.page);
+    const page = Number.isSafeInteger(requestedPage) && requestedPage >= 1 && requestedPage <= 100_000 ? requestedPage : 1;
+    const requests = await getWorkspaceRequests({ studio: true, scope, limit: pageSize + 1, offset: (page - 1) * pageSize });
+    const listHref = `/admin/leads?view=workspace&status=${scope}`;
+    return (
+      <>
+        <WorkspaceHeading title="Client request inbox" description="Reply to briefs and move agreed work into delivery.">
+          <Link href="/admin/leads" className={secondaryButton}>All leads</Link>
+        </WorkspaceHeading>
+        <WorkspacePanel title="Workspace requests" className="mt-6">
+          <nav className="mt-4 flex flex-wrap gap-2" aria-label="Filter client requests">
+            <Link href="/admin/leads?view=workspace" aria-current={scope === "all" ? "page" : undefined} className={`${secondaryButton} ${scope === "all" ? "bg-[#292240]" : ""}`}>All requests</Link>
+            <Link href="/admin/leads?view=workspace&status=awaiting_reply" aria-current={scope === "awaiting_reply" ? "page" : undefined} className={`${secondaryButton} ${scope === "awaiting_reply" ? "bg-[#292240]" : ""}`}>Awaiting reply</Link>
+          </nav>
+          {requests.length ? <RequestList requests={requests.slice(0, pageSize)} studio /> : (
+            <WorkspaceEmpty title="No matching workspace requests" description="New briefs and client replies will appear here." />
+          )}
+          {page > 1 || requests.length > pageSize ? (
+            <nav className="mt-4 flex flex-wrap items-center justify-end gap-2" aria-label="Inbox pages">
+              {page > 1 ? <Link href={`${listHref}&page=${page - 1}`} className={secondaryButton}>Previous</Link> : null}
+              <span className="px-2 text-sm text-[#a4aac0]">Page {page}</span>
+              {requests.length > pageSize ? <Link href={`${listHref}&page=${page + 1}`} className={secondaryButton}>Next</Link> : null}
+            </nav>
+          ) : null}
+        </WorkspacePanel>
+      </>
+    );
+  }
+
   const selectedStatus = statuses.includes((params.status ?? "all") as (typeof statuses)[number]) ? params.status ?? "all" : "all";
   const { leads, staff, activities } = await getAdminLeads(selectedStatus);
   const activityByLead = new Map<string, typeof activities>();
@@ -47,7 +82,7 @@ export default async function LeadsPage({ searchParams }: Props) {
 
   return (
     <section>
-      <AdminHeader title="Lead management." text="Qualify inquiries, set follow-ups, record internal notes, and move opportunities through the sales pipeline." />
+      <AdminHeader title="Lead management" text="Qualify inquiries, set follow-ups, and record internal notes." action={<Link href="/admin/leads?view=workspace" className={secondaryButton}>Client request inbox</Link>} />
       <AdminNotice error={params.error} message={params.message} />
       <div className="mt-7 flex flex-wrap gap-2">
         {statuses.map((status) => (
@@ -63,10 +98,13 @@ export default async function LeadsPage({ searchParams }: Props) {
 
           return (
             <AdminPanel key={lead.id}>
+              <div id={`lead-${lead.id}`} className="scroll-mt-20" />
               <div className="grid gap-6 xl:grid-cols-[1fr_1.1fr]">
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="font-display text-2xl font-semibold text-white">{lead.name}</h2><p className="mt-1 text-sm text-white/36">{lead.company || "Independent client"} · {lead.email}</p></div><StatusBadge value={lead.status} /></div>
                   <div className="mt-5 grid gap-3 text-sm text-white/50 sm:grid-cols-2"><p><span className="text-white/25">Project:</span> {lead.project_type}</p><p><span className="text-white/25">Budget:</span> {lead.budget_range}</p><p><span className="text-white/25">Timeline:</span> {lead.timeline || "Not stated"}</p><p><span className="text-white/25">Estimate:</span> {formatMoney(lead.estimated_value)}</p><p><span className="text-white/25">Assigned:</span> {assigned?.full_name || "Unassigned"}</p><p><span className="text-white/25">Created:</span> {formatDate(lead.created_at)}</p></div>
+
+                  {lead.organization_id ? <div className="mt-3"><WorkspaceLink href={`/admin/leads/${lead.id}`}>Open request conversation</WorkspaceLink></div> : null}
 
                   {parsedMessage.details.length ? (
                     <div className="mt-5 rounded-2xl border border-[#8be9ff]/12 bg-[#8be9ff]/5 p-4">

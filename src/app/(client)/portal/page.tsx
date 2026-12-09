@@ -1,288 +1,239 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  CheckCircle2,
-  Clock3,
-  FolderOpen,
-  MessageSquareText
+  ClipboardCheck,
+  ClipboardList,
+  FolderKanban,
+  Inbox,
+  Plus
 } from "lucide-react";
+import { RequestList } from "@/components/workspace/RequestList";
 import {
-  EmptyState,
-  PortalPageHeader,
-  PortalPanel,
-  StatusBadge,
-  formatCurrency,
-  formatDate,
-  formatDateTime
-} from "@/components/portal/PortalUi";
+  displayDate,
+  primaryButton,
+  secondaryButton,
+  surface,
+  WorkspaceEmpty,
+  WorkspaceHeading,
+  WorkspaceLink,
+  WorkspaceMetric,
+  WorkspacePanel,
+  WorkspaceStatus
+} from "@/components/workspace/WorkspaceUi";
+import { cn } from "@/lib/utils";
 import { getPortalOverview } from "@/features/portal/data";
 
 export default async function PortalOverviewPage() {
   const data = await getPortalOverview();
-
-  if (!data.project) {
-    return (
-      <>
-        <PortalPageHeader
-          eyebrow="Overview"
-          title="Your workspace is ready."
-          description="Your GridSpell project will appear here as soon as it is assigned to your organization."
-        />
-        <div className="mt-10">
-          <EmptyState
-            title="No active project yet"
-            text="Your account and organization are connected, but no project has been assigned. GridSpell will add it when the engagement begins."
-            href="/portal/support"
-            linkLabel="Contact support"
-          />
-        </div>
-      </>
-    );
-  }
-
-  const currentPhase =
-    data.phases.find((phase) => phase.status === "in_progress") ??
-    data.phases.find((phase) => phase.status === "not_started") ??
-    data.phases.at(-1);
-  const nextMilestone = data.milestones.find(
-    (milestone) => !["approved", "completed"].includes(milestone.status)
+  const firstName = data.viewer.fullName?.trim().split(/\s+/)[0];
+  const canSubmit = data.viewer.organizationMemberships.some(
+    (membership) => membership.role === "client"
   );
-  const outstandingTasks = data.tasks.filter((task) => task.status !== "completed");
-  const openApprovals = data.approvals.filter(
-    (approval) => approval.status === "in_review"
-  );
-  const openInvoiceTotal = data.invoices
-    .filter((invoice) => ["open", "overdue"].includes(invoice.status))
-    .reduce(
-      (total, invoice) =>
-        total + Number(invoice.amount_due) - Number(invoice.amount_paid),
-      0
-    );
+  const project = data.project;
+  const phase =
+    data.phases.find((item) => item.status === "in_progress") ??
+    data.phases.find((item) => item.status === "not_started");
 
   return (
     <>
-      <PortalPageHeader
-        eyebrow="Overview"
-        title={`Welcome back${data.viewer.fullName ? `, ${data.viewer.fullName.split(" ")[0]}` : ""}.`}
-        description={`${data.project.name} is currently ${data.project.status.replaceAll("_", " ")}. Everything below is loaded from your protected Supabase workspace.`}
-        action={
-          <Link
-            href={`/portal/projects/${data.project.slug}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-5 text-sm text-white/64 transition hover:bg-white/[.08] hover:text-white"
-          >
-            Open project <ArrowRight className="h-4 w-4" />
-          </Link>
-        }
+      <WorkspaceHeading
+        title={firstName ? `Welcome, ${firstName}` : "Client overview"}
+        description="Follow your requests, project work, and decisions from one workspace."
       />
 
-      <div className="mt-9 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {[
-          [
-            "Project progress",
-            `${data.project.progress}%`,
-            data.project.status,
-            CheckCircle2
-          ],
-          [
-            "Current phase",
-            currentPhase?.name ?? "Planning",
-            currentPhase?.status ?? "not_started",
-            Clock3
-          ],
-          [
-            "Next milestone",
-            nextMilestone?.title ?? "No milestone scheduled",
-            formatDate(nextMilestone?.due_date),
-            FolderOpen
-          ],
-          [
-            "Outstanding",
-            `${outstandingTasks.length} items`,
-            `${openApprovals.length} approval${openApprovals.length === 1 ? "" : "s"} pending`,
-            MessageSquareText
-          ]
-        ].map(([label, value, detail, Icon]) => {
-          const CardIcon = Icon as typeof CheckCircle2;
-          return (
-            <PortalPanel key={String(label)} className="min-h-[180px]">
-              <div className="flex items-start justify-between gap-4">
-                <p className="text-[0.65rem] uppercase tracking-[.26em] text-white/28">
-                  {String(label)}
-                </p>
-                <CardIcon className="h-4 w-4 text-[#8be9ff]" />
+      <div className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <WorkspaceMetric
+          label="Open requests"
+          value={data.metrics.requests}
+          href="/portal/requests?status=active"
+          icon={Inbox}
+        />
+        <WorkspaceMetric
+          label="Active projects"
+          value={data.metrics.projects}
+          href="/portal/projects"
+          icon={FolderKanban}
+          tone="blue"
+        />
+        <WorkspaceMetric
+          label="Proposals to review"
+          value={data.metrics.proposals}
+          href="/portal/proposals"
+          icon={ClipboardList}
+          tone="amber"
+        />
+        <WorkspaceMetric
+          label="Pending approvals"
+          value={data.metrics.approvals}
+          href="/portal/approvals"
+          icon={ClipboardCheck}
+          tone="green"
+        />
+      </div>
+
+      {!project && !data.requests.length && canSubmit ? (
+        <section
+          className={cn(
+            surface,
+            "relative mt-5 overflow-hidden bg-[radial-gradient(ellipse_at_92%_0%,#342853,transparent_70%),linear-gradient(110deg,#201a33,#181a2c)] p-5 sm:p-7"
+          )}
+        >
+          <span className="grid size-10 place-items-center rounded-xl border border-[#a78bfa]/25 bg-[#a78bfa]/12 text-[#d2c5ff]">
+            <Inbox className="size-5" aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            Start your first project request
+          </h2>
+          <p className="mt-2 max-w-lg text-sm leading-6 text-[#c3bdd7]">
+            Choose a package or tell us what you want to build. You’ll get a dedicated
+            thread to discuss the scope and review your proposal.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/portal/requests/new" className={primaryButton}>
+              <Plus className="size-4" aria-hidden="true" /> Start a request
+            </Link>
+            <Link href="/pricing" className={secondaryButton}>
+              Explore packages
+            </Link>
+          </div>
+        </section>
+      ) : null}
+
+      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.23fr)_minmax(0,1fr)]">
+        <WorkspacePanel
+          title="Recent requests"
+          detail="Your most recently updated briefs"
+          action={<WorkspaceLink href="/portal/requests">All requests</WorkspaceLink>}
+        >
+          {data.requests.length ? (
+            <RequestList requests={data.requests} />
+          ) : (
+            <WorkspaceEmpty
+              title="No recent requests"
+              description="Submitted briefs and studio replies will appear here."
+            />
+          )}
+        </WorkspacePanel>
+
+        <WorkspacePanel
+          title="Project progress"
+          action={<WorkspaceLink href="/portal/projects">All projects</WorkspaceLink>}
+        >
+          {project ? (
+            <div className="mt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Link
+                  href={`/portal/projects/${project.slug}`}
+                  className="min-w-0 break-words text-sm font-semibold text-[#eeeafa] hover:underline"
+                >
+                  {project.name}
+                </Link>
+                <WorkspaceStatus tone="blue">
+                  {project.status.replaceAll("_", " ")}
+                </WorkspaceStatus>
               </div>
-              <p className="mt-8 font-display text-3xl font-semibold tracking-[-0.04em] text-white">
-                {String(value)}
-              </p>
-              <p className="mt-3 text-sm text-white/36">{String(detail)}</p>
-            </PortalPanel>
-          );
-        })}
-      </div>
-
-      <div className="mt-5 grid gap-5 xl:grid-cols-[1.25fr_.75fr]">
-        <PortalPanel>
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-[0.65rem] uppercase tracking-[.26em] text-white/28">
-                Project timeline
-              </p>
-              <h2 className="mt-3 font-display text-2xl font-semibold">
-                From discovery to launch
-              </h2>
-            </div>
-            <StatusBadge status={data.project.status} />
-          </div>
-
-          <div className="mt-7 grid gap-3">
-            {data.phases.length > 0 ? (
-              data.phases.map((phase) => (
-                <div
-                  key={phase.id}
-                  className="grid gap-3 rounded-2xl border border-white/[.07] bg-black/10 p-4 sm:grid-cols-[1fr_auto] sm:items-center"
-                >
-                  <div className="flex items-start gap-4">
-                    <span
-                      className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
-                        phase.status === "completed"
-                          ? "bg-[#35d07f]"
-                          : phase.status === "in_progress"
-                            ? "bg-[#8be9ff] shadow-[0_0_18px_rgba(139,233,255,.6)]"
-                            : "bg-white/12"
-                      }`}
-                    />
-                    <div>
-                      <p className="text-sm font-medium text-white/72">{phase.name}</p>
-                      {phase.description ? (
-                        <p className="mt-1 text-xs leading-5 text-white/30">
-                          {phase.description}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 sm:justify-end">
-                    <StatusBadge status={phase.status} />
-                    <span className="text-xs text-white/28">
-                      {formatDate(phase.due_date)}
-                    </span>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="rounded-2xl border border-dashed border-white/10 p-6 text-sm text-white/34">
-                The detailed project timeline has not been published yet.
-              </p>
-            )}
-          </div>
-        </PortalPanel>
-
-        <div className="grid gap-5">
-          <PortalPanel>
-            <div className="flex items-center justify-between">
-              <p className="text-[0.65rem] uppercase tracking-[.26em] text-white/28">
-                Approvals
-              </p>
-              <Link href="/portal/approvals" className="text-xs text-[#8be9ff]">
-                Review
-              </Link>
-            </div>
-            <p className="mt-5 font-display text-3xl font-semibold">
-              {openApprovals.length}
-            </p>
-            <p className="mt-2 text-sm text-white/36">Items awaiting your decision</p>
-          </PortalPanel>
-
-          <PortalPanel>
-            <div className="flex items-center justify-between">
-              <p className="text-[0.65rem] uppercase tracking-[.26em] text-white/28">
-                Open balance
-              </p>
-              <Link href="/portal/billing" className="text-xs text-[#8be9ff]">
-                Billing
-              </Link>
-            </div>
-            <p className="mt-5 font-display text-3xl font-semibold">
-              {formatCurrency(openInvoiceTotal)}
-            </p>
-            <p className="mt-2 text-sm text-white/36">Across open and overdue invoices</p>
-          </PortalPanel>
-        </div>
-      </div>
-
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <PortalPanel>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[0.65rem] uppercase tracking-[.26em] text-white/28">
-                Recent messages
-              </p>
-              <h2 className="mt-3 font-display text-2xl font-semibold">
-                Project conversation
-              </h2>
-            </div>
-            <Link
-              href={`/portal/messages?project=${data.project.id}`}
-              className="text-xs text-[#8be9ff]"
-            >
-              Open thread
-            </Link>
-          </div>
-          <div className="mt-6 grid gap-3">
-            {data.messages.length > 0 ? (
-              data.messages.map((message) => (
-                <div
-                  key={message.id}
-                  className="rounded-2xl border border-white/[.07] bg-black/10 p-4"
-                >
-                  <p className="line-clamp-2 text-sm leading-6 text-white/58">
-                    {message.body}
-                  </p>
-                  <p className="mt-2 text-xs text-white/24">
-                    {formatDateTime(message.created_at)}
-                  </p>
-                </div>
-              ))
-            ) : (
-              <p className="text-sm text-white/34">No project messages yet.</p>
-            )}
-          </div>
-        </PortalPanel>
-
-        <PortalPanel>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[0.65rem] uppercase tracking-[.26em] text-white/28">
-                Next actions
-              </p>
-              <h2 className="mt-3 font-display text-2xl font-semibold">
-                What GridSpell needs
-              </h2>
-            </div>
-            <Link href="/portal/tasks" className="text-xs text-[#8be9ff]">
-              View tasks
-            </Link>
-          </div>
-          <div className="mt-6 grid gap-3">
-            {outstandingTasks.slice(0, 4).map((task) => (
+              <div className="mt-4 flex items-center justify-between gap-2 text-xs text-[#a4aac0]">
+                <span>{phase?.name ?? "Overall progress"}</span>
+                <span className="font-semibold text-[#e5dfff]">{project.progress}%</span>
+              </div>
               <div
-                key={task.id}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-white/[.07] p-4"
+                className="mt-2 h-2 overflow-hidden rounded-full bg-[#303348]"
+                role="progressbar"
+                aria-label={`${project.name} progress`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={project.progress}
               >
-                <div>
-                  <p className="text-sm text-white/64">{task.title}</p>
-                  <p className="mt-1 text-xs text-white/28">
-                    Due {formatDate(task.due_date)}
-                  </p>
-                </div>
-                <StatusBadge status={task.status} />
+                <div
+                  className="h-full rounded-full bg-linear-to-r from-[#8570e0] to-[#9dc4ff]"
+                  style={{ width: `${project.progress}%` }}
+                />
               </div>
-            ))}
-            {outstandingTasks.length === 0 ? (
-              <p className="text-sm text-white/34">Nothing is currently outstanding.</p>
-            ) : null}
-          </div>
-        </PortalPanel>
+              {data.phases.length ? (
+                <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+                  {data.phases.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex items-center gap-1.5 text-xs text-[#bdc1d3]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "size-2 rounded-full",
+                          ["completed", "approved"].includes(item.status)
+                            ? "bg-[#97e5c7]"
+                            : item.status === "in_progress"
+                              ? "bg-[#b8a7ff]"
+                              : "bg-[#666b84]"
+                        )}
+                      />
+                      {item.name}
+                      <span className="sr-only">
+                        , {item.status.replaceAll("_", " ")}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {data.milestone ? (
+                <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-[#282c3f] pt-4 text-sm">
+                  <span className="text-[#a4aac0]">Next milestone</span>
+                  <span className="font-semibold">
+                    {data.milestone.title}
+                    {data.milestone.due_date
+                      ? ` · ${displayDate(data.milestone.due_date)}`
+                      : ""}
+                  </span>
+                </div>
+              ) : null}
+              <Link
+                href={`/portal/projects/${project.slug}`}
+                className={`mt-4 ${secondaryButton}`}
+              >
+                Open project <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
+            <WorkspaceEmpty
+              title="No delivery projects yet"
+              description="Once the scope is agreed and GridSpell opens your project, you’ll see progress and milestones here."
+            />
+          )}
+        </WorkspacePanel>
       </div>
+
+      {(project && data.latestMessage) || data.openInvoices > 0 ? (
+        <div className="mt-5 grid gap-5 xl:grid-cols-2">
+          {project && data.latestMessage ? (
+            <WorkspacePanel
+              title="Latest project message"
+              action={
+                <WorkspaceLink href={`/portal/messages?project=${project.id}`}>
+                  Open messages
+                </WorkspaceLink>
+              }
+            >
+              <p className="mt-3 line-clamp-2 break-words text-sm leading-6 text-[#d7d9e7]">
+                {data.latestMessage.body}
+              </p>
+              <p className="mt-2 text-xs text-[#a4aac0]">
+                {displayDate(data.latestMessage.created_at)}
+              </p>
+            </WorkspacePanel>
+          ) : null}
+          {data.openInvoices > 0 ? (
+            <WorkspacePanel
+              title="Billing"
+              action={<WorkspaceLink href="/portal/billing">View invoices</WorkspaceLink>}
+            >
+              <p className="mt-3 text-sm text-[#d7d9e7]">
+                {data.openInvoices} open{" "}
+                {data.openInvoices === 1 ? "invoice" : "invoices"}
+              </p>
+            </WorkspacePanel>
+          ) : null}
+        </div>
+      ) : null}
     </>
   );
 }
