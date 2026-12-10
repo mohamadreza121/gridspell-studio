@@ -41,12 +41,12 @@ for (const route of routes) {
     await expect(page.locator("body")).toBeVisible();
 
     if (route === "/") {
-      await expect(page.locator(".work-carousel-card video")).toHaveCount(0);
+      await expect(page.locator("main video")).toHaveCount(0);
       await expect(
-        page.getByRole("group", { name: "Client portal screens" })
+        page.getByRole("group", { name: "Dashboard examples" })
       ).toBeVisible();
       await expect(
-        page.getByRole("heading", { name: /More than a pretty homepage/i })
+        page.getByRole("heading", { name: "Send us your brief." })
       ).toBeVisible();
     }
 

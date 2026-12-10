@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { DeferredNavbar } from "@/components/layout/DeferredNavbar";
 import { Footer } from "@/components/layout/Footer";
@@ -15,7 +15,7 @@ function initials(fullName: string | null, email: string | null) {
   return `${words[0][0] ?? ""}${words.at(-1)?.[0] ?? ""}`.toUpperCase();
 }
 
-export async function MarketingShell({ children }: { children: ReactNode }) {
+async function MarketingNavbar() {
   const context = await getViewerContext();
 
   let viewer: MarketingViewer | null = null;
@@ -31,17 +31,21 @@ export async function MarketingShell({ children }: { children: ReactNode }) {
     };
   }
 
+  return <DeferredNavbar viewer={viewer} navigation={marketingNavigation} brand={<Logo responsiveCompact />} />;
+}
+
+export function MarketingShell({ children }: { children: ReactNode }) {
   return (
     <>
       <TinyViewportRecoveryStyles />
       <a href="#primary-content" className="skip-link">
         Skip to main content
       </a>
-      <DeferredNavbar
-        viewer={viewer}
-        navigation={marketingNavigation}
-        brand={<Logo responsiveCompact />}
-      />
+      <Suspense
+        fallback={<DeferredNavbar viewer={null} navigation={marketingNavigation} brand={<Logo responsiveCompact />} />}
+      >
+        <MarketingNavbar />
+      </Suspense>
       <div id="primary-content" tabIndex={-1} className="focus:outline-none">
         {children}
       </div>
