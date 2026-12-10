@@ -43,7 +43,7 @@ for (const route of routes) {
     if (route === "/") {
       await expect(page.locator(".work-carousel-card video")).toHaveCount(0);
       await expect(
-        page.getByRole("heading", { name: /Real proof, not just polish/i })
+        page.getByRole("group", { name: "Client portal screens" })
       ).toBeVisible();
       await expect(
         page.getByRole("heading", { name: /More than a pretty homepage/i })

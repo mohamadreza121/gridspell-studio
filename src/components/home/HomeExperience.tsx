@@ -31,6 +31,7 @@ import { StaticWorkGallery, WorkCarouselScene } from "@/components/home/WorkCaro
 import { ActionLink } from "@/components/ui/ActionControl";
 import { Container } from "@/components/ui/Container";
 import { packages, type PricingPackageId } from "@/config/packages";
+import { useHydrated, useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 
 const SCENE_LABELS = [
@@ -581,13 +582,16 @@ function StaticHomepage() {
 }
 
 export function HomeExperience() {
+  const hydrated = useHydrated();
+  const presentation = useMediaQuery("(min-width: 1280px) and (prefers-reduced-motion: no-preference)");
+
   return (
     <div className="home-experience">
-      <div className="home-presentation-only">
+      <div className="home-presentation-only" inert={hydrated && !presentation}>
         <DesktopPresentation />
       </div>
 
-      <div className="home-static-only">
+      <div className="home-static-only" inert={hydrated && presentation}>
         <StaticHomepage />
       </div>
     </div>
