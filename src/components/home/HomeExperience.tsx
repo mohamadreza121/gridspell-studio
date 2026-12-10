@@ -2,49 +2,51 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+import { landingPageConcepts } from "@/config/landing-pages";
+import { featuredProjects } from "@/config/work";
 import { ActionLink } from "@/components/ui/ActionControl";
 import { HomeBookingDemo } from "./HomeBookingDemo";
 import { HomeDashboardGallery } from "./HomeDashboardGallery";
 import { HomeHeroActions } from "./HomeHeroActions";
+import { HomeWorkCarousel, type CarouselEntry } from "./HomeWorkCarousel";
 import styles from "./HomeStory.module.css";
 
-const websites = [
-  {
-    title: "DESA Foam Insulation",
-    description: "A business website that helps homeowners find the right insulation service and request a quote.",
-    type: "Business website",
+const caseStudies: CarouselEntry[] = featuredProjects.flatMap((project) => {
+  if (project.slug === "gridspell-studio" || !project.previewImage) return [];
+  return [{
+    title: project.title,
+    category: project.category,
+    description: project.description,
+    href: `/work/${project.slug}`,
+    hostname: new URL(project.liveUrl ?? "https://gridspellstudio.com").hostname,
     action: "Read case study",
-    href: "/work/desa-foam-insulation",
-    image: "/images/work/desa-foam-insulation-home.webp",
-    alt: "DESA Foam Insulation homepage",
-    width: 1890,
-    height: 867,
-    sizes: "(max-width: 959px) 92vw, 38vw"
-  },
-  {
-    title: "Casa Ember",
-    description: "A restaurant landing page built around the menu and reservations.",
-    type: "Restaurant",
+    image: project.previewImage,
+    alt: project.previewAlt ?? `${project.title} website screenshot`
+  }];
+});
+
+const demoNames: Record<string, string> = {
+  "restaurant-local": "Casa Ember",
+  "ecommerce-drop": "PULSE DRIP"
+};
+
+const landingDemos: CarouselEntry[] = landingPageConcepts.flatMap((demo) => (
+  demo.demoHref ? [{
+    title: demoNames[demo.slug] ?? demo.title,
+    category: demo.category,
+    description: demo.description,
+    href: demo.demoHref,
+    hostname: `gridspellstudio.com${demo.demoHref}`,
     action: "Open live demo",
-    href: "/demo/restaurant-local",
-    image: "/landing-page-screenshots/restaurant-local.jpg",
-    alt: "Casa Ember restaurant landing page",
-    width: 1440,
-    height: 900,
-    sizes: "(max-width: 639px) 92vw, (max-width: 959px) 44vw, 28vw"
-  },
-  {
-    title: "PULSE DRIP",
-    description: "A product launch page that gives a new collection the spotlight.",
-    type: "E-commerce",
-    action: "Open live demo",
-    href: "/demo/ecommerce-drop",
-    image: "/landing-page-screenshots/ecommerce-drop.jpg",
-    alt: "PULSE DRIP e-commerce landing page",
-    width: 1440,
-    height: 900,
-    sizes: "(max-width: 639px) 92vw, (max-width: 959px) 44vw, 28vw"
-  }
+    image: `/landing-page-screenshots/${demo.slug}.jpg`,
+    alt: `${demoNames[demo.slug] ?? demo.title} landing page screenshot`
+  }] : []
+));
+
+const websites = [
+  ...caseStudies.filter(({ href }) => href === "/work/desa-foam-insulation"),
+  ...caseStudies.filter(({ href }) => href !== "/work/desa-foam-insulation"),
+  ...landingDemos
 ];
 
 function GridSpellG() {
@@ -76,9 +78,13 @@ function GridSpellG() {
 export function HomeExperience() {
   return (
     <div className={styles.story}>
+      <div className={styles.backdrop} aria-hidden="true">
+        <div className={styles.backdropViewport}>
+          <div className={styles.heroField} />
+          <GridSpellG />
+        </div>
+      </div>
       <section className={styles.hero} aria-labelledby="home-title">
-        <div className={styles.heroField} aria-hidden="true" />
-        <GridSpellG />
         <div className={styles.wrap}>
           <p className={styles.kicker}>Full-stack web development</p>
           <h1 id="home-title">Websites that sell.<br /><span>Tools that work.</span></h1>
@@ -96,23 +102,10 @@ export function HomeExperience() {
             </div>
             <p>From a business website to a focused launch page, we build around what your customers need to see and what you want them to do next.</p>
           </div>
-          <ul className={styles.websiteGallery}>
-            {websites.map((site) => (
-              <li key={site.href}>
-                <Link href={site.href} className={styles.websiteLink}>
-                  <div className={styles.websiteMedia}>
-                    <Image src={site.image} alt={site.alt} width={site.width} height={site.height} sizes={site.sizes} />
-                  </div>
-                  <div className={styles.siteLabel}>
-                    <span>{site.type}</span>
-                    <span>{site.action} <ArrowUpRight size={14} aria-hidden="true" /></span>
-                  </div>
-                  <h3>{site.title}</h3>
-                </Link>
-                <p>{site.description}</p>
-              </li>
-            ))}
-          </ul>
+          <div className={styles.showcaseIntro}>
+            <Link href="#dashboards" className={styles.textLink}>Skip to dashboards <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          </div>
+          <HomeWorkCarousel entries={websites} firstDemo={caseStudies.length} />
           <div className={styles.catalogLinks}>
             <Link href="/landing-pages" className={styles.textLink}>Explore landing page catalog <ArrowUpRight size={16} aria-hidden="true" /></Link>
             <Link href="/work" className={styles.textLink}>View selected work <ArrowUpRight size={16} aria-hidden="true" /></Link>
@@ -120,7 +113,7 @@ export function HomeExperience() {
         </div>
       </section>
 
-      <section id="dashboards" className={styles.chapter} aria-labelledby="dashboards-title">
+      <section id="dashboards" className={styles.chapter} data-story-panel aria-labelledby="dashboards-title">
         <div className={styles.wrap}>
           <div className={styles.chapterIntro}>
             <div>
@@ -133,7 +126,7 @@ export function HomeExperience() {
         </div>
       </section>
 
-      <section id="web-apps" className={styles.chapter} aria-labelledby="web-apps-title">
+      <section id="web-apps" className={styles.chapter} data-story-panel aria-labelledby="web-apps-title">
         <div className={styles.wrap}>
           <div className={styles.split}>
             <div className={styles.splitIntro}>
@@ -147,7 +140,7 @@ export function HomeExperience() {
         </div>
       </section>
 
-      <section id="start" className={styles.chapter} aria-labelledby="start-title">
+      <section id="start" className={styles.chapter} data-story-panel aria-labelledby="start-title">
         <div className={styles.wrap}>
           <div className={styles.split}>
             <div className={styles.splitIntro}>
