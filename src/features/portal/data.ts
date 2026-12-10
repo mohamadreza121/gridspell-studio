@@ -5,6 +5,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requirePortalUser } from "@/lib/supabase/auth";
 import { getWorkspaceRequests } from "@/features/requests/data";
+import type { ViewerContext, WorkspaceOrganization } from "@/types/auth";
 
 export type PortalProject = {
   id: string;
@@ -20,16 +21,9 @@ export type PortalProject = {
   updated_at: string;
 };
 
-export type PortalOrganization = {
-  id: string;
-  name: string;
-  slug: string;
-  website: string | null;
-};
-
 export type PortalContext = {
-  viewer: Awaited<ReturnType<typeof requirePortalUser>>;
-  organizations: PortalOrganization[];
+  viewer: ViewerContext;
+  organizations: WorkspaceOrganization[];
   workspaceLabel: string | null;
   initials: string;
 };
@@ -47,33 +41,21 @@ function throwQueryError(error: { message: string } | null, label: string) {
 
 export const getPortalContext = cache(async (): Promise<PortalContext> => {
   const viewer = await requirePortalUser();
-  const supabase = await createClient();
-  const organizationIds = viewer.organizationMemberships.map(
-    (item) => item.organizationId
-  );
-
-  let organizations: PortalOrganization[] = [];
-  if (organizationIds.length > 0) {
-    const { data, error } = await supabase
-      .from("organizations")
-      .select("id, name, slug, website")
-      .in("id", organizationIds)
-      .order("name");
-
-    throwQueryError(error, "Unable to load organizations");
-    organizations = (data ?? []) as PortalOrganization[];
-  }
+  const organizations = viewer.organizationMemberships
+    .flatMap(({ organization }) => organization ? [organization] : [])
+    .sort((left, right) => left.name.localeCompare(right.name));
 
   return {
     viewer,
     organizations,
-    workspaceLabel:
-      organizations.length > 1 ? `${organizations.length} workspaces` : organizations[0]?.name ?? (viewer.staffRole ? "GridSpell operations" : null),
+    workspaceLabel: organizations.length > 1
+      ? `${organizations.length} workspaces`
+      : organizations[0]?.name ?? (viewer.staffRole ? "GridSpell operations" : null),
     initials: makeInitials(viewer.fullName, viewer.email)
   };
 });
 
-export function canContributeToProject(context: PortalContext, project: PortalProject) {
+function canContributeToProject(context: PortalContext, project: Pick<PortalProject, "organization_id">) {
   if (context.viewer.staffRole) return true;
   if (!project.organization_id) return false;
   return context.viewer.organizationMemberships.some(
@@ -83,14 +65,15 @@ export function canContributeToProject(context: PortalContext, project: PortalPr
   );
 }
 
-export async function getPortalProjects() {
+const projectColumns =
+  "id, organization_id, name, slug, description, status, progress, budget, start_date, target_launch_date, updated_at";
+
+export const getPortalProjects = cache(async () => {
   const context = await getPortalContext();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("projects")
-    .select(
-      "id, organization_id, name, slug, description, status, progress, budget, start_date, target_launch_date, updated_at"
-    )
+    .select(projectColumns)
     .order("updated_at", { ascending: false });
 
   throwQueryError(error, "Unable to load projects");
@@ -103,66 +86,99 @@ export async function getPortalProjects() {
       canContribute: canContributeToProject(context, project)
     }))
   };
-}
+});
 
 export async function getPortalOverview() {
-  const [data, requests] = await Promise.all([getPortalProjects(), getWorkspaceRequests({ limit: 5 })]);
-
-  const project = data.projects.find((item) => item.status === "active") ??
-    data.projects.find((item) => ["review", "planning"].includes(item.status)) ??
-    data.projects[0] ?? null;
-
+  const context = await getPortalContext();
   const supabase = await createClient();
-  const memberships = data.viewer.organizationMemberships.map((membership) => membership.organizationId);
-  const [openRequests, approvals, proposals, phases, milestones, invoices, messages] = await Promise.all([
-    supabase.rpc("workspace_open_request_count"),
-    supabase.from("approvals").select("id", { count: "exact", head: true }).eq("status", "in_review"),
-    memberships.length > 0
-      ? supabase.from("proposals").select("id", { count: "exact", head: true })
-          .in("organization_id", memberships).eq("status", "sent")
-          .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
-      : { count: 0, error: null },
-    project ? supabase.from("project_phases")
-      .select("id, name, status, due_date").eq("project_id", project.id).order("position") : null,
-    project ? supabase.from("milestones")
-      .select("title, due_date").eq("project_id", project.id)
-      .not("status", "in", "(approved,completed)").order("due_date").limit(1).maybeSingle() : null,
-    supabase.from("invoices").select("id", { count: "exact", head: true }).in("status", ["open", "overdue"]),
-    project ? supabase.from("messages").select("body, created_at")
-      .eq("project_id", project.id).order("created_at", { ascending: false }).limit(1).maybeSingle() : null
+  const writableOrganizations = context.viewer.organizationMemberships
+    .filter((membership) => membership.role === "client")
+    .map((membership) => membership.organizationId);
+  const canActOnProjects = Boolean(context.viewer.staffRole) || writableOrganizations.length > 0;
+
+  const approvalsQuery = supabase.from("approvals")
+    .select("id, title, projects!inner(name, organization_id)")
+    .eq("status", "in_review")
+    .order("created_at")
+    .limit(2);
+  const tasksQuery = supabase.from("tasks")
+    .select("id, title, due_date, projects!inner(name, organization_id)")
+    .eq("client_visible", true)
+    .in("status", ["not_started", "in_progress", "blocked"])
+    .order("due_date", { nullsFirst: false })
+    .order("id")
+    .limit(2);
+  if (!context.viewer.staffRole && canActOnProjects) {
+    approvalsQuery.in("projects.organization_id", writableOrganizations);
+    tasksQuery.in("projects.organization_id", writableOrganizations);
+  }
+
+  const [activeProject, requests, approvals, tasks, proposals] = await Promise.all([
+    supabase.from("projects")
+      .select("id, name, slug, status, progress, target_launch_date")
+      .in("status", ["active", "planning", "review", "paused"])
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    getWorkspaceRequests({ limit: 3 }),
+    canActOnProjects ? approvalsQuery : null,
+    canActOnProjects ? tasksQuery : null,
+    writableOrganizations.length ? supabase.from("proposals")
+      .select("id, title, expires_at")
+      .in("organization_id", writableOrganizations)
+      .eq("status", "sent")
+      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+      .order("expires_at", { nullsFirst: false })
+      .limit(2) : null
   ]);
 
-  throwQueryError(openRequests.error, "Unable to count requests");
-  throwQueryError(approvals.error, "Unable to count approvals");
-  throwQueryError(proposals.error, "Unable to count proposals");
-  throwQueryError(phases?.error ?? null, "Unable to load phases");
-  throwQueryError(milestones?.error ?? null, "Unable to load milestones");
-  throwQueryError(invoices.error, "Unable to count invoices");
-  throwQueryError(messages?.error ?? null, "Unable to load project messages");
+  throwQueryError(activeProject.error, "Unable to load the current project");
+  throwQueryError(approvals?.error ?? null, "Unable to load pending approvals");
+  throwQueryError(tasks?.error ?? null, "Unable to load open tasks");
+  throwQueryError(proposals?.error ?? null, "Unable to load open proposals");
+
+  type ProjectName = { name: string } | null;
+  const actionItems = [
+    ...(approvals?.data ?? []).map((item) => ({
+      title: item.title,
+      description: (item.projects as unknown as ProjectName)?.name ?? null,
+      label: "Approval",
+      href: `/portal/approvals?status=pending#approval-${item.id}`
+    })),
+    ...(proposals?.data ?? []).map((item) => ({
+      title: item.title,
+      description: null,
+      label: "Proposal",
+      href: `/portal/proposals/${item.id}`
+    })),
+    ...(tasks?.data ?? []).map((item) => ({
+      title: item.title,
+      description: (item.projects as unknown as ProjectName)?.name ?? null,
+      label: "Task",
+      href: `/portal/tasks?status=open#task-${item.id}`
+    }))
+  ];
 
   return {
-    ...data,
+    viewer: context.viewer,
+    project: activeProject.data,
     requests,
-    project,
-    phases: phases?.data ?? [],
-    milestone: milestones?.data ?? null,
-    latestMessage: messages?.data ?? null,
-    openInvoices: invoices.count ?? 0,
-    metrics: {
-      requests: Number(openRequests.data ?? 0),
-      projects: data.projects.filter((item) => ["active", "planning", "review"].includes(item.status)).length,
-      approvals: approvals.count ?? 0,
-      proposals: proposals.count ?? 0
-    }
+    actionItems: actionItems.slice(0, 4)
   };
 }
 
 export async function getPortalProject(slug: string) {
-  const projectData = await getPortalProjects();
-  const project = projectData.projects.find((item) => item.slug === slug) ?? null;
-  if (!project) return { ...projectData, project: null };
-
+  const context = await getPortalContext();
   const supabase = await createClient();
+  const { data, error } = await supabase.from("projects")
+    .select(projectColumns).eq("slug", slug).maybeSingle();
+  throwQueryError(error, "Unable to load the project");
+  if (!data) return { project: null };
+
+  const project = {
+    ...data,
+    canContribute: canContributeToProject(context, data)
+  };
   const [phasesResult, milestonesResult, tasksResult, approvalsResult] =
     await Promise.all([
       supabase
@@ -199,7 +215,6 @@ export async function getPortalProject(slug: string) {
   throwQueryError(approvalsResult.error, "Unable to load approvals");
 
   return {
-    ...projectData,
     project,
     phases: phasesResult.data ?? [],
     milestones: milestonesResult.data ?? [],
@@ -209,14 +224,16 @@ export async function getPortalProject(slug: string) {
 }
 
 export async function getPortalFiles() {
-  const projectData = await getPortalProjects();
+  await requirePortalUser();
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("files")
-    .select(
-      "id, organization_id, project_id, uploaded_by, bucket, storage_path, file_name, mime_type, size_bytes, folder, created_at"
-    )
-    .order("created_at", { ascending: false });
+  const [projectData, { data, error }] = await Promise.all([
+    getPortalProjects(),
+    supabase.from("files")
+      .select(
+        "id, organization_id, project_id, uploaded_by, bucket, storage_path, file_name, mime_type, size_bytes, folder, created_at"
+      )
+      .order("created_at", { ascending: false })
+  ]);
 
   throwQueryError(error, "Unable to load files");
 
@@ -257,40 +274,26 @@ export async function getPortalMessages(selectedProjectId?: string) {
     return {
       ...projectData,
       selectedProject: null,
-      messages: [],
-      profileNames: {} as Record<string, string>
+      messages: []
     };
   }
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("messages")
-    .select("id, project_id, sender_id, body, parent_id, created_at, edited_at")
+    .select("id, sender_id, body, created_at, sender:profiles!messages_sender_id_fkey(full_name)")
     .eq("project_id", selectedProject.id)
     .order("created_at", { ascending: true });
 
   throwQueryError(error, "Unable to load messages");
-  const messages = data ?? [];
-  const senderIds = [
-    ...new Set(messages.map((item) => item.sender_id).filter(Boolean))
-  ] as string[];
-  let profileNames: Record<string, string> = {};
-
-  if (senderIds.length > 0) {
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("id, full_name")
-      .in("id", senderIds);
-
-    profileNames = Object.fromEntries(
-      (profiles ?? []).map((profile: { id: string; full_name: string | null }) => [
-        profile.id,
-        profile.full_name || "Workspace member"
-      ])
-    );
-  }
-
-  return { ...projectData, selectedProject, messages, profileNames };
+  return {
+    ...projectData,
+    selectedProject,
+    messages: (data ?? []).map(({ sender, ...message }) => ({
+      ...message,
+      senderName: (sender as unknown as { full_name: string | null } | null)?.full_name ?? null
+    }))
+  };
 }
 
 export async function getPortalBilling() {
@@ -343,53 +346,43 @@ export async function getPortalSupport() {
   return { ...projectData, tickets: data ?? [] };
 }
 
-export async function getPortalTasks() {
-  const projectData = await getPortalProjects();
+type RelatedProject = Pick<PortalProject, "id" | "organization_id" | "name" | "slug">;
+
+export async function getPortalTasks(status: "all" | "open" | "completed") {
+  const context = await getPortalContext();
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("tasks")
-    .select(
-      "id, project_id, milestone_id, title, description, status, due_date, assigned_to, completed_at, completed_by, updated_at"
-    )
-    .order("status", { ascending: true })
-    .order("due_date", { ascending: true, nullsFirst: false });
+  const query = supabase.from("tasks")
+    .select("id, title, description, status, due_date, project:projects(id, organization_id, name, slug)")
+    .order("due_date", { nullsFirst: false })
+    .order("id");
 
+  if (status === "open") query.neq("status", "completed");
+  if (status === "completed") query.eq("status", "completed");
+
+  const { data, error } = await query;
   throwQueryError(error, "Unable to load tasks");
-  const projectsById = Object.fromEntries(
-    projectData.projects.map((project) => [project.id, project])
-  );
-
-  return {
-    ...projectData,
-    tasks: (data ?? []).map((task) => ({
-      ...task,
-      project: projectsById[task.project_id] ?? null,
-      canContribute: Boolean(projectsById[task.project_id]?.canContribute)
-    }))
-  };
+  return (data ?? []).map((task) => {
+    const project = task.project as unknown as RelatedProject | null;
+    return { ...task, project, canContribute: project ? canContributeToProject(context, project) : false };
+  });
 }
 
-export async function getPortalApprovals() {
-  const projectData = await getPortalProjects();
+export async function getPortalApprovals(status: "all" | "pending" | "decided") {
+  const context = await getPortalContext();
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("approvals")
+  const query = supabase.from("approvals")
     .select(
-      "id, project_id, milestone_id, title, description, status, decision_note, decided_at, created_at"
+      "id, project_id, title, description, status, decision_note, decided_at, created_at, project:projects(id, organization_id, name, slug)"
     )
     .order("created_at", { ascending: false });
 
-  throwQueryError(error, "Unable to load approvals");
-  const projectsById = Object.fromEntries(
-    projectData.projects.map((project) => [project.id, project])
-  );
+  if (status === "pending") query.eq("status", "in_review");
+  if (status === "decided") query.neq("status", "in_review");
 
-  return {
-    ...projectData,
-    approvals: (data ?? []).map((approval) => ({
-      ...approval,
-      project: projectsById[approval.project_id] ?? null,
-      canContribute: Boolean(projectsById[approval.project_id]?.canContribute)
-    }))
-  };
+  const { data, error } = await query;
+  throwQueryError(error, "Unable to load approvals");
+  return (data ?? []).map((approval) => {
+    const project = approval.project as unknown as RelatedProject | null;
+    return { ...approval, project, canContribute: project ? canContributeToProject(context, project) : false };
+  });
 }

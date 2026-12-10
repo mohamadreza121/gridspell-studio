@@ -7,6 +7,7 @@ import {
   StatusBadge,
   formatDateTime
 } from "@/components/portal/PortalUi";
+import { ClientWorkNavigation } from "@/components/portal/ClientWorkNavigation";
 import { decideApprovalAction } from "@/features/portal/actions";
 import { getPortalApprovals } from "@/features/portal/data";
 
@@ -15,29 +16,20 @@ type Props = {
 };
 
 const FILTERS = [
-  ["all", "All"],
-  ["pending", "Pending"],
-  ["decided", "Decided"]
+  ["pending", "Needs review"],
+  ["decided", "Decided"],
+  ["all", "All approvals"]
 ] as const;
 
 export default async function PortalApprovalsPage({ searchParams }: Props) {
-  const [data, query] = await Promise.all([getPortalApprovals(), searchParams]);
-  const filter = ["pending", "decided"].includes(query.status ?? "")
-    ? query.status
-    : "all";
-  const approvals = data.approvals.filter((approval) => {
-    if (filter === "pending") return approval.status === "in_review";
-    if (filter === "decided") return approval.status !== "in_review";
-    return true;
-  });
+  const query = await searchParams;
+  const filter = query.status === "all" || query.status === "decided" ? query.status : "pending";
+  const approvals = await getPortalApprovals(filter);
 
   return (
     <>
-      <PortalPageHeader
-        eyebrow="Client portal"
-        title="Approvals"
-        description="Review work that needs a formal decision, approve it, or send a clear change request back to GridSpell."
-      />
+      <PortalPageHeader title="To do" />
+      <ClientWorkNavigation current="Approvals" />
       <FlashMessage error={query.error} message={query.message} />
 
       <div className="mt-7 flex flex-wrap gap-2">
@@ -45,12 +37,13 @@ export default async function PortalApprovalsPage({ searchParams }: Props) {
           <Link
             key={value}
             href={
-              value === "all" ? "/portal/approvals" : `/portal/approvals?status=${value}`
+              value === "pending" ? "/portal/approvals" : `/portal/approvals?status=${value}`
             }
+            aria-current={filter === value ? "page" : undefined}
             className={`rounded-full border px-4 py-2 text-xs uppercase tracking-[.16em] transition ${
               filter === value
                 ? "border-[#8be9ff]/35 bg-[#8be9ff]/10 text-[#8be9ff]"
-                : "border-white/10 bg-white/[.025] text-white/38 hover:bg-white/[.06] hover:text-white"
+                : "border-white/10 bg-white/[.025] text-[#b9bdd2] hover:bg-white/[.06] hover:text-white"
             }`}
           >
             {label}
@@ -60,7 +53,7 @@ export default async function PortalApprovalsPage({ searchParams }: Props) {
 
       <div className="mt-7 grid gap-4">
         {approvals.map((approval) => (
-          <PortalPanel key={approval.id}>
+          <PortalPanel key={approval.id} id={`approval-${approval.id}`} className="scroll-mt-36">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-3">
@@ -74,24 +67,24 @@ export default async function PortalApprovalsPage({ searchParams }: Props) {
                     </Link>
                   ) : null}
                 </div>
-                <h2 className="mt-4 font-display text-2xl font-semibold text-white">
+                <h2 className="mt-2 font-display text-lg font-semibold text-white">
                   {approval.title}
                 </h2>
                 {approval.description ? (
-                  <p className="mt-2 max-w-3xl text-sm leading-7 text-white/38">
+                  <p className="mt-2 max-w-3xl text-sm leading-7 text-[#b9bdd2]">
                     {approval.description}
                   </p>
                 ) : null}
-                <p className="mt-4 text-xs text-white/24">
+                <p className="mt-4 text-xs text-[#aeb3c8]">
                   Requested {formatDateTime(approval.created_at)}
                 </p>
               </div>
               {approval.status !== "in_review" ? (
                 <div className="shrink-0 text-right">
-                  <p className="text-xs uppercase tracking-[.16em] text-white/24">
+                  <p className="text-xs uppercase tracking-[.16em] text-[#aeb3c8]">
                     Decision
                   </p>
-                  <p className="mt-2 text-xs text-white/38">
+                  <p className="mt-2 text-xs text-[#b9bdd2]">
                     {formatDateTime(approval.decided_at)}
                   </p>
                 </div>
@@ -111,6 +104,7 @@ export default async function PortalApprovalsPage({ searchParams }: Props) {
                 <input type="hidden" name="returnTo" value="/portal/approvals" />
                 <textarea
                   name="note"
+                  aria-label="Optional note or requested change"
                   rows={3}
                   className="form-field resize-none"
                   placeholder="Optional note or requested change"
@@ -135,15 +129,15 @@ export default async function PortalApprovalsPage({ searchParams }: Props) {
                 </div>
               </form>
             ) : approval.status === "in_review" ? (
-              <p className="mt-5 text-xs text-white/28">Read-only access</p>
+              <p className="mt-5 text-xs text-[#aeb3c8]">Read-only access</p>
             ) : null}
           </PortalPanel>
         ))}
 
         {approvals.length === 0 ? (
           <EmptyState
-            title="No approvals in this view"
-            text="There are no approval requests matching the selected filter."
+            title={filter === "pending" ? "Nothing to review" : "No approvals to show"}
+            text="When GridSpell shares work for your review, it will appear here."
             href="/portal/projects"
             linkLabel="View projects"
           />

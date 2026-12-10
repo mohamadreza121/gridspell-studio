@@ -29,8 +29,10 @@ export function DashboardShell({
   newRequest?: boolean;
   children: ReactNode;
 }) {
+  const client = homeHref === "/portal";
+
   return (
-    <div data-gridspell-workspace className={styles.shell}>
+    <div data-gridspell-workspace={client ? "client" : "studio"} className={styles.shell}>
       <a href="#workspace-content" className="skip-link">
         Skip to workspace content
       </a>
@@ -39,13 +41,13 @@ export function DashboardShell({
           <Logo />
         </div>
         {viewer.workspaceLabel ? (
-          <div className="rounded-lg border border-[#282c3f] bg-[#191c2b] px-3 py-2">
+          <div className={styles.workspaceLabel}>
             <p className="truncate text-sm font-semibold" title={viewer.workspaceLabel}>
               {viewer.workspaceLabel}
             </p>
           </div>
         ) : null}
-        <DashboardSidebarNav items={navigation} viewer={viewer} />
+        <DashboardSidebarNav items={navigation} viewer={viewer} client={client} />
       </aside>
       <div className="min-w-0">
         <DashboardTopbar
@@ -54,6 +56,7 @@ export function DashboardShell({
           title={title}
           homeHref={homeHref}
           newRequest={newRequest}
+          client={client}
         />
         <main id="workspace-content" tabIndex={-1} className={styles.main}>
           {children}

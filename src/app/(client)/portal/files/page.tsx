@@ -21,7 +21,6 @@ export default async function PortalFilesPage({ searchParams }: Props) {
   return (
     <>
       <PortalPageHeader
-        eyebrow="Client portal"
         title="Files"
         description="Upload content, review shared deliverables, and download files through short-lived private links."
       />

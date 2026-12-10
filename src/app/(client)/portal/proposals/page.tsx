@@ -1,3 +1,4 @@
+import { ClientWorkNavigation } from "@/components/portal/ClientWorkNavigation";
 import { ProposalList } from "@/components/workspace/ProposalList";
 import {
   WorkspaceEmpty,
@@ -12,10 +13,8 @@ export default async function ClientProposalsPage() {
 
   return (
     <>
-      <WorkspaceHeading
-        title="Proposals"
-        description="Review the scope and pricing GridSpell has shared with your workspace."
-      />
+      <WorkspaceHeading title="To do" />
+      <ClientWorkNavigation current="Proposals" />
       <WorkspacePanel title="Your proposals" className="mt-6 max-w-5xl">
         {proposals.length ? (
           <ProposalList proposals={proposals} />

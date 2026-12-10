@@ -24,7 +24,6 @@ export default async function PortalSupportPage({ searchParams }: Props) {
   return (
     <>
       <PortalPageHeader
-        eyebrow="Client portal"
         title="Support"
         description="Create a tracked request for project questions, access issues, content updates, or urgent production concerns."
       />
