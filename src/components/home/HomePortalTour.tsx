@@ -109,7 +109,6 @@ export function HomePortalTour({
         </div>
         <PortalScreenshot view={view} />
         <figcaption className={styles.tourCaption}>
-          <span>Actual client portal</span>
           <button type="button" onClick={() => dialog.current?.showModal()}>
             <Maximize size={15} aria-hidden="true" /> Enlarge screenshot
           </button>

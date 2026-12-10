@@ -208,7 +208,7 @@ function ProjectPanel({
         <div className="mt-5 grid gap-4 border-t border-white/[0.08] pt-5 xl:grid-cols-[1fr_auto] xl:items-end">
           <div>
             <p className="text-[0.58rem] uppercase tracking-[0.3em] text-[#8be9ff]/70">
-              {String(index + 1).padStart(2, "0")} · {project.category}
+              {project.category}
             </p>
             <h3 className="mt-3 font-display text-[clamp(1.7rem,2.15vw,2.8rem)] font-semibold tracking-[-0.05em] text-white">
               {project.title}
@@ -396,10 +396,10 @@ export function StaticWorkGallery() {
       </div>
 
       <div className="mt-12 grid gap-8">
-        {homepageProjects.map((project, index) => (
+        {homepageProjects.map((project) => (
           <article
             key={project.slug}
-            className="rounded-[1.7rem] border border-white/[0.09] bg-white/[0.025] p-4 sm:p-6"
+            className="border-t border-dotted border-white/30 pt-6"
           >
             <Link
               href={`/work/${project.slug}`}
@@ -409,7 +409,7 @@ export function StaticWorkGallery() {
             </Link>
             <div className="mt-6">
               <p className="text-[0.58rem] uppercase tracking-[0.28em] text-[#8be9ff]/70">
-                {String(index + 1).padStart(2, "0")} · {project.category}
+                {project.category}
               </p>
               <h3 className="mt-3 font-display text-3xl font-semibold tracking-[-0.05em] text-white">
                 {project.title}

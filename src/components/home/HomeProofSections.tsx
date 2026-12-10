@@ -29,22 +29,22 @@ export function HomeProofSections() {
         <HomeDesignAnatomySection />
       </HomeStackPanel>
       <HomeStackPanel name="build-proof">
-        <section className="home-proof-sections home-story-section relative z-[3] border-t border-white/[.08] bg-[#0c0e17] py-16 text-white sm:py-22">
+        <section className="home-proof-sections home-story-section relative z-[3] border-t border-white/[.08] bg-[#07080c] py-16 text-white sm:py-22">
           <Container className="max-w-[1500px]">
             <div className="flex flex-wrap items-end justify-between gap-5">
               <h2 className="max-w-md text-balance font-display text-[clamp(2.2rem,5vw,4.2rem)] font-semibold leading-none tracking-[-.055em]">
                 More than a pretty homepage.
               </h2>
-              <Link href="/start-project" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#d9cbff] hover:text-white hover:underline">
+              <Link href="/start-project" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#8be9ff] hover:text-white hover:underline">
                 Start a project <ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
-            <div className="mt-7 grid gap-3 md:grid-cols-3">
+            <div className="mt-7 grid gap-x-8 md:grid-cols-3">
               {foundations.map(({ icon: Icon, title, text }) => (
-                <article key={title} className="rounded-2xl border border-[#38394d] bg-[#141624] p-5 sm:p-6">
-                  <Icon className="size-5 text-[#c8b6ff]" aria-hidden="true" />
+                <article key={title} className="border-t border-dotted border-white/30 py-5 sm:py-6">
+                  <Icon className="size-5 text-[#8be9ff]" aria-hidden="true" />
                   <h3 className="mt-3 font-display text-xl font-semibold tracking-tight">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#c1c5d6]">{text}</p>
+                  <p className="mt-2 text-sm leading-6 text-white/70">{text}</p>
                 </article>
               ))}
             </div>
