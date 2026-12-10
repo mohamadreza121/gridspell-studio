@@ -9,7 +9,7 @@ export function PortalPageHeader({
   description,
   action
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description?: string;
   action?: ReactNode;
@@ -17,12 +17,12 @@ export function PortalPageHeader({
   return (
     <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p className="text-xs uppercase tracking-[.34em] text-[#8be9ff]">{eyebrow}</p>
-        <h1 className="mt-4 font-display text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">
+        {eyebrow ? <p className="mb-2 text-xs font-semibold text-[#c3b8e9]">{eyebrow}</p> : null}
+        <h1 className="break-words font-display text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
           {title}
         </h1>
         {description ? (
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#a4aac0]">{description}</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#a4aac0]">{description}</p>
         ) : null}
       </div>
       {action}
@@ -32,13 +32,16 @@ export function PortalPageHeader({
 
 export function PortalPanel({
   children,
-  className
+  className,
+  id
 }: {
   children: ReactNode;
   className?: string;
+  id?: string;
 }) {
   return (
     <section
+      id={id}
       className={cn(
         "rounded-[1rem] border border-[#282c3f] bg-[#151824] p-5 sm:p-6",
         className
@@ -86,17 +89,17 @@ export function EmptyState({
   linkLabel?: string;
 }) {
   return (
-    <PortalPanel className="grid min-h-[280px] place-items-center text-center">
+    <PortalPanel>
       <div className="max-w-md">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-white/[.09] bg-white/[.035] text-[#8be9ff]">
-          <FolderOpen className="h-6 w-6" />
+        <span className="grid size-10 place-items-center rounded-xl border border-white/[.09] bg-white/[.035] text-[#d2c4ff]">
+          <FolderOpen className="size-5" aria-hidden="true" />
         </span>
-        <h2 className="mt-5 font-display text-2xl font-semibold">{title}</h2>
-        <p className="mt-3 text-sm leading-7 text-[#a4aac0]">{text}</p>
+        <h2 className="mt-3 font-display text-xl font-semibold">{title}</h2>
+        <p className="mt-1.5 text-sm leading-6 text-[#aeb3c8]">{text}</p>
         {href && linkLabel ? (
           <Link
             href={href}
-            className="mt-6 inline-flex items-center gap-2 text-sm text-[#8be9ff] transition hover:text-white"
+            className="mt-3 inline-flex min-h-9 items-center gap-2 text-sm font-semibold text-[#d2c4ff] transition hover:text-white"
           >
             {linkLabel} <ArrowRight className="h-4 w-4" />
           </Link>

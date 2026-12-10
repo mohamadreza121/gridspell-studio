@@ -22,16 +22,14 @@ export default async function PortalMessagesPage({ searchParams }: Props) {
   return (
     <>
       <PortalPageHeader
-        eyebrow="Client portal"
         title="Messages"
-        description="Open the conversation for a delivery project."
-        action={<WorkspaceLink href="/portal/requests">Request conversations</WorkspaceLink>}
+        action={<WorkspaceLink href="/portal/requests">Messages about requests</WorkspaceLink>}
       />
       <FlashMessage error={query.error} message={query.message} />
 
       {data.projects.length === 0 || !data.selectedProject ? (
         <div className="mt-10">
-          <EmptyState title="No project conversation yet" text="You can message GridSpell from a request while your project is being scoped." href="/portal/requests" linkLabel="View requests" />
+          <EmptyState title="No project messages yet" text="If your project hasn’t started, you can send us a message from your request." href="/portal/requests" linkLabel="View requests" />
         </div>
       ) : (
         <div className="mt-9 grid gap-5 xl:grid-cols-[280px_1fr]">
@@ -86,7 +84,7 @@ export default async function PortalMessagesPage({ searchParams }: Props) {
                             {ownMessage
                               ? "You"
                               : message.sender_id
-                                ? data.profileNames[message.sender_id] ?? "GridSpell team"
+                                ? message.senderName ?? "Workspace member"
                                 : "GridSpell team"}
                           </p>
                           <p className="text-[0.65rem] text-white/22">{formatDateTime(message.created_at)}</p>

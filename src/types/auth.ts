@@ -5,6 +5,13 @@ export type StaffRole = (typeof staffRoles)[number];
 export type ClientRole = (typeof clientRoles)[number];
 export type AppRole = StaffRole | ClientRole;
 
+export type WorkspaceOrganization = {
+  id: string;
+  name: string;
+  slug: string;
+  website: string | null;
+};
+
 export type ViewerContext = {
   userId: string;
   email: string | null;
@@ -13,5 +20,6 @@ export type ViewerContext = {
   organizationMemberships: Array<{
     organizationId: string;
     role: ClientRole;
+    organization: WorkspaceOrganization | null;
   }>;
 };

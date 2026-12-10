@@ -8,6 +8,7 @@ import {
   StatusBadge,
   formatDate
 } from "@/components/portal/PortalUi";
+import { ClientWorkNavigation } from "@/components/portal/ClientWorkNavigation";
 import { setClientTaskStatusAction } from "@/features/portal/actions";
 import { getPortalTasks } from "@/features/portal/data";
 
@@ -16,40 +17,32 @@ type Props = {
 };
 
 const FILTERS = [
-  ["all", "All"],
   ["open", "Open"],
-  ["completed", "Completed"]
+  ["completed", "Completed"],
+  ["all", "All tasks"]
 ] as const;
 
 export default async function PortalTasksPage({ searchParams }: Props) {
-  const [data, query] = await Promise.all([getPortalTasks(), searchParams]);
-  const filter = ["open", "completed"].includes(query.status ?? "")
-    ? query.status
-    : "all";
-  const tasks = data.tasks.filter((task) => {
-    if (filter === "open") return task.status !== "completed";
-    if (filter === "completed") return task.status === "completed";
-    return true;
-  });
+  const query = await searchParams;
+  const filter = query.status === "all" || query.status === "completed" ? query.status : "open";
+  const tasks = await getPortalTasks(filter);
 
   return (
     <>
-      <PortalPageHeader
-        eyebrow="Client portal"
-        title="Tasks"
-        description="Track the items GridSpell needs from your team and mark client actions complete as work moves forward."
-      />
+      <PortalPageHeader title="To do" />
+      <ClientWorkNavigation current="Tasks" />
       <FlashMessage error={query.error} message={query.message} />
 
       <div className="mt-7 flex flex-wrap gap-2">
         {FILTERS.map(([value, label]) => (
           <Link
             key={value}
-            href={value === "all" ? "/portal/tasks" : `/portal/tasks?status=${value}`}
+            href={value === "open" ? "/portal/tasks" : `/portal/tasks?status=${value}`}
+            aria-current={filter === value ? "page" : undefined}
             className={`rounded-full border px-4 py-2 text-xs uppercase tracking-[.16em] transition ${
               filter === value
                 ? "border-[#8be9ff]/35 bg-[#8be9ff]/10 text-[#8be9ff]"
-                : "border-white/10 bg-white/[.025] text-white/38 hover:bg-white/[.06] hover:text-white"
+                : "border-white/10 bg-white/[.025] text-[#b9bdd2] hover:bg-white/[.06] hover:text-white"
             }`}
           >
             {label}
@@ -59,7 +52,7 @@ export default async function PortalTasksPage({ searchParams }: Props) {
 
       <div className="mt-7 grid gap-4">
         {tasks.map((task) => (
-          <PortalPanel key={task.id}>
+          <PortalPanel key={task.id} id={`task-${task.id}`} className="scroll-mt-36">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-3">
@@ -73,17 +66,17 @@ export default async function PortalTasksPage({ searchParams }: Props) {
                     </Link>
                   ) : null}
                 </div>
-                <h2 className="mt-4 font-display text-2xl font-semibold text-white">
+                <h2 className="mt-2 font-display text-lg font-semibold text-white">
                   {task.title}
                 </h2>
                 {task.description ? (
-                  <p className="mt-2 max-w-3xl text-sm leading-7 text-white/38">
+                  <p className="mt-2 max-w-3xl text-sm leading-7 text-[#b9bdd2]">
                     {task.description}
                   </p>
                 ) : null}
-                <p className="mt-4 text-xs text-white/26">
-                  Due {formatDate(task.due_date)}
-                </p>
+                {task.due_date ? (
+                  <p className="mt-3 text-xs text-[#aeb3c8]">Due {formatDate(task.due_date)}</p>
+                ) : null}
               </div>
 
               {task.canContribute ? (
@@ -147,7 +140,7 @@ export default async function PortalTasksPage({ searchParams }: Props) {
                   )}
                 </div>
               ) : (
-                <p className="shrink-0 text-xs text-white/28">Read-only access</p>
+                <p className="shrink-0 text-xs text-[#aeb3c8]">Read-only access</p>
               )}
             </div>
           </PortalPanel>
@@ -155,8 +148,8 @@ export default async function PortalTasksPage({ searchParams }: Props) {
 
         {tasks.length === 0 ? (
           <EmptyState
-            title="No tasks in this view"
-            text="There are no client-visible tasks matching the selected filter."
+            title={filter === "completed" ? "No completed tasks yet" : "No tasks to show"}
+            text={filter === "open" ? "You’re all caught up on tasks." : "Tasks for your projects will appear here."}
             href="/portal/projects"
             linkLabel="View projects"
           />

@@ -5,8 +5,25 @@ import {
   staffRoles,
   type ClientRole,
   type StaffRole,
-  type ViewerContext
+  type ViewerContext,
+  type WorkspaceOrganization
 } from "@/types/auth";
+
+const membershipColumns = "organization_id, role, organization:organizations(id, name, slug, website)";
+
+type OrganizationMembershipRow = {
+  organization_id: string;
+  role: string;
+  organization: WorkspaceOrganization | null;
+};
+
+function mapMembership(row: OrganizationMembershipRow) {
+  return {
+    organizationId: row.organization_id,
+    role: row.role as ClientRole,
+    organization: row.organization
+  };
+}
 
 export const getCurrentUser = cache(async () => {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL ||
@@ -32,7 +49,7 @@ export const getViewerContext = cache(async (): Promise<ViewerContext | null> =>
       supabase.from("app_user_roles").select("role").eq("user_id", user.id).maybeSingle(),
       supabase
         .from("organization_members")
-        .select("organization_id, role")
+        .select(membershipColumns)
         .eq("user_id", user.id)
     ]);
 
@@ -41,10 +58,7 @@ export const getViewerContext = cache(async (): Promise<ViewerContext | null> =>
     email: user.email ?? null,
     fullName: profile?.full_name ?? null,
     staffRole: (staffMembership?.role as StaffRole | undefined) ?? null,
-    organizationMemberships: (organizationMemberships ?? []).map((membership) => ({
-      organizationId: membership.organization_id,
-      role: membership.role as ClientRole
-    }))
+    organizationMemberships: ((organizationMemberships ?? []) as unknown as OrganizationMembershipRow[]).map(mapMembership)
   };
 });
 
@@ -81,15 +95,12 @@ export const requirePortalUser = cache(async () => {
   }
 
   const { data: membership, error: membershipError } = await supabase.from("organization_members")
-    .select("organization_id, role").eq("user_id", viewer.userId)
+    .select(membershipColumns).eq("user_id", viewer.userId)
     .eq("organization_id", workspaceId).maybeSingle();
   if (membershipError || !membership) throw new Error("Unable to read workspace membership.");
 
   return {
     ...viewer,
-    organizationMemberships: [{
-      organizationId: membership.organization_id,
-      role: membership.role as ClientRole
-    }]
+    organizationMemberships: [mapMembership(membership as unknown as OrganizationMembershipRow)]
   };
 });

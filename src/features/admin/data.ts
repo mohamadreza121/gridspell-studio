@@ -27,8 +27,11 @@ export async function getAdminDashboard() {
   const [metrics, projects, activity, requests] = await Promise.all([
     supabase.rpc("studio_dashboard_metrics"),
     supabase.from("projects")
-      .select("id, name, slug, status, progress, updated_at, organizations(name)")
-      .in("status", ["planning", "active", "review"]).order("updated_at", { ascending: false }).limit(5),
+      .select("id, name, slug, status, progress, target_launch_date, organizations(name)")
+      .in("status", ["planning", "active", "review"])
+      .order("target_launch_date", { nullsFirst: false })
+      .order("updated_at", { ascending: false })
+      .limit(6),
     supabase.from("activity_logs").select("id, action, created_at, profiles(full_name), projects(name), organizations(name)")
       .order("created_at", { ascending: false }).limit(6),
     managesSales ? getWorkspaceRequests({ studio: true, scope: "awaiting_reply", limit: 4 }) : []

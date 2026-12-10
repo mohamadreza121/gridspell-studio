@@ -7,27 +7,26 @@ export const marketingNavigation = [
   { label: "Insights", href: "/insights" }
 ] as const;
 export const clientNavigation = [
-  { label: "Overview", href: "/portal" },
-  { label: "Requests", href: "/portal/requests" },
+  { label: "Home", href: "/portal" },
   { label: "Projects", href: "/portal/projects" },
-  { label: "Tasks", href: "/portal/tasks" },
-  { label: "Approvals", href: "/portal/approvals" },
-  { label: "Files", href: "/portal/files" },
+  { label: "To do", href: "/portal/tasks", aliases: ["/portal/approvals", "/portal/proposals"] },
   { label: "Messages", href: "/portal/messages" },
-  { label: "Proposals", href: "/portal/proposals" },
-  { label: "Billing", href: "/portal/billing" },
-  { label: "Support", href: "/portal/support" }
+  { label: "Requests", href: "/portal/requests", group: "More" },
+  { label: "Files", href: "/portal/files", group: "More" },
+  { label: "Billing", href: "/portal/billing", group: "More" },
+  { label: "Help", href: "/portal/support", group: "More" }
 ] as const;
+
 export const adminNavigation = [
   { label: "Dashboard", href: "/admin" },
-  { label: "Leads", href: "/admin/leads" },
-  { label: "Clients", href: "/admin/clients" },
-  { label: "Projects", href: "/admin/projects" },
-  { label: "Communications", href: "/admin/communications" },
-  { label: "Files", href: "/admin/files" },
-  { label: "Proposals", href: "/admin/proposals" },
-  { label: "Invoices", href: "/admin/invoices" },
-  { label: "Content", href: "/admin/content" },
-  { label: "Activity", href: "/admin/activity" },
-  { label: "Settings", href: "/admin/settings" }
+  { label: "Leads & requests", href: "/admin/leads", group: "Sales" },
+  { label: "Clients", href: "/admin/clients", group: "Sales" },
+  { label: "Proposals", href: "/admin/proposals", group: "Sales" },
+  { label: "Invoices", href: "/admin/invoices", group: "Sales" },
+  { label: "Projects", href: "/admin/projects", group: "Delivery" },
+  { label: "Communications", href: "/admin/communications", group: "Delivery" },
+  { label: "Files", href: "/admin/files", group: "Delivery" },
+  { label: "Activity", href: "/admin/activity", group: "Studio" },
+  { label: "Content", href: "/admin/content", group: "Studio" },
+  { label: "Settings", href: "/admin/settings", group: "Studio" }
 ] as const;

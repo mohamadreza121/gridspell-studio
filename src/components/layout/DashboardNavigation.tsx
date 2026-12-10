@@ -1,16 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import {
   ArrowUpRight,
   Bell,
   BriefcaseBusiness,
+  ChevronDown,
   ChevronRight,
   CircleHelp,
-  ClipboardCheck,
   ClipboardList,
+  Ellipsis,
   Files,
   FolderKanban,
   Inbox,
@@ -29,7 +30,12 @@ import { signOutAction } from "@/features/auth/actions";
 import type { DashboardViewer } from "@/components/layout/DashboardShell";
 import styles from "./DashboardShell.module.css";
 
-export type DashboardItem = { label: string; href: string };
+export type DashboardItem = {
+  label: string;
+  href: string;
+  group?: string;
+  aliases?: readonly string[];
+};
 
 const icons = {
   portal: LayoutDashboard,
@@ -38,7 +44,6 @@ const icons = {
   leads: Inbox,
   projects: FolderKanban,
   tasks: ListTodo,
-  approvals: ClipboardCheck,
   files: Files,
   messages: MessageSquareText,
   communications: MessageSquareText,
@@ -53,45 +58,101 @@ const icons = {
 };
 
 function selectedItem(path: string, items: readonly DashboardItem[]) {
+  return items.find(({ href, aliases }) =>
+    path === href ||
+    ((href !== "/admin" && href !== "/portal") && path.startsWith(`${href}/`)) ||
+    aliases?.some((alias) => path === alias || path.startsWith(`${alias}/`))
+  );
+}
+
+function NavigationPending() {
+  const { pending } = useLinkStatus();
+  return pending ? <span className={styles.pending} aria-hidden="true" /> : null;
+}
+
+function NavigationLink({
+  item,
+  path,
+  active,
+  onNavigate
+}: {
+  item: DashboardItem;
+  path: string;
+  active: boolean;
+  onNavigate?: () => void;
+}) {
+  const [intent, setIntent] = useState(false);
+  const key = item.href.split("/").at(-1) as keyof typeof icons;
+  const Icon = icons[key];
+
   return (
-    items.find((item) => item.href === path) ??
-    items.slice(1).find((item) => path.startsWith(`${item.href}/`))
+    <Link
+      href={item.href}
+      prefetch={intent && !active ? true : undefined}
+      onMouseEnter={() => setIntent(true)}
+      onFocus={() => setIntent(true)}
+      onClick={onNavigate}
+      aria-current={active ? (path === item.href ? "page" : "location") : undefined}
+      className={styles.navLink}
+    >
+      <Icon className="size-[17px] shrink-0" aria-hidden="true" />
+      {item.label}
+      <NavigationPending />
+    </Link>
   );
 }
 
 function NavigationLinks({
   items,
   path,
+  client,
+  mobilePrimary = false,
   onNavigate
 }: {
   items: readonly DashboardItem[];
   path: string;
+  client: boolean;
+  mobilePrimary?: boolean;
   onNavigate?: () => void;
 }) {
   const active = selectedItem(path, items);
+  const groups = [...new Set(items.map((item) => item.group))];
 
   return (
-    <nav aria-label="Workspace navigation" className="grid gap-1">
-      {items.map((item) => {
-        const key = item.href.split("/").at(-1) as keyof typeof icons;
-        const Icon = icons[key];
-        return (
-          <Link
+    <nav
+      aria-label={mobilePrimary ? "Client navigation" : "Workspace navigation"}
+      className={mobilePrimary ? styles.mobilePrimary : "grid gap-3"}
+    >
+      {groups.map((group) => {
+        const links = items.filter((item) => item.group === group).map((item) => (
+          <NavigationLink
             key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            aria-current={
-              active?.href === item.href
-                ? path === item.href
-                  ? "page"
-                  : "location"
-                : undefined
-            }
-            className={styles.navLink}
-          >
-            <Icon className="size-[17px] shrink-0" aria-hidden="true" />
-            {item.label}
-          </Link>
+            item={item}
+            path={path}
+            active={active?.href === item.href}
+            onNavigate={onNavigate}
+          />
+        ));
+
+        if (!group) return <div className={styles.navGroup} key="primary">{links}</div>;
+        if (client && !onNavigate) {
+          const moreActive = active?.group === group;
+          return (
+            <details key={`${group}-${moreActive}`} open={moreActive}>
+              <summary className={`${styles.navLink} ${styles.more}`}>
+                <Ellipsis className="size-[17px] shrink-0" aria-hidden="true" />
+                {group}
+                <ChevronDown className={styles.chevron} aria-hidden="true" />
+              </summary>
+              <div className={styles.moreLinks}>{links}</div>
+            </details>
+          );
+        }
+        return (
+          <div className={styles.navGroup} key={group}>
+            {!client ? <p className={styles.groupLabel}>{group}</p> : null}
+            {links}
+          </div>
         );
       })}
     </nav>
@@ -102,10 +163,7 @@ function AccountControls({ viewer }: { viewer: DashboardViewer }) {
   return (
     <div>
       <div className={styles.profile}>
-        <span
-          aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#382c56] text-xs font-semibold text-[#e1d6ff]"
-        >
+        <span className={styles.avatar} aria-hidden="true">
           {viewer.initials}
         </span>
         <div className="min-w-0">
@@ -118,17 +176,11 @@ function AccountControls({ viewer }: { viewer: DashboardViewer }) {
         </div>
       </div>
       <div className="mt-2 flex flex-wrap justify-between gap-x-2 text-xs text-[#a4aac0]">
-        <Link
-          href="/"
-          className="inline-flex min-h-10 items-center gap-1.5 px-1 hover:text-white"
-        >
+        <Link href="/" prefetch={false} className="inline-flex min-h-10 items-center gap-1.5 px-1 hover:text-white">
           Website <ArrowUpRight className="size-3" aria-hidden="true" />
         </Link>
         <form action={signOutAction}>
-          <button
-            type="submit"
-            className="inline-flex min-h-10 items-center gap-1.5 px-1 hover:text-white"
-          >
+          <button type="submit" className="inline-flex min-h-10 items-center gap-1.5 px-1 hover:text-white">
             <LogOut className="size-3" aria-hidden="true" /> Sign out
           </button>
         </form>
@@ -139,15 +191,17 @@ function AccountControls({ viewer }: { viewer: DashboardViewer }) {
 
 export function DashboardSidebarNav({
   items,
-  viewer
+  viewer,
+  client
 }: {
   items: readonly DashboardItem[];
   viewer: DashboardViewer;
+  client: boolean;
 }) {
   const path = usePathname();
   return (
     <>
-      <NavigationLinks items={items} path={path} />
+      <NavigationLinks items={items} path={path} client={client} />
       <div className="mt-auto">
         <AccountControls viewer={viewer} />
       </div>
@@ -161,6 +215,7 @@ type TopbarProps = {
   title: string;
   homeHref: string;
   newRequest: boolean;
+  client: boolean;
 };
 
 function Topbar({
@@ -169,12 +224,13 @@ function Topbar({
   viewer,
   title,
   homeHref,
-  newRequest
+  newRequest,
+  client
 }: TopbarProps & { path: string }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const current = selectedItem(path, items);
-  const Icon = open ? X : Menu;
+  const Icon = open ? X : client ? Ellipsis : Menu;
 
   return (
     <header
@@ -186,51 +242,54 @@ function Topbar({
         }
       }}
     >
-      <div className={styles.crumb}>
-        <button
-          ref={toggle}
-          type="button"
-          className="grid size-10 shrink-0 place-items-center rounded-lg border border-[#303447] text-[#e3def8] lg:hidden"
-          aria-expanded={open}
-          aria-controls={open ? "mobile-workspace-navigation" : undefined}
-          aria-label={open ? "Close workspace navigation" : "Open workspace navigation"}
-          onClick={() => setOpen(!open)}
-        >
-          <Icon className="size-5" aria-hidden="true" />
-        </button>
-        <Link href={homeHref} className="truncate font-semibold hover:text-[#c9bdff]">
-          {title}
-        </Link>
-        {current ? (
-          <>
-            <ChevronRight
-              className="hidden size-3.5 shrink-0 text-[#747a91] sm:block"
-              aria-hidden="true"
-            />
-            <span className="hidden truncate text-[#a4aac0] sm:block">
+      <div className={styles.headerRow}>
+        <div className={styles.crumb}>
+          <button
+            ref={toggle}
+            type="button"
+            className={styles.menuButton}
+            aria-expanded={open}
+            aria-controls={open ? "mobile-workspace-navigation" : undefined}
+            aria-label={open ? "Close workspace menu" : client ? "More and account" : "Open workspace navigation"}
+            onClick={() => setOpen(!open)}
+          >
+            <Icon className="size-5" aria-hidden="true" />
+          </button>
+          <Link href={homeHref} className="truncate font-semibold hover:text-[#d0c4ff]">
+            {title}
+          </Link>
+          {current && current.href !== homeHref ? (
+            <span className={styles.currentPage}>
+              <ChevronRight className="size-3.5 shrink-0 text-[#747a91]" aria-hidden="true" />
               {current.label}
             </span>
-          </>
-        ) : null}
+          ) : null}
+        </div>
+        {newRequest && path !== "/portal" && path !== "/portal/requests/new" ? (
+          <Link href="/portal/requests/new" prefetch={false} className={styles.newRequest}>
+            <Plus className="size-4" aria-hidden="true" /> New request
+          </Link>
+        ) : (
+          <span className={styles.avatar} aria-hidden="true">{viewer.initials}</span>
+        )}
       </div>
-      {newRequest && path !== "/portal/requests/new" ? (
-        <Link
-          href="/portal/requests/new"
-          className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg bg-[#b8a7ff] px-3 text-xs font-bold text-[#17112c] hover:bg-[#d0c4ff]"
-        >
-          <Plus className="size-4" aria-hidden="true" /> New request
-        </Link>
-      ) : (
-        <span
-          aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#302843] text-xs font-semibold text-[#e1d6ff]"
-        >
-          {viewer.initials}
-        </span>
-      )}
+      {client ? (
+        <NavigationLinks
+          items={items.filter((item) => !item.group)}
+          path={path}
+          client
+          mobilePrimary
+          onNavigate={() => setOpen(false)}
+        />
+      ) : null}
       {open ? (
         <div id="mobile-workspace-navigation" className={styles.mobilePanel}>
-          <NavigationLinks items={items} path={path} onNavigate={() => setOpen(false)} />
+          <NavigationLinks
+            items={client ? items.filter((item) => item.group) : items}
+            path={path}
+            client={client}
+            onNavigate={() => setOpen(false)}
+          />
           <AccountControls viewer={viewer} />
         </div>
       ) : null}

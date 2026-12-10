@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, CalendarDays, CheckCircle2, MessageSquareText } from "lucide-react";
 import {
   FlashMessage,
   PortalPageHeader,
   PortalPanel,
   StatusBadge,
+  formatCurrency,
   formatDate
 } from "@/components/portal/PortalUi";
 import {
@@ -13,6 +14,7 @@ import {
   setClientTaskStatusAction
 } from "@/features/portal/actions";
 import { getPortalProject } from "@/features/portal/data";
+import { secondaryButton } from "@/components/workspace/WorkspaceUi";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -35,48 +37,40 @@ export default async function PortalProjectDetailPage({ params, searchParams }: 
       </Link>
 
       <PortalPageHeader
-        eyebrow="Project workspace"
         title={project.name}
-        description={project.description || "Your protected GridSpell project workspace."}
+        description={project.description ?? undefined}
         action={<StatusBadge status={project.status} />}
       />
       <FlashMessage error={query.error} message={query.message} />
 
-      <div className="mt-9 grid gap-5 lg:grid-cols-[1fr_320px]">
-        <PortalPanel>
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-[0.65rem] uppercase tracking-[.26em] text-white/28">
-                Project progress
-              </p>
-              <p className="mt-3 font-display text-4xl font-semibold">
-                {project.progress}%
-              </p>
-            </div>
-            <div className="text-right text-sm text-white/34">
-              <p>Started {formatDate(project.start_date)}</p>
-              <p className="mt-1">Target {formatDate(project.target_launch_date)}</p>
-            </div>
-          </div>
-          <div className="mt-6 h-3 overflow-hidden rounded-full bg-white/[.06]">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#7c5cff] to-[#29d6ff]"
-              style={{ width: `${project.progress}%` }}
-            />
-          </div>
-        </PortalPanel>
-
-        <PortalPanel>
-          <p className="text-[0.65rem] uppercase tracking-[.26em] text-white/28">
-            Client access
-          </p>
-          <p className="mt-5 text-sm leading-7 text-white/46">
-            {project.canContribute
-              ? "You can upload files, send messages, and respond to approvals."
-              : "Your client-viewer role has read-only access."}
-          </p>
-        </PortalPanel>
-      </div>
+      <PortalPanel className="mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-[#d7d9e7]">Project progress</h2>
+          <span className="text-xl font-semibold tabular-nums">{project.progress}%</span>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Project progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={project.progress}
+          className="mt-3 h-2 overflow-hidden rounded-full bg-[#35354b]"
+        >
+          <div
+            className="h-full rounded-full bg-linear-to-r from-[#957aeb] to-[#b9adff]"
+            style={{ width: `${project.progress}%` }}
+          />
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#b9bdd2]">
+          {project.start_date ? <span>Started {formatDate(project.start_date)}</span> : null}
+          {project.target_launch_date ? <span>Target {formatDate(project.target_launch_date)}</span> : null}
+          {project.budget !== null ? <span>Budget {formatCurrency(project.budget)}</span> : null}
+          {!project.canContribute ? <span>Read-only access</span> : null}
+          <Link href={`/portal/messages?project=${project.id}`} className={`ml-auto ${secondaryButton}`}>
+            <MessageSquareText className="size-4" aria-hidden="true" /> Open messages
+          </Link>
+        </div>
+      </PortalPanel>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.05fr_.95fr]">
         <PortalPanel>
