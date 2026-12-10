@@ -55,3 +55,15 @@ test("the booking example carries the selected time through to confirmation", as
   await demo.getByRole("button", { name: "Try another time" }).click();
   await expect(demo.getByRole("button", { name: "9:00 a.m." })).toBeEnabled();
 });
+
+test.describe("homepage without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the service story and project link render before hydration", async ({ page }) => {
+    await page.goto("/");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "Send us your brief." })).toBeVisible();
+    await expect(main.getByRole("link", { name: "Start a project", exact: true })).toHaveAttribute("href", "/start-project");
+  });
+});
