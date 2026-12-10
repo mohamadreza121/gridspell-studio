@@ -11,18 +11,6 @@
   }
 }
 
-@keyframes home-first-screen-card-polish {
-  from {
-    opacity: 0.92;
-    transform: translate3d(0, 10px, 0) scale(0.992);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
 body > header,
 .home-experience :where(h1, [role="heading"][aria-level="1"]),
 .home-experience :where(h1, [role="heading"][aria-level="1"]) + div,
@@ -98,10 +86,6 @@ body > header,
 
   .home-experience :where(h1, [role="heading"][aria-level="1"]) + div + div {
     animation: home-first-screen-polish 380ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both !important;
-  }
-
-  .home-presentation-only .home-hero-mode-host {
-    animation: home-first-screen-card-polish 420ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both !important;
   }
 }
 

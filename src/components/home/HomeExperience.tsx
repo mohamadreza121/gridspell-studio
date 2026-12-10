@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   type MotionValue,
@@ -11,33 +11,26 @@ import {
   useTransform
 } from "motion/react";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Check,
-  CheckCircle2,
-  CircleDollarSign,
+  ClipboardCheck,
   Clock3,
-  Files,
-  Gauge,
+  FolderKanban,
   Layers3,
   LayoutDashboard,
-  MessageSquareText,
   PanelTop,
-  Rocket,
-  ShieldCheck,
-  Sparkles,
-  Target,
-  Workflow
+  Send
 } from "lucide-react";
 
-
 import { HomeHeroModeShowcaseClient } from "@/components/home/HomeHeroModeShowcase.client";
+import { HomePortalTour } from "@/components/home/HomePortalTour";
+import { homeOfferings } from "@/components/home/homeOfferings";
+import styles from "@/components/home/HomeShowcase.module.css";
 import { StaticWorkGallery, WorkCarouselScene } from "@/components/home/WorkCarouselScene";
 import { ActionLink } from "@/components/ui/ActionControl";
 import { Container } from "@/components/ui/Container";
 import { packages, type PricingPackageId } from "@/config/packages";
-import { processSteps } from "@/config/process";
 import { cn } from "@/lib/utils";
 
 const SCENE_LABELS = [
@@ -47,12 +40,12 @@ const SCENE_LABELS = [
   "Process",
   "Client experience",
   "Investment",
-  "Why GridSpell",
   "Start a project"
 ] as const;
 
 const SCENE_COUNT = SCENE_LABELS.length;
-const TOTAL_SCROLL_UNITS = 12;
+const TOTAL_SCROLL_UNITS = 10;
+const PORTAL_SCENE = 4;
 
 type SceneVariant =
   | "hero"
@@ -84,9 +77,6 @@ type SceneDefinition = {
   positions: ScenePosition[];
 };
 
-type IconComponent = ComponentType<{ className?: string }>;
-type CapabilityId = "build" | "rebuild" | "scale";
-type PortalMode = "client" | "admin";
 type PageScope = "1-5" | "6-10" | "10+";
 type ProductType = "website" | "cms" | "portal";
 
@@ -134,24 +124,16 @@ const SCENE_DEFINITIONS: SceneDefinition[] = [
   {
     label: "Investment",
     anchor: 0.85,
-    activeUntil: 0.9,
-    input: [0.81, 0.85, 0.885, 0.925],
-    opacity: [0, 1, 1, 0],
-    positions: ["enter", "active", "active", "exit"]
-  },
-  {
-    label: "Why GridSpell",
-    anchor: 0.94,
-    activeUntil: 0.97,
-    input: [0.91, 0.94, 0.962, 0.985],
+    activeUntil: 0.94,
+    input: [0.81, 0.85, 0.918, 0.96],
     opacity: [0, 1, 1, 0],
     positions: ["enter", "active", "active", "exit"]
   },
   {
     label: "Start a project",
-    anchor: 0.985,
+    anchor: 0.975,
     activeUntil: 1,
-    input: [0.965, 0.985, 1],
+    input: [0.945, 0.975, 1],
     opacity: [0, 1, 1],
     positions: ["enter", "active", "active"]
   }
@@ -198,93 +180,21 @@ const SCENE_VARIANTS: Record<
   }
 };
 
-const capabilityModes: readonly {
-  id: CapabilityId;
-  label: string;
-  title: string;
-  text: string;
-  result: string;
-  steps: readonly string[];
-  icon: IconComponent;
-}[] = [
+const kickoff = [
   {
-    id: "build",
-    label: "Build",
-    title: "Launch a professional website or digital platform.",
-    text: "Create a strong foundation with clear positioning, custom design, reliable development, and a practical launch plan.",
-    result: "A credible, conversion-ready digital presence built for the next stage of the business.",
-    steps: ["Strategy and sitemap", "Custom visual direction", "Responsive Next.js build", "Analytics and lead capture"],
-    icon: Rocket
+    icon: Send,
+    title: "Send a project request",
+    detail: "Tell us what you want to build, your goals, and when you’d like to launch."
   },
   {
-    id: "rebuild",
-    label: "Rebuild",
-    title: "Replace an outdated website with a stronger system.",
-    text: "Preserve what still works, remove the friction, and rebuild around the quality and direction of the current business.",
-    result: "A modern website aligned with the value, maturity, and ambition of the company.",
-    steps: ["Current-site audit", "Information architecture", "Content and redirect plan", "Performance-focused rebuild"],
-    icon: Sparkles
+    icon: ClipboardCheck,
+    title: "Review the proposal",
+    detail: "Discuss your brief with us and review the proposed scope and pricing in your workspace."
   },
   {
-    id: "scale",
-    label: "Scale",
-    title: "Add portals, content systems, integrations, and automation.",
-    text: "Move beyond a brochure website with connected workflows and product-like experiences for customers and teams.",
-    result: "A connected digital system that handles real work instead of creating more administration.",
-    steps: ["Authentication and permissions", "CMS or structured data", "Workflow integrations", "Ongoing improvements"],
-    icon: Layers3
-  }
-] as const;
-
-const portalViews = {
-  client: {
-    eyebrow: "Client workspace",
-    title: "Northstar Website Rebuild",
-    progress: 64,
-    cards: [
-      [CheckCircle2, "Approval", "Homepage direction", "Review typography, layout, and motion"],
-      [Files, "Files", "12 project assets", "Copy, images, and approved deliverables"],
-      [MessageSquareText, "Latest message", "Design review is ready", "GridSpell · 26 minutes ago"],
-      [CircleDollarSign, "Open invoice", "CAD $3,125", "Due in 7 days"]
-    ]
-  },
-  admin: {
-    eyebrow: "Admin operations",
-    title: "GridSpell Studio",
-    progress: 78,
-    cards: [
-      [LayoutDashboard, "Active projects", "4 workspaces", "2 design · 1 build · 1 launch"],
-      [Target, "New leads", "3 opportunities", "CAD $21,000 pipeline"],
-      [MessageSquareText, "Client messages", "2 need a reply", "Northstar and Pure Timepieces"],
-      [CircleDollarSign, "Outstanding", "CAD $8,750", "Across 3 open invoices"]
-    ]
-  }
-} as const;
-
-const proofItems: readonly {
-  title: string;
-  text: string;
-  icon: IconComponent;
-}[] = [
-  {
-    title: "Custom-built",
-    text: "No purchased website templates. The structure and visual system are shaped around the business.",
-    icon: Sparkles
-  },
-  {
-    title: "Performance-first",
-    text: "Responsive, accessible, technically structured, and designed to remain fast as the site grows.",
-    icon: Gauge
-  },
-  {
-    title: "Clear delivery",
-    text: "Defined phases, visible decisions, tracked approvals, and one place for project communication.",
-    icon: CheckCircle2
-  },
-  {
-    title: "Connected systems",
-    text: "Forms, analytics, CRM, booking, payments, portals, and automation work together.",
-    icon: Workflow
+    icon: FolderKanban,
+    title: "Follow the work",
+    detail: "Once the project starts, check progress, share files, and review work from your dashboard."
   }
 ] as const;
 
@@ -425,157 +335,70 @@ function SceneHeading({ eyebrow, title, text, align = "left" }: { eyebrow: strin
 }
 
 function HeroScene({
-  staticMode = false,
-  headingAs = "h1"
+  headingAs = "h1",
+  onExplorePortal
 }: {
-  staticMode?: boolean;
   headingAs?: "h1" | "div";
+  onExplorePortal?: () => void;
 }) {
   const Heading = headingAs;
 
   return (
-    <Container
-      className={cn(
-        "flex flex-col justify-center pb-8 pt-24 sm:pt-28",
-        staticMode ? "min-h-svh" : "h-full"
-      )}
-    >
-      <p className="text-[0.66rem] font-semibold uppercase tracking-[0.38em] text-[#8be9ff]">
-        Premium websites · portals · digital systems
-      </p>
-
-      <Heading
-        role={headingAs === "div" ? "heading" : undefined}
-        aria-level={headingAs === "div" ? 1 : undefined}
-        className="mt-6 max-w-[11.5ch] text-balance font-display text-[clamp(2.85rem,14.5vw,3.35rem)] font-semibold leading-[0.86] tracking-[-0.068em] text-white min-[380px]:text-[clamp(3.35rem,8.4vw,10rem)] min-[380px]:leading-[0.78] min-[380px]:tracking-[-0.078em]"
-      >
-        Built on structure.
-        <span className="block bg-gradient-to-r from-[#a99aff] via-[#7eb3ff] to-[#8be9ff] bg-clip-text text-transparent">
-          Designed to captivate.
-        </span>
-      </Heading>
-
-      <div className="mt-8 w-full max-w-[760px]">
-        <p className="max-w-3xl text-lg leading-8 text-white/48 sm:text-xl sm:leading-9">
-          GridSpell creates premium websites, client portals, dashboards, and
-          connected digital systems that make ambitious businesses feel
-          established, valuable, and ready to grow.
-        </p>
-      </div>
-
-      <HomeHeroModeShowcaseClient />
-
-      <div className="home-hero-card-actions-host">
-        <div className="home-hero-card-actions flex flex-col gap-3 sm:flex-row">
-          <ActionLink
-            href="/start-project"
-            className="min-h-14 flex-1 justify-center px-6"
-          >
-            Start a project
-            <ArrowUpRight className="h-4 w-4" />
-          </ActionLink>
-          <ActionLink
-            href="/work"
-            className="min-h-14 flex-1 justify-center border-white/[0.12] bg-none bg-white/[0.035] px-6 shadow-none hover:bg-white/[0.07]"
-          >
-            Explore selected work
-            <ArrowUpRight className="h-4 w-4" />
-          </ActionLink>
-        </div>
-      </div>
-
-      <div className="tiny-hero-card mt-7 rounded-[1.35rem] border border-white/[0.1] bg-[linear-gradient(145deg,rgba(255,255,255,0.045),rgba(255,255,255,0.018)),rgba(11,13,19,0.78)] p-4 shadow-[0_24px_70px_rgba(0,0,0,0.3)] backdrop-blur-xl">
-        <div className="flex items-center gap-2 border-b border-white/[0.08] pb-3">
-          <span className="h-2 w-2 rounded-full bg-white/20" />
-          <span className="h-2 w-2 rounded-full bg-white/12" />
-          <span className="h-2 w-2 rounded-full bg-white/[0.07]" />
-          <span className="ml-auto rounded-full border border-[#8be9ff]/16 bg-[#8be9ff]/7 px-3 py-1 text-[0.52rem] font-semibold uppercase tracking-[0.14em] text-[#8be9ff]">
-            Live
+    <Container className={styles.hero}>
+      <div className={styles.heroCopy}>
+        <p className={styles.sectionLabel}>Web design & development studio</p>
+        <Heading
+          role={headingAs === "div" ? "heading" : undefined}
+          aria-level={headingAs === "div" ? 1 : undefined}
+          className="font-display font-semibold text-white"
+        >
+          Websites that stand out.
+          <span className="mt-2 block bg-linear-to-r from-[#c4afff] via-[#9cbaff] to-[#92e5ff] bg-clip-text text-transparent">
+            Systems that keep up.
           </span>
-        </div>
-
-        <div className="mt-5 rounded-[1rem] border border-white/[0.08] bg-white/[0.025] p-4">
-          <p className="text-[0.52rem] font-semibold uppercase tracking-[0.18em] text-[#8be9ff]">
-            Marketing experience
-          </p>
-          <h2 className="mt-3 text-xl font-semibold leading-tight tracking-[-0.04em] text-white">
-            A premium first impression built to convert.
-          </h2>
-          <p className="mt-3 text-sm leading-6 text-white/44">
-            Strategy, interface, development, SEO, analytics, and reliable lead capture.
-          </p>
-          <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/[0.07]">
-            <div className="h-full w-[92%] rounded-full bg-gradient-to-r from-[#7c5cff] to-[#29d6ff]" />
-          </div>
-        </div>
-
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          {["Strategy", "Interface", "System"].map((item, index) => (
-            <div
-              key={item}
-              className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3"
-            >
-              <p className="font-mono text-[0.5rem] text-white/24">
-                0{index + 1}
-              </p>
-              <p className="mt-3 text-xs font-semibold text-white/48">
-                {item}
-              </p>
-            </div>
-          ))}
+        </Heading>
+        <p>
+          GridSpell builds custom websites, client portals, automations, and web apps
+          that help businesses win customers and run their work.
+        </p>
+        <div className={styles.heroActions}>
+          <ActionLink href="/start-project" className="min-h-12 justify-center px-5">
+            Start a project <ArrowUpRight className="size-4" aria-hidden="true" />
+          </ActionLink>
+          <Link href="/work" className={styles.textLink}>
+            See our work <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </div>
       </div>
-
-      <div className="mt-auto flex items-center gap-3 pt-8 text-[0.64rem] uppercase tracking-[0.34em] text-white/24">
-        <ArrowDown className="h-4 w-4" />
-        Scroll to change scene
-      </div>
+      <HomeHeroModeShowcaseClient onExplorePortal={onExplorePortal} />
     </Container>
   );
 }
 
 function CapabilitiesScene() {
-  const [selected, setSelected] = useState<CapabilityId>("build");
-  const mode = capabilityModes.find((item) => item.id === selected) ?? capabilityModes[0];
-  const ModeIcon = mode.icon;
-
   return (
-    <Container className="grid h-full items-center gap-10 py-7 xl:grid-cols-[0.68fr_1.32fr]">
+    <Container className="grid max-w-[1640px] items-center gap-7 py-6 xl:grid-cols-[0.63fr_1.37fr] xl:gap-10">
       <div>
-        <SceneHeading eyebrow="Capabilities" title="Start with the outcome." text="Choose what needs to change. GridSpell assembles the right strategy, design, technology, and support around that goal." />
-        <div className="mt-8 grid gap-2 sm:grid-cols-3 xl:grid-cols-1">
-          {capabilityModes.map((item, index) => {
-            const Icon = item.icon;
-            const active = item.id === selected;
-            return (
-              <button key={item.id} type="button" onClick={() => setSelected(item.id)} className={cn("flex items-center gap-4 rounded-2xl border p-4 text-left transition", active ? "border-[#8be9ff]/28 bg-[#8be9ff]/7" : "border-white/[0.08] bg-white/[0.02] hover:border-white/[0.16]")}>
-                <span className={cn("grid h-10 w-10 place-items-center rounded-xl border", active ? "border-[#8be9ff]/24 bg-[#8be9ff]/8 text-[#8be9ff]" : "border-white/[0.08] text-white/28")}><Icon className="h-4 w-4" /></span>
-                <div><p className="font-mono text-[0.54rem] text-white/22">0{index + 1}</p><p className={cn("mt-1 text-sm font-medium", active ? "text-white" : "text-white/42")}>{item.label}</p></div>
-              </button>
-            );
-          })}
-        </div>
+        <SceneHeading
+          eyebrow="What we build"
+          title="Start with what you need."
+          text="Launch a new site, make it easier for clients to work with you, or connect the tools your business already relies on."
+        />
+        <Link href="/services" className={`mt-4 ${styles.textLink}`}>
+          View all services <ArrowUpRight className="size-4" aria-hidden="true" />
+        </Link>
       </div>
-      <div className="glass-panel relative overflow-hidden rounded-[2rem] p-6 sm:p-8 2xl:p-10">
-        <div className="page-grid pointer-events-none absolute inset-0 opacity-15" />
-        <div className="relative grid gap-8 lg:grid-cols-[1.05fr_.95fr]">
-          <div>
-            <span className="grid h-13 w-13 place-items-center rounded-2xl border border-[#8be9ff]/20 bg-[#8be9ff]/7 text-[#8be9ff]"><ModeIcon className="h-5 w-5" /></span>
-            <p className="mt-7 text-[0.58rem] font-semibold uppercase tracking-[0.26em] text-[#8be9ff]">{mode.label} with GridSpell</p>
-            <h3 className="mt-4 max-w-[14ch] font-display text-4xl font-semibold leading-[0.94] tracking-[-0.06em] text-white 2xl:text-5xl">{mode.title}</h3>
-            <p className="mt-5 text-sm leading-7 text-white/42 2xl:text-base">{mode.text}</p>
-            <p className="mt-6 rounded-xl border border-[#69e6ad]/14 bg-[#69e6ad]/5 p-4 text-sm leading-7 text-[#a9efc9]/72">{mode.result}</p>
-          </div>
-          <div className="rounded-[1.35rem] border border-white/[0.08] bg-black/15 p-5">
-            <p className="text-[0.54rem] uppercase tracking-[0.2em] text-white/24">Recommended blueprint</p>
-            <ol className="mt-5 grid gap-3">
-              {mode.steps.map((step, index) => (
-                <li key={step} className="flex items-center gap-3 text-sm text-white/52"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[#8be9ff]/18 bg-[#8be9ff]/6 font-mono text-[0.55rem] text-[#8be9ff]">{String(index + 1).padStart(2, "0")}</span>{step}</li>
-              ))}
-            </ol>
-            <Link href="/services" className="mt-7 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#8be9ff]">Explore services <ArrowUpRight className="h-4 w-4" /></Link>
-          </div>
-        </div>
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+        {homeOfferings.map(({ id, label, description, href, linkLabel, icon: Icon }) => (
+          <article key={id} className="min-w-0 rounded-2xl border border-[#393952] bg-[#151726] p-4 sm:p-5">
+            <Icon className="size-5 text-[#c0afff]" aria-hidden="true" />
+            <h3 className="mt-2 font-display text-xl font-semibold tracking-tight text-white">{label}</h3>
+            <p className="mt-1.5 text-sm leading-5 text-[#c5c8dc]">{description}</p>
+            <Link href={href} className={styles.textLink}>
+              {linkLabel} <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </article>
+        ))}
       </div>
     </Container>
   );
@@ -583,71 +406,30 @@ function CapabilitiesScene() {
 
 function ProcessScene() {
   return (
-    <Container className="grid h-full items-center gap-10 py-7 xl:grid-cols-[0.64fr_1.36fr]">
+    <Container className="grid max-w-[1640px] items-center gap-7 py-6 xl:grid-cols-[0.77fr_1.23fr] xl:gap-10">
       <div>
-        <SceneHeading eyebrow="The process" title="A clear process. A visible project." text="Every phase has a decision, a deliverable, and a visible path forward. The client workspace keeps the project organized between meetings." />
-        <Link href="/process" className="mt-8 inline-flex items-center gap-3 border-b border-[#8be9ff]/40 pb-2 text-xs font-semibold uppercase tracking-[0.17em] text-[#8be9ff]">Explore the complete process <ArrowUpRight className="h-4 w-4" /></Link>
+        <SceneHeading
+          eyebrow="Working with GridSpell"
+          title="From brief to launch."
+          text="You’ll know what we’re working on and what we need from you along the way."
+        />
+        <Link href="/process" className={`mt-4 ${styles.textLink}`}>
+          See the full process <ArrowUpRight className="size-4" aria-hidden="true" />
+        </Link>
       </div>
-      <div className="glass-panel relative overflow-hidden rounded-[2rem] p-5 sm:p-6 2xl:p-8">
-        <div className="page-grid pointer-events-none absolute inset-0 opacity-15" />
-        <div className="relative flex items-start justify-between gap-4 border-b border-white/[0.08] pb-5">
-          <div><p className="text-[0.54rem] uppercase tracking-[0.22em] text-[#8be9ff]">Northstar Website Rebuild</p><h3 className="mt-3 font-display text-3xl font-semibold tracking-[-0.05em] text-white">Project delivery</h3></div>
-          <span className="rounded-full border border-[#69e6ad]/18 bg-[#69e6ad]/7 px-3 py-1.5 text-[0.54rem] font-semibold uppercase tracking-[0.16em] text-[#7aefb9]">In progress</span>
-        </div>
-        <div className="relative mt-5 grid gap-5 lg:grid-cols-[.82fr_1.18fr]">
-          <div className="rounded-[1.25rem] border border-white/[0.08] bg-black/15 p-5">
-            <div className="flex items-center justify-between"><p className="text-[0.52rem] uppercase tracking-[0.18em] text-white/24">Project progress</p><p className="font-mono text-xs text-[#8be9ff]">64%</p></div>
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full w-[64%] rounded-full bg-gradient-to-r from-[#7c5cff] to-[#29d6ff]" /></div>
-            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-              <div><p className="text-[0.5rem] uppercase tracking-[0.18em] text-white/22">Current phase</p><p className="mt-2 text-sm font-medium text-white/64">Interface design</p></div>
-              <div><p className="text-[0.5rem] uppercase tracking-[0.18em] text-white/22">Next decision</p><p className="mt-2 text-sm font-medium text-white/64">Approve homepage direction</p></div>
+      <ol className="grid min-w-0 gap-3">
+        {kickoff.map(({ icon: Icon, title, detail }) => (
+          <li key={title} className="flex items-start gap-4 rounded-2xl border border-[#393952] bg-[#151726] p-4 sm:p-5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#292341] text-[#d7c8ff]">
+              <Icon className="size-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h3 className="font-display text-lg font-semibold text-white">{title}</h3>
+              <p className="mt-1 text-sm leading-6 text-[#c1c5d8]">{detail}</p>
             </div>
-          </div>
-          <div className="grid gap-2">
-            {processSteps.map((step, index) => (
-              <div key={step.number} className={cn("grid grid-cols-[34px_1fr_auto] items-center gap-3 rounded-xl border px-3 py-3", index === 2 ? "border-[#8be9ff]/24 bg-[#8be9ff]/6" : "border-white/[0.07] bg-white/[0.02]")}>
-                <span className={cn("grid h-8 w-8 place-items-center rounded-full border font-mono text-[0.55rem]", index < 2 ? "border-[#69e6ad]/22 bg-[#69e6ad]/6 text-[#7aefb9]" : index === 2 ? "border-[#8be9ff]/25 text-[#8be9ff]" : "border-white/[0.08] text-white/24")}>{index < 2 ? <Check className="h-3.5 w-3.5" /> : step.number}</span>
-                <div><p className="text-sm font-medium text-white/64">{step.title}</p><p className="mt-1 line-clamp-1 text-xs text-white/26">{step.text}</p></div>
-                <span className="text-[0.5rem] uppercase tracking-[0.14em] text-white/20">{index < 2 ? "Done" : index === 2 ? "Current" : "Next"}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </Container>
-  );
-}
-
-function PortalScene() {
-  const [mode, setMode] = useState<PortalMode>("client");
-  const view = portalViews[mode];
-
-  return (
-    <Container className="grid h-full items-center gap-10 py-7 xl:grid-cols-[0.67fr_1.33fr]">
-      <div>
-        <SceneHeading eyebrow="Client experience" title="The work stays organized after the meeting ends." text="Status, tasks, approvals, files, messages, billing, and support live in one focused workspace." />
-        <div className="mt-8 flex w-fit rounded-full border border-white/[0.09] bg-white/[0.025] p-1">
-          {(["client", "admin"] as const).map((item) => (
-            <button key={item} type="button" onClick={() => setMode(item)} className={cn("rounded-full px-5 py-3 text-[0.62rem] font-semibold uppercase tracking-[0.16em] transition", mode === item ? "border border-[#8be9ff]/20 bg-[#8be9ff]/8 text-white" : "text-white/30 hover:text-white/60")}>{item} view</button>
-          ))}
-        </div>
-      </div>
-      <div className="glass-panel relative overflow-hidden rounded-[2rem] p-5 sm:p-6 2xl:p-8">
-        <div className="page-grid pointer-events-none absolute inset-0 opacity-15" />
-        <div className="relative flex items-start justify-between gap-4 border-b border-white/[0.08] pb-5">
-          <div><p className="text-[0.54rem] uppercase tracking-[0.22em] text-[#8be9ff]">{view.eyebrow}</p><h3 className="mt-3 font-display text-3xl font-semibold tracking-[-0.05em] text-white">{view.title}</h3></div>
-          <span className="grid h-11 w-11 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.025] text-[#8be9ff]">{mode === "client" ? <PanelTop className="h-5 w-5" /> : <LayoutDashboard className="h-5 w-5" />}</span>
-        </div>
-        <div className="relative mt-5 grid gap-4 sm:grid-cols-[1.12fr_.88fr]">
-          <div className="rounded-[1.25rem] border border-white/[0.08] bg-black/15 p-5"><div className="flex items-center justify-between"><p className="text-[0.52rem] uppercase tracking-[0.18em] text-white/24">{mode === "client" ? "Project progress" : "Studio capacity"}</p><p className="font-mono text-xs text-[#8be9ff]">{view.progress}%</p></div><div className="mt-4 h-2 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full rounded-full bg-gradient-to-r from-[#7c5cff] to-[#29d6ff]" style={{ width: `${view.progress}%` }} /></div><p className="mt-6 text-sm font-medium text-white/62">{mode === "client" ? "Current phase: Interface design" : "4 active projects · 2 approvals pending"}</p></div>
-          <div className="rounded-[1.25rem] border border-[#7c5cff]/18 bg-[#7c5cff]/7 p-5"><p className="text-[0.52rem] uppercase tracking-[0.18em] text-[#b7a7ff]">{mode === "client" ? "Next action" : "Priority"}</p><p className="mt-4 font-display text-2xl font-semibold tracking-[-0.04em] text-white">{mode === "client" ? "Review homepage direction" : "Reply to two client messages"}</p></div>
-        </div>
-        <div className="relative mt-4 grid gap-3 sm:grid-cols-2">
-          {view.cards.map(([Icon, label, value, detail]) => (
-            <div key={label} className="rounded-[1.15rem] border border-white/[0.075] bg-white/[0.022] p-4"><div className="flex items-start justify-between gap-4"><div><p className="text-[0.5rem] uppercase tracking-[0.17em] text-white/22">{label}</p><p className="mt-3 text-sm font-medium text-white/66">{value}</p><p className="mt-2 text-xs leading-5 text-white/28">{detail}</p></div><Icon className="h-4 w-4 shrink-0 text-[#8be9ff]" /></div></div>
-          ))}
-        </div>
-      </div>
+          </li>
+        ))}
+      </ol>
     </Container>
   );
 }
@@ -704,29 +486,13 @@ function PricingScene() {
   );
 }
 
-function ProofScene() {
-  return (
-    <Container className="flex h-full flex-col justify-center py-7">
-      <SceneHeading eyebrow="Why GridSpell" title="Distinct design. Practical delivery." text="The experience should be memorable, but the system behind it must remain clear, reliable, and useful after launch." align="center" />
-      <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {proofItems.map((item, index) => {
-          const Icon = item.icon;
-          return (
-            <article key={item.title} className="rounded-[1.6rem] border border-white/[0.085] bg-white/[0.025] p-5 2xl:p-6"><div className="flex items-center justify-between"><span className="grid h-11 w-11 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.025] text-[#8be9ff]"><Icon className="h-5 w-5" /></span><span className="font-mono text-[0.56rem] text-white/20">0{index + 1}</span></div><h3 className="mt-6 font-display text-2xl font-semibold tracking-[-0.045em] text-white">{item.title}</h3><p className="mt-3 text-sm leading-7 text-white/38">{item.text}</p></article>
-          );
-        })}
-      </div>
-    </Container>
-  );
-}
-
 function FinalScene() {
   return (
     <Container className="relative flex h-full flex-col items-center justify-center py-8 text-center">
       <div className="absolute left-1/2 top-1/2 -z-10 h-[38rem] w-[38rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7c5cff]/16 blur-[150px]" />
       <p className="text-[0.66rem] font-semibold uppercase tracking-[0.42em] text-[#8be9ff]">Start something memorable</p>
       <h2 className="mt-6 max-w-[13ch] text-balance font-display text-[clamp(3.8rem,7.4vw,8.8rem)] font-semibold leading-[0.84] tracking-[-0.072em] text-white">Ready to build something worth remembering?</h2>
-      <p className="mt-7 max-w-2xl text-lg leading-8 text-white/44">Tell GridSpell what you are building. You will receive a recommended scope, timeline, and practical next step.</p>
+      <p className="mt-7 max-w-2xl text-lg leading-8 text-white/44">Share what you want to build. We’ll talk through the scope, timeline, and next step with you.</p>
       <div className="mt-9 flex flex-col gap-3 sm:flex-row"><ActionLink href="/start-project" className="min-h-14 px-8">Start your project <ArrowUpRight className="h-4 w-4" /></ActionLink><Link href="/pricing" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.035] px-7 text-sm font-semibold text-white/58 transition hover:text-white">Explore pricing <ArrowRight className="h-4 w-4" /></Link></div>
     </Container>
   );
@@ -749,6 +515,8 @@ function SceneRail({ active, onSelect }: { active: number; onSelect: (index: num
 
 function DesktopPresentation() {
   const trackRef = useRef<HTMLElement>(null);
+  const portalHeading = useRef<HTMLHeadingElement>(null);
+  const focusPortalHeading = useRef(false);
   const { scrollYProgress: rawProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
   const progress = useSpring(rawProgress, { stiffness: 125, damping: 32, mass: 0.28, restDelta: 0.0005 });
   const workRawProgress = useTransform(rawProgress, [0.095, 0.425], [0, 1], { clamp: true });
@@ -759,6 +527,17 @@ function DesktopPresentation() {
     const next = getActiveScene(value);
     setActiveScene((current) => (current === next ? current : next));
   });
+
+  useEffect(() => {
+    if (activeScene !== PORTAL_SCENE || !focusPortalHeading.current) return;
+    focusPortalHeading.current = false;
+    portalHeading.current?.focus({ preventScroll: true });
+  }, [activeScene]);
+
+  function openPortalTour() {
+    focusPortalHeading.current = true;
+    scrollToScene(PORTAL_SCENE);
+  }
 
   function scrollToScene(index: number) {
     const track = trackRef.current;
@@ -774,14 +553,13 @@ function DesktopPresentation() {
       <div className="sticky top-0 h-dvh overflow-clip bg-[#07080c]">
         <SharedBackground progress={progress} />
         <SceneRail active={activeScene} onSelect={scrollToScene} />
-        <SceneFrame index={0} active={activeScene === 0} progress={progress} variant="hero"><HeroScene headingAs="div" /></SceneFrame>
+        <SceneFrame index={0} active={activeScene === 0} progress={progress} variant="hero"><HeroScene headingAs="div" onExplorePortal={openPortalTour} /></SceneFrame>
         <SceneFrame index={1} active={activeScene === 1} progress={progress} variant="rise"><WorkCarouselScene progress={workProgress} /></SceneFrame>
         <SceneFrame index={2} active={activeScene === 2} progress={progress} variant="slide-left"><CapabilitiesScene /></SceneFrame>
         <SceneFrame index={3} active={activeScene === 3} progress={progress} variant="slide-right"><ProcessScene /></SceneFrame>
-        <SceneFrame index={4} active={activeScene === 4} progress={progress} variant="perspective"><PortalScene /></SceneFrame>
+        <SceneFrame index={4} active={activeScene === 4} progress={progress} variant="perspective"><HomePortalTour headingRef={portalHeading} /></SceneFrame>
         <SceneFrame index={5} active={activeScene === 5} progress={progress} variant="fan"><PricingScene /></SceneFrame>
-        <SceneFrame index={6} active={activeScene === 6} progress={progress} variant="slide-left"><ProofScene /></SceneFrame>
-        <SceneFrame index={7} active={activeScene === 7} progress={progress} variant="zoom"><FinalScene /></SceneFrame>
+        <SceneFrame index={6} active={activeScene === 6} progress={progress} variant="zoom"><FinalScene /></SceneFrame>
       </div>
     </section>
   );
@@ -791,13 +569,12 @@ function StaticHomepage() {
   return (
     <div className="home-static-layout relative overflow-hidden">
       <div className="page-grid pointer-events-none absolute inset-0 opacity-40" />
-      <section className="relative"><HeroScene staticMode /></section>
+      <section className="relative"><HeroScene /></section>
       <section className="home-static-scene"><StaticWorkGallery /></section>
       <section className="home-static-scene"><CapabilitiesScene /></section>
       <section className="home-static-scene"><ProcessScene /></section>
-      <section className="home-static-scene"><PortalScene /></section>
+      <section className="home-static-scene"><HomePortalTour anchor="client-portal-demo" /></section>
       <section className="home-static-scene"><PricingScene /></section>
-      <section className="home-static-scene"><ProofScene /></section>
       <section className="home-static-scene min-h-[80svh]"><FinalScene /></section>
     </div>
   );

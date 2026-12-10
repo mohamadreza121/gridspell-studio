@@ -88,7 +88,7 @@ function AnatomyInterface({
           <i />
         </div>
         <span>northstar.systems</span>
-        <b>Live concept</b>
+        <b>Design example</b>
       </div>
 
       <div className="home-anatomy-interface">
@@ -119,7 +119,7 @@ function AnatomyInterface({
             <div className="home-anatomy-demo-signal">
               <div className="home-anatomy-signal-head">
                 <span>New qualified inquiry</span>
-                <i>Live</i>
+                <i>Example</i>
               </div>
               <strong>Website redesign</strong>
               <p>8 pages · CRM connection · Toronto</p>

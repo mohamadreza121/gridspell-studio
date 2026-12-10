@@ -31,7 +31,7 @@ const homepageFaqs: readonly HomepageFaq[] = [
     category: "Scope",
     question: "What does GridSpell build?",
     answer:
-      "GridSpell builds premium websites, landing pages, service pages, client portals, dashboards, web applications, and connected business systems. A project can begin as a focused marketing website and expand into the software behind the business."
+      "We build business websites, redesigns, landing pages, client portals, workflow automations, and custom web apps. You can start with the piece you need now and add to it as the business grows."
   },
   {
     category: "Investment",
@@ -53,9 +53,9 @@ const homepageFaqs: readonly HomepageFaq[] = [
   },
   {
     category: "Systems",
-    question: "Do you build portals and dashboards?",
+    question: "How does the GridSpell client portal work?",
     answer:
-      "Yes. GridSpell can create client portals, admin dashboards, lead pipelines, project workspaces, approval flows, file areas, internal tools, and role-based experiences shaped around how the business actually operates."
+      "Create an account to send a request and talk through your brief. Once work starts, use Projects to track progress, To do to review work and proposals, and Messages to stay in touch. Files, billing, and help are under More."
   },
   {
     category: "Kickoff",

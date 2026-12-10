@@ -1,0 +1,431 @@
+.hero {
+  display: grid;
+  width: 100%;
+  max-width: 1740px;
+  align-content: center;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5.5rem);
+  padding-block: 6.5rem 3rem;
+}
+
+.heroCopy {
+  min-width: 0;
+}
+
+.sectionLabel {
+  color: #a3e7f6;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+}
+
+.heroCopy h1,
+.heroCopy [role="heading"] {
+  max-width: 12ch;
+  margin-top: 1.2rem;
+  font-size: clamp(2.75rem, 7.3vw, 6.6rem);
+  line-height: 0.93;
+  letter-spacing: -0.065em;
+}
+
+.heroCopy > p:not(.sectionLabel) {
+  max-width: 35rem;
+  margin-top: 1.35rem;
+  color: #c6c9d7;
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
+  line-height: 1.65;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1.15rem;
+  margin-top: 1.65rem;
+}
+
+.heroShowcase,
+.tourFrame {
+  min-width: 0;
+}
+
+.modeButtons,
+.tourButtons {
+  display: grid;
+  gap: 0.35rem;
+  border: 1px solid #333348;
+  border-radius: 0.95rem;
+  padding: 0.3rem;
+  background: #11131f;
+}
+
+.modeButtons {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.modeButtons button,
+.tourButtons button,
+.tourCaption button {
+  display: flex;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  border: 1px solid transparent;
+  border-radius: 0.68rem;
+  padding: 0.4rem 0.35rem;
+  color: #c3c6d7;
+  font-size: 0.85rem;
+  font-weight: 625;
+  cursor: pointer;
+}
+
+.modeButtons button:hover,
+.tourButtons button:hover,
+.tourCaption button:hover {
+  color: #fff;
+  background: #22243a;
+}
+
+.modeButtons button[aria-pressed="true"],
+.tourButtons button[aria-pressed="true"] {
+  border-color: #5e5287;
+  color: #f0e8ff;
+  background: #2b2542;
+}
+
+.modeButtons button:focus-visible,
+.tourButtons button:focus-visible,
+.tourCaption button:focus-visible,
+.textLink:focus-visible {
+  outline: 2px solid #a3e7f6;
+  outline-offset: 2px;
+}
+
+.modePanel,
+.tourFrame {
+  overflow: hidden;
+  border: 1px solid #38394d;
+  border-radius: 1.15rem;
+  background: #11131f;
+  box-shadow: 0 22px 64px rgb(0 0 0 / 0.28);
+}
+
+.modePanel {
+  margin-top: 0.65rem;
+}
+
+.previewBar {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  border-bottom: 1px solid #343549;
+  padding: 0.4rem 0.8rem;
+  background: #0d101a;
+  color: #dce0ed;
+  font-size: 0.76rem;
+  font-weight: 625;
+}
+
+.previewBar span + span {
+  color: #aeb5c9;
+  text-align: end;
+  font-weight: 500;
+}
+
+.heroPreview,
+.exampleSteps {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.85;
+  object-fit: cover;
+  object-position: top;
+}
+
+.exampleSteps {
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: clamp(0.7rem, 2vw, 1.35rem);
+  background: radial-gradient(ellipse at top right, #282348, transparent 70%), #141726;
+}
+
+.exampleSteps li {
+  position: relative;
+  display: flex;
+  min-height: 47px;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid #40415a;
+  border-radius: 0.6rem;
+  padding: 0.48rem 0.65rem;
+  background: #1c2033;
+}
+
+.exampleSteps[data-flow="true"] li + li::before {
+  position: absolute;
+  top: -0.54rem;
+  left: 1.1rem;
+  height: 0.5rem;
+  border-left: 1px solid #998bc7;
+  content: "";
+}
+
+.exampleSteps li > svg {
+  width: 1.05rem;
+  flex-shrink: 0;
+  color: #cdbbf8;
+}
+
+.exampleSteps strong,
+.exampleSteps li span span {
+  display: block;
+}
+
+.exampleSteps strong {
+  color: #f3effa;
+  font-size: 0.8rem;
+}
+
+.exampleSteps li span span {
+  margin-top: 0.1rem;
+  color: #c1c7dc;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.modeInfo {
+  padding: clamp(0.85rem, 1.65vw, 1.3rem);
+}
+
+.modeInfo h2 {
+  margin: 0;
+  color: #f6f4ff;
+  font-size: clamp(1.1rem, 1.75vw, 1.55rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.modeInfo p {
+  margin-top: 0.35rem;
+  color: #c1c5d6;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.textLink {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 42px;
+  align-items: center;
+  gap: 0.5rem;
+  color: #d9cbff;
+  font-size: 0.86rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.textLink:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.tour {
+  display: grid;
+  width: 100%;
+  max-width: 1640px;
+  align-items: center;
+  gap: clamp(1.3rem, 3vw, 3.5rem);
+  scroll-margin-top: 7rem;
+}
+
+.tourCopy {
+  min-width: 0;
+}
+
+.tourCopy h2 {
+  margin-block: 0.65rem 0.75rem;
+  color: white;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2.4rem, 4.5vw, 5rem);
+  font-weight: 650;
+  line-height: 0.96;
+  letter-spacing: -0.06em;
+}
+
+.tourCopy p:not(.sectionLabel) {
+  max-width: 35rem;
+  color: #c7cadb;
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+.tourButtons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 27rem;
+  margin-top: 1rem;
+}
+
+.tourButtons svg {
+  flex-shrink: 0;
+}
+
+.tourExplanation {
+  min-height: 6.35rem;
+  margin-top: 0.85rem;
+  border-left: 2px solid #8574b7;
+  padding: 0.3rem 0 0.25rem 0.8rem;
+}
+
+.tourExplanation h3 {
+  margin: 0 0 0.25rem;
+  color: #f2edff;
+  font-size: 1.03rem;
+  font-weight: 700;
+}
+
+.portalScreenshot,
+.portalScreenshot img {
+  display: block;
+  width: 100%;
+}
+
+.portalScreenshot img {
+  height: auto;
+  aspect-ratio: 1280 / 740;
+  object-fit: cover;
+  object-position: top;
+  background: #10131e;
+}
+
+.tourCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  border-top: 1px solid #343549;
+  padding-inline: 0.8rem;
+  color: #c1c5d6;
+  font-size: 0.75rem;
+}
+
+.tourCaption button {
+  min-height: 38px;
+  padding-inline: 0.35rem;
+  font-size: inherit;
+}
+
+.tourDialog {
+  width: min(95vw, 1280px);
+  max-width: none;
+  max-height: 92dvh;
+  margin: auto;
+  overflow: auto;
+  border: 1px solid #514666;
+  border-radius: 0.9rem;
+  background: #10131e;
+  color: #f2edff;
+}
+
+.tourDialog::backdrop {
+  background: rgb(5 5 10 / 0.86);
+}
+
+.dialogBar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.35rem 0.75rem;
+  background: #10131e;
+}
+
+.dialogBar h3 {
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.dialogBar button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 0.55rem;
+  cursor: pointer;
+}
+
+.dialogBar button:hover {
+  background: #28243a;
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  }
+
+  .tour {
+    grid-template-columns: minmax(18rem, 0.76fr) minmax(0, 1.45fr);
+  }
+}
+
+@media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+  .hero {
+    height: 100%;
+    padding-block: 0 1.75rem;
+  }
+
+  .heroCopy [role="heading"] {
+    font-size: min(6.2vw, 11.2vh, 6.6rem);
+  }
+
+  .heroPreview,
+  .exampleSteps {
+    max-height: min(34vh, 315px);
+  }
+
+  .tourFrame .portalScreenshot img {
+    max-height: 61vh;
+    object-fit: contain;
+  }
+}
+
+@media (max-width: 639px) {
+  .modeButtons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .modeInfo {
+    min-height: 8.2rem;
+  }
+
+  .heroPreview,
+  .exampleSteps {
+    min-height: 165px;
+  }
+
+  .portalScreenshot img {
+    aspect-ratio: 430 / 690;
+  }
+}
+
+@media (max-width: 379px) {
+  .hero {
+    gap: 1.7rem;
+  }
+
+  .heroCopy h1 {
+    font-size: clamp(2.35rem, 12vw, 2.8rem);
+  }
+
+  .exampleSteps li {
+    gap: 0.5rem;
+  }
+}

@@ -70,7 +70,7 @@ test("FAQ remains interactive and keyboard focus can return to a covered page", 
   const question = faq.getByRole("button", { name: /What does GridSpell build/ });
   await question.click();
   await expect(question).toHaveAttribute("aria-expanded", "true");
-  await expect(faq.getByText(/GridSpell builds premium websites/)).toBeVisible();
+  await expect(faq.getByText(/We build business websites/)).toBeVisible();
   const previousScroll = await page.evaluate(() => scrollY);
   const visitor = stack.getByRole("button", { name: "Visitor view", exact: true });
   await visitor.focus();

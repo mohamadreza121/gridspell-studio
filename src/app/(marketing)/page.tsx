@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import "@/app/home-performance.css";
 import "@/app/home-speed-index.css";
 import "@/app/home-story-polish.css";
-import "@/app/home-hero-spacing.css";
 
 import { HomeBackgroundBoundary } from "@/components/home/HomeBackgroundBoundary";
 import { HomeDeferredSections } from "@/components/home/HomeDeferredSections";
@@ -10,9 +9,9 @@ import { HomeExperience } from "@/components/home/HomeExperience";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "GridSpell Studio — Websites, Portals & Digital Systems",
+  title: "GridSpell Studio — Websites, Client Portals & Custom Web Apps",
   description:
-    "GridSpell creates premium websites, client portals, dashboards, and connected digital systems for ambitious businesses.",
+    "GridSpell builds custom websites, client portals, workflow automations, and web applications for businesses. Explore our work and see how the client portal works.",
   path: "/"
 });
 

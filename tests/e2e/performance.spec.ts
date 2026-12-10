@@ -42,7 +42,7 @@ test("homepage mobile hydration stays within the CLS budget", async ({ page }) =
   await expect(
     page
       .locator(".home-static-only")
-      .getByRole("button", { name: "Show Websites demonstration" })
+      .getByRole("button", { name: "Websites", exact: true })
   ).toBeVisible();
   await page.waitForTimeout(2400);
 

@@ -67,9 +67,9 @@ async function expectOneVisible(locator: Locator, message: string) {
 }
 
 async function expectHomepageHeroContent(page: Page) {
-  await expect(page.getByRole("heading", { level: 1, name: /Built on structure/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Websites that stand out/i })).toBeVisible();
   await expectOneVisible(
-    page.getByText(/GridSpell creates premium websites/i),
+    page.getByText(/GridSpell builds custom websites/i),
     "Expected at least one visible homepage hero description"
   );
   await expect(page.getByRole("link", { name: /Start a project/i }).first()).toBeVisible();

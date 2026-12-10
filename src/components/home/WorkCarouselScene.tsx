@@ -18,6 +18,8 @@ import {
   usePrefersReducedMotion
 } from "@/hooks/useMediaQuery";
 
+const homepageProjects = featuredProjects.filter((project) => project.slug !== "gridspell-studio");
+
 function phoneCapturePath(
   slug: string,
   variant: "mobile" | "small-phone"
@@ -178,7 +180,7 @@ function ProjectPanel({
   progress: MotionValue<number>;
   enableVideo: boolean;
 }) {
-  const lastIndex = Math.max(1, featuredProjects.length - 1);
+  const lastIndex = Math.max(1, homepageProjects.length - 1);
   const center = index === 0 ? 0.035 : 0.18 + (index / lastIndex) * 0.62;
   const start = Math.max(0, center - 0.24);
   const end = Math.min(1, center + 0.28);
@@ -271,8 +273,8 @@ export function WorkCarouselScene({ progress }: { progress: MotionValue<number> 
 
   useMotionValueEvent(progress, "change", (value) => {
     const next = Math.min(
-      featuredProjects.length - 1,
-      Math.max(0, Math.round(value * (featuredProjects.length - 1)))
+      homepageProjects.length - 1,
+      Math.max(0, Math.round(value * (homepageProjects.length - 1)))
     );
     setActiveProject((current) => (current === next ? current : next));
 
@@ -323,7 +325,7 @@ export function WorkCarouselScene({ progress }: { progress: MotionValue<number> 
           </motion.div>
         </section>
 
-        {featuredProjects.map((project, index) => (
+        {homepageProjects.map((project, index) => (
           <ProjectPanel
             key={project.slug}
             project={project}
@@ -370,7 +372,7 @@ export function WorkCarouselScene({ progress }: { progress: MotionValue<number> 
           />
         </div>
         <span className="font-mono text-[0.58rem] uppercase tracking-[0.22em] text-white/30">
-          {String(featuredProjects.length).padStart(2, "0")}
+          {String(homepageProjects.length).padStart(2, "0")}
         </span>
       </div>
     </div>
@@ -394,7 +396,7 @@ export function StaticWorkGallery() {
       </div>
 
       <div className="mt-12 grid gap-8">
-        {featuredProjects.map((project, index) => (
+        {homepageProjects.map((project, index) => (
           <article
             key={project.slug}
             className="rounded-[1.7rem] border border-white/[0.09] bg-white/[0.025] p-4 sm:p-6"
