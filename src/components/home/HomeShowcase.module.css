@@ -1,0 +1,460 @@
+.hero {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  max-width: 1740px;
+  align-content: center;
+  padding-block: 6.25rem 4rem;
+}
+
+.heroCopy {
+  position: relative;
+  min-width: 0;
+}
+
+.heroCopy :is(h1, [role="heading"]) {
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(3.65rem, 11.8vw, 9.75rem);
+  line-height: 0.86;
+  letter-spacing: -0.082em;
+}
+
+.heroCopy > p {
+  max-width: 24rem;
+  margin-top: clamp(1.25rem, 3vh, 2rem);
+  color: rgb(255 255 255 / 0.72);
+  font-size: clamp(1rem, 1.42vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.35rem;
+  margin-top: 1.5rem;
+}
+
+.heroDots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(139 233 255 / 0.33) 1px, transparent 1.3px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse at 73% 51%, #000 14%, transparent 58%);
+}
+
+.staticHeroArt {
+  display: none;
+}
+
+@media (min-width: 1280px) and (prefers-reduced-motion: reduce) {
+  .staticHeroArt {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .staticHeroMark {
+    position: absolute;
+    top: 50%;
+    right: -5%;
+    width: min(58vw, 950px);
+    transform: translateY(-50%) rotate(-9deg);
+  }
+}
+
+.services,
+.tour {
+  display: grid;
+  max-width: 1580px;
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 5.25rem);
+  padding-block: 1rem;
+  scroll-margin-top: 6.25rem;
+}
+
+.serviceIndex,
+.modePanel,
+.tourCopy,
+.tourFrame {
+  min-width: 0;
+}
+
+.serviceIndex h2,
+.tourCopy h2 {
+  color: white;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2.65rem, 5.6vw, 6rem);
+  font-weight: 650;
+  line-height: 0.92;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+
+.modeButtons {
+  display: grid;
+  margin-top: 1.6rem;
+  border-top: 1px dotted rgb(255 255 255 / 0.3);
+}
+
+.modeButtons button,
+.tourButtons button,
+.tourCaption button,
+.priceChoice {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.55rem;
+  color: rgb(255 255 255 / 0.76);
+  cursor: pointer;
+}
+
+.modeButtons button {
+  min-height: 50px;
+  border-bottom: 1px dotted rgb(255 255 255 / 0.3);
+  padding: 0.55rem 0.2rem;
+  font-size: clamp(1rem, 1.4vw, 1.24rem);
+  text-align: left;
+}
+
+.modeButtons button > svg {
+  flex-shrink: 0;
+}
+
+.modeArrow {
+  margin-inline-start: auto;
+  transition: transform 180ms ease;
+}
+
+.modeButtons button:is(:hover, [aria-pressed="true"]) .modeArrow {
+  transform: translateX(4px);
+}
+
+.modeButtons button:hover,
+.tourButtons button:hover,
+.tourCaption button:hover,
+.priceChoice:hover,
+.textLink:hover {
+  color: white;
+}
+
+.modeButtons button[aria-pressed="true"],
+.tourButtons button[aria-pressed="true"],
+.priceChoice[aria-pressed="true"] {
+  color: #fff;
+}
+
+.modeButtons button[aria-pressed="true"] .modeArrow {
+  color: #8be9ff;
+}
+
+.modeButtons button:focus-visible,
+.tourButtons button:focus-visible,
+.tourCaption button:focus-visible,
+.priceChoice:focus-visible,
+.textLink:focus-visible {
+  outline: 2px solid #8be9ff;
+  outline-offset: 2px;
+}
+
+.previewBar {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  border-top: 1px dotted rgb(255 255 255 / 0.32);
+  color: rgb(255 255 255 / 0.87);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.previewBar span + span {
+  color: rgb(255 255 255 / 0.62);
+  text-align: end;
+  font-weight: 500;
+}
+
+.servicePreview,
+.exampleSteps {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.95;
+  object-fit: cover;
+  object-position: top;
+}
+
+.servicePreview {
+  border: 1px solid rgb(255 255 255 / 0.13);
+  border-radius: 0.4rem;
+}
+
+.exampleSteps {
+  display: grid;
+  align-content: center;
+}
+
+.exampleSteps li {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  gap: 0.8rem;
+  border-top: 1px dotted rgb(255 255 255 / 0.32);
+  padding: 0.42rem 0;
+}
+
+.exampleSteps li:last-child {
+  border-bottom: 1px dotted rgb(255 255 255 / 0.32);
+}
+
+.exampleSteps svg {
+  flex-shrink: 0;
+  color: #8be9ff;
+}
+
+.exampleSteps strong {
+  color: #fff;
+  font-size: 0.88rem;
+}
+
+.exampleSteps p {
+  color: rgb(255 255 255 / 0.7);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.modeInfo {
+  margin-top: 1rem;
+}
+
+.modeInfo h3,
+.tourExplanation h3 {
+  color: white;
+  font-size: clamp(1.15rem, 1.8vw, 1.6rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.027em;
+}
+
+.modeInfo p,
+.tourCopy p:not(.sectionLabel) {
+  max-width: 37rem;
+  margin-top: 0.4rem;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.textLink {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.5rem;
+  color: #8be9ff;
+  font-size: 0.87rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.26em;
+}
+
+.priceChoice {
+  border-bottom: 1px dotted rgb(255 255 255 / 0.26);
+  padding: 0.4rem 0.5rem;
+}
+
+.priceChoice[aria-pressed="true"] {
+  border-color: #8be9ff;
+}
+
+.sectionLabel {
+  margin-bottom: 0.8rem;
+  color: #8be9ff;
+  font-size: 0.74rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+}
+
+.tourCopy > p:not(.sectionLabel) {
+  margin-top: 0.8rem;
+}
+
+.tourButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  margin-top: 1.25rem;
+  border-block: 1px dotted rgb(255 255 255 / 0.3);
+}
+
+.tourButtons button {
+  border-bottom: 1px solid transparent;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.tourButtons button[aria-pressed="true"] {
+  border-bottom-color: #8be9ff;
+}
+
+.tourExplanation {
+  min-height: 5.7rem;
+  margin-top: 1rem;
+}
+
+.tourFrame .portalScreenshot {
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 0.4rem;
+}
+
+.portalScreenshot,
+.portalScreenshot img {
+  display: block;
+  width: 100%;
+}
+
+.portalScreenshot img {
+  height: auto;
+  aspect-ratio: 1280 / 740;
+  object-fit: cover;
+  object-position: top;
+  background: #10131e;
+}
+
+.tourCaption {
+  display: flex;
+  justify-content: flex-end;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 0.8rem;
+}
+
+.tourCaption button {
+  color: #8be9ff;
+  font-size: inherit;
+}
+
+.tourDialog {
+  width: min(95vw, 1280px);
+  max-width: none;
+  max-height: 92dvh;
+  margin: auto;
+  overflow: auto;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 0.45rem;
+  background: #07080c;
+  color: #fff;
+}
+
+.tourDialog::backdrop {
+  background: rgb(5 5 10 / 0.86);
+}
+
+.dialogBar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.35rem 0.75rem;
+  background: #07080c;
+}
+
+.dialogBar h3 {
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.dialogBar button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  cursor: pointer;
+}
+
+.dialogBar button:hover {
+  color: #8be9ff;
+}
+
+@media (min-width: 1024px) {
+  .services,
+  .tour {
+    grid-template-columns: minmax(17rem, 0.83fr) minmax(0, 1.45fr);
+  }
+
+  .heroCopy > p {
+    max-width: 36rem;
+  }
+}
+
+@media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+  .hero {
+    min-height: 0;
+    height: 100%;
+    padding-block: 0 3rem;
+  }
+
+  .heroCopy [role="heading"] {
+    font-size: min(10.25vw, 17vh, 10rem);
+  }
+
+  .servicePreview,
+  .exampleSteps {
+    max-height: 42vh;
+  }
+
+  .tourFrame .portalScreenshot img {
+    max-height: 62vh;
+    object-fit: contain;
+  }
+}
+
+@media (max-width: 639px) {
+  .heroCopy {
+    align-self: start;
+  }
+
+  .hero {
+    align-content: start;
+    padding-block: clamp(7rem, 20svh, 11rem) 4rem;
+  }
+
+  .heroCopy :is(h1, [role="heading"]) {
+    font-size: clamp(3.5rem, 13.8vw, 5.45rem);
+  }
+
+  .heroActions {
+    margin-top: 1.15rem;
+  }
+
+  .modeButtons {
+    margin-top: 1rem;
+  }
+
+  .exampleSteps {
+    aspect-ratio: auto;
+  }
+
+  .portalScreenshot img {
+    aspect-ratio: 430 / 690;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modeArrow {
+    transition: none;
+  }
+
+  .modeButtons button:is(:hover, [aria-pressed="true"]) .modeArrow {
+    transform: none;
+  }
+}
