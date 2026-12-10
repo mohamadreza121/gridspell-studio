@@ -93,15 +93,20 @@ export function HomePageStack({ children }: { children: ReactNode }) {
       const panel = target.closest<HTMLElement>("[data-stack-panel]");
       const index = panel ? panels.indexOf(panel) : -1;
       if (index < 0 || !panels[index + 1]) return;
-      const nextTop = panels[index + 1].getBoundingClientRect().top;
-      if (target.getBoundingClientRect().bottom <= nextTop) return;
-      // A keyboard user can return to an earlier sheet even while it is covered.
+      const bounds = target.getBoundingClientRect();
+      const inViewport = bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      const covered = panels.slice(index + 1).some((laterPanel) => {
+        const later = laterPanel.getBoundingClientRect();
+        return later.top < bounds.bottom && later.bottom > bounds.top;
+      });
+      if (inViewport && !covered) return;
+      // Sticky sections can leave a focused control above the viewport or behind another sheet.
       const start =
         root.getBoundingClientRect().top +
         window.scrollY +
         heights.slice(0, index).reduce((sum, height) => sum + height, 0);
       const localTop =
-        target.getBoundingClientRect().top - panels[index].getBoundingClientRect().top;
+        bounds.top - panels[index].getBoundingClientRect().top;
       window.scrollTo({
         top: start + localTop - window.innerHeight * 0.4,
         behavior: "instant"

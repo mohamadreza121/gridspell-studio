@@ -26,6 +26,12 @@
   font-size: clamp(2.75rem, 7.3vw, 6.6rem);
   line-height: 0.93;
   letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+
+.heroCopy [role="heading"] > span,
+.heroCopy h1 > span {
+  text-wrap: balance;
 }
 
 .heroCopy > p:not(.sectionLabel) {
@@ -242,7 +248,7 @@
   max-width: 1640px;
   align-items: center;
   gap: clamp(1.3rem, 3vw, 3.5rem);
-  scroll-margin-top: 7rem;
+  scroll-margin-top: 6rem;
 }
 
 .tourCopy {
@@ -398,6 +404,15 @@
 }
 
 @media (max-width: 639px) {
+  .heroCopy > p:not(.sectionLabel),
+  .tourCopy p:not(.sectionLabel) {
+    color: #e0e3f0;
+  }
+
+  .tourExplanation {
+    min-height: 5.25rem;
+  }
+
   .modeButtons {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

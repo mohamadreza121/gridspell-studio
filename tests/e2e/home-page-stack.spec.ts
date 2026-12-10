@@ -75,7 +75,11 @@ test("FAQ remains interactive and keyboard focus can return to a covered page", 
   const visitor = stack.getByRole("button", { name: "Visitor view", exact: true });
   await visitor.focus();
   await expect(visitor).toBeFocused();
-  expect(await page.evaluate(() => scrollY)).toBeLessThan(previousScroll);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(previousScroll);
+  await expect.poll(() => visitor.evaluate((element) => {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  })).toBe(true);
   await visitor.press("Enter");
   await expect(visitor).toHaveAttribute("aria-pressed", "true");
 });
