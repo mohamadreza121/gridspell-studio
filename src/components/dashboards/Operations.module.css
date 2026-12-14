@@ -1,0 +1,54 @@
+.map { position: relative; overflow: hidden; border-radius: var(--radius); min-height: 390px; border: 1px solid var(--rule); }
+.streets { position: absolute; inset: 0; height: 100%; width: 100%; }
+.route { animation: travel 1.2s linear infinite; }
+@keyframes travel { to { stroke-dashoffset: -48; } }
+.map > span { position: absolute; color: #c6cbd2b0; text-transform: uppercase; font: 11px var(--font-mono); letter-spacing: .14em; transform: rotate(-16deg); top: 16%; left: 8%; }
+.map > span:nth-of-type(2) { top: 49%; left: 34%; }
+.map > span:nth-of-type(3) { top: 87%; left: 71%; }
+.pin,.base,.call > span { display: flex; align-items: center; justify-content: center; border-radius: 50%; width: 38px; height: 38px; font-weight: bold; background: #393f49; }
+.pin,.base { position: absolute; transform: translate(-50%,-50%); border: 2px solid white; box-shadow: 0 6px 18px #0006; }
+.pin[aria-pressed=true],.pin:hover,.call[aria-pressed=true] > span { background: var(--key); color: var(--on-key); }
+.pin[aria-pressed=true] { box-shadow: 0 0 0 10px #ff773d44,0 0 0 20px #ff773d20; }
+.base { left: 40%; top: 66%; width: 86px; gap: 7px; font-size: 12px; background: #fff; color: #13161a; border-radius: 10px; }
+.mapLabel,.compass { position: absolute; display: flex; align-items: center; gap: 10px; background: #16191e; padding: 13px; border-radius: 9px; border: 1px solid var(--rule); }
+.compass { right: 18px; top: 18px; width: 46px; height: 46px; padding: 9px; }
+.mapLabel { left: 14px; bottom: 14px; font-size: 13px; }
+.mapLabel svg { color: var(--key); }
+.dispatch h2 { margin-bottom: 22px; }
+.call { display: grid; text-align: left; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; width: 100%; padding: 14px 8px; border-radius: 8px; border: 1px solid transparent; margin-bottom: 5px; }
+.call > span { width: 30px; height: 30px; font-size: 12px; }
+.call:hover { background: var(--rule); }
+.call[aria-pressed=true] { border-color: var(--key); background: #ff773d10; }
+.call b { font-weight: 550; }
+.call small { display: block; font-weight: normal; margin-top: 4px; }
+.call em { font-style: normal; color: #ffd29c; font-size: 12px; }
+.assignment { border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 18px; }
+.assignment button,.assignment strong { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; min-height: 46px; }
+.assignment strong { color: #7ceaba; }
+.key { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.key h2 { margin-right: auto; }
+.key small:before { display: inline-block; content: ""; width: 9px; height: 9px; background: #f1ae30; border-radius: 3px; margin-right: 6px; }
+.key small:last-child:before { background: #3abd8d; }
+.floor { display: grid; grid-template-columns: repeat(4,1fr); gap: clamp(7px,1.2vw,18px); margin-top: 22px; }
+.floor button { text-align: left; padding: 12px 14px; border-radius: 8px; color: #1c5b45; background: #e3f5eb; font-size: 12px; font-weight: 600; }
+.floor button[data-low=true] { background: #ffe6a8; color: #704610; }
+.floor button[aria-pressed=true],.floor button:hover { outline: 2px solid currentColor; outline-offset: 2px; }
+.floor button:focus-visible { outline: 3px dashed currentColor; }
+.floor strong { display: block; font-size: 28px; letter-spacing: -.06em; }
+.floor span,.floor i { display: block; height: 5px; border-radius: 4px; background: #1b46301a; }
+.floor i { background: currentColor; }
+.bin { background: radial-gradient(ellipse at 50% 40%,#147756,#06392d 72%); color: #fff; padding: var(--pad); border-radius: var(--radius); display: flex; flex-direction: column; }
+.bin .key { justify-content: space-between; font: 14px var(--font-mono); color: #baffd7; }
+.bin > svg { width: 84%; max-width: 340px; margin: auto; padding: 26px 0; }
+.bin h2 { font-size: 34px; }
+.bin p { color: #cdf1df; }
+.bin button { margin-top: 24px; min-height: 48px; background: #b2ffd2; color: #073728; }
+.bin button:focus-visible { outline-color: white; }
+@media(max-width: 520px) {
+  .map { min-height: 320px; }
+  .call { gap: 6px; padding-inline: 5px; font-size: 13px; }
+  .floor button { padding: 10px 6px; }
+  .floor strong { font-size: 22px; }
+  .key h2 { width: 100%; }
+}
+@media(prefers-reduced-motion: reduce) { .route { animation: none; } }

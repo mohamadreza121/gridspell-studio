@@ -1,6 +1,7 @@
 export const marketingNavigation = [
   { label: "Work", href: "/work" },
   { label: "Services", href: "/services" },
+  { label: "Dashboards", href: "/dashboards" },
   { label: "Process", href: "/process" },
   { label: "Pricing", href: "/pricing" },
   { label: "About", href: "/about" },

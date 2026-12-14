@@ -1,0 +1,62 @@
+.maison h1,.maison h2,.maison > div:first-child strong { font-family: Georgia, "Times New Roman", serif; font-weight: normal; letter-spacing: -.045em; }
+.maison h1 { font-size: clamp(41px,5vw,74px); font-style: italic; }
+.maison h2 { font-size: 23px; }
+.summary,.calendar,.specialist h2,.specialist button,.checklist,.checklist label,.gantt strong,.gantt button > span:first-of-type { display: flex; align-items: center; }
+.summary { gap: 14px; padding: 16px 0; border-block: 1px solid var(--rule); flex-wrap: wrap; color: var(--key); }
+.summary p { margin-left: auto; color: var(--dim); }
+.calendar { gap: 16px; }
+.times,.specialist { display: grid; grid-template-rows: 76px repeat(5,76px); gap: 10px; }
+.times { align-items: center; padding-right: 24px; }
+.specialist { flex: 1; --wash: #f6d8df; --tone: #782e4c; }
+.specialist:nth-child(3) { --wash: #e0e9df; --tone: #325844; }
+.specialist:last-child { --wash: #ffe2ca; --tone: #80432d; }
+.specialist h2,.specialist button { gap: 10px; }
+.specialist i { background: var(--tone); color: white; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; }
+.specialist button { justify-content: center; border: 1px dashed #98726f98; border-radius: 6px; color: var(--dim); }
+.specialist button:hover { color: var(--key); background: #fff; border-color: var(--key); }
+.session { display: grid; align-content: center; padding-inline: 16px; background: var(--wash); color: var(--tone); border-left: 3px solid; border-radius: 6px; }
+.session span { font-size: 13px; }
+.gantt { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); --team: 16%; }
+.gantt > * { width: 100%; display: grid; grid-template-columns: var(--team) repeat(14,1fr); align-items: center; height: 58px; text-align: center; }
+.gantt button { position: relative; border-top: 1px solid var(--rule); height: 78px; }
+.gantt button:before { content: ""; position: absolute; inset: 0 0 0 var(--team); background: linear-gradient(to right,var(--rule) 1px,transparent 1px) 0 0/calc(100% / 14) 100%; }
+.gantt strong { gap: 10px; padding-left: 18px; font-weight: 500; }
+.gantt i { width: 8px; height: 8px; border-radius: 50%; }
+.gantt small { font-family: var(--font-mono); }
+.gantt button[aria-pressed=true],.gantt button:hover { background: #ffffff0b; }
+.gantt button > span:first-of-type { position: relative; justify-content: space-between; margin-inline: 3px; padding: 0 14px; border-radius: 8px; height: 46px; color: #191a20; font-size: 13px; }
+.gantt button[aria-pressed=true] > span:first-of-type { outline: 1px solid white; outline-offset: 3px; }
+.gantt button span span { font-family: var(--font-mono); font-size: 12px; }
+.checklist { margin-top: 26px; flex-wrap: wrap; gap: 14px; }
+.checklist > div { margin-right: auto; }
+.checklist h2 { font-size: 28px; }
+.checklist label { cursor: pointer; gap: 10px; padding: 15px; border-radius: var(--radius); border: 1px solid var(--rule); }
+.checklist label:hover { border-color: var(--key); }
+.checklist input { position: absolute; opacity: 0; }
+.checklist span { border: 1px solid var(--dim); color: transparent; padding: 2px; border-radius: 5px; }
+.checklist input:checked + span { background: var(--key); border-color: var(--key); color: var(--on-key); }
+.checklist input:focus-visible + span { outline: 2px solid var(--key); outline-offset: 4px; }
+@media(max-width: 860px) {
+  .gantt { --team: 20%; }
+  .gantt button span b,.gantt i { display: none; }
+  .gantt button > span:first-of-type { justify-content: center; }
+  .gantt strong { padding-left: 8px; font-size: 12px; }
+  .checklist > * { width: 100%; }
+  .summary p { width: 100%; }
+  .times { padding-right: 0; }
+}
+@media(max-width: 610px) {
+  .maison button { padding-inline: 7px; font-size: 12px; }
+  .summary { gap: 8px; font-size: 12px; }
+  .calendar { gap: 5px; }
+  .calendar h2 { font-size: clamp(14px,3.8vw,19px); line-height: 1.05; }
+  .specialist i { display: none; }
+  .specialist button { gap: 2px; }
+  .session { padding-inline: 4px; font-size: 12px; line-height: 1.3; }
+  .session span,.times small { font-size: 11px; }
+  .gantt { --team: 78px; }
+  .gantt button { height: 62px; }
+  .gantt small { font-size: 10px; }
+  .gantt strong { font-size: 11px; padding-left: 5px; }
+  .gantt button > span:first-of-type { height: 36px; }
+}
