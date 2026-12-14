@@ -5,7 +5,7 @@ import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Selected Web Design Work",
-  description: "Explore GridSpell website and digital experience case studies.",
+  description: "Visit live websites built by GridSpell and explore our landing page designs.",
   path: "/work",
   image: "/work/opengraph-image",
   imageAlt: "GridSpell selected work"

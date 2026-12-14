@@ -86,7 +86,7 @@ export function LandingGalleryCaseStudyShowcase() {
           </div>
           <div className="max-w-3xl">
             <p className="text-base leading-8 text-white/46 sm:text-lg">
-              This case study now shows the actual showroom: direct demo buttons, visual concept cards, and a path into the full gallery with filters, mobile previews, pricing labels, and the style quiz.
+              Open a demo or compare mobile previews, styles and pricing in the full gallery.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/landing-pages" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/[0.14] bg-white px-6 text-sm font-semibold text-[#08090d] transition hover:-translate-y-0.5">

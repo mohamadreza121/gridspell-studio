@@ -22,13 +22,12 @@ const projects = [
   {
     slug: "network-engineering-portfolio",
     url: "https://portfolio-demo1-psi.vercel.app/",
-    settleDelayMs: 10_000,
-    waitForPreloader: true
+    portfolio: true
   },
   {
     slug: "gridspell-studio",
     url: "https://gridspellstudio.com/",
-    desktopFileName: "gridspell-studio-v3.jpg",
+    desktopFileName: "gridspell-studio-v4.jpg",
     waitForGridspellHero: true
   }
 ];
@@ -68,110 +67,37 @@ await mkdir(outputDir, { recursive: true });
 
 const browser = await chromium.launch({ headless: true });
 
-async function waitForPreloader(page) {
-  try {
-    await page.waitForFunction(
-      () => {
-        const isVisible = (element) => {
-          if (!(element instanceof HTMLElement)) return false;
-          const style = window.getComputedStyle(element);
-          if (style.display === "none" || style.visibility === "hidden") return false;
-          if (Number.parseFloat(style.opacity || "1") <= 0.04) return false;
-          const rect = element.getBoundingClientRect();
-          return rect.width > 1 && rect.height > 1;
-        };
-
-        const explicitLoaders = Array.from(
-          document.querySelectorAll(
-            '[class*="preload" i], [class*="loader" i], [class*="loading" i], [id*="preload" i], [id*="loader" i], [id*="loading" i]'
-          )
-        ).filter(isVisible);
-
-        if (explicitLoaders.length > 0) return false;
-
-        const viewportWidth = window.innerWidth;
-        const viewportHeight = window.innerHeight;
-
-        const blockingOverlay = Array.from(document.body.querySelectorAll("*")).some(
-          (element) => {
-            if (!(element instanceof HTMLElement)) return false;
-            if (element.tagName === "CANVAS" || element.tagName === "VIDEO") return false;
-
-            const style = window.getComputedStyle(element);
-            if (style.position !== "fixed" || !isVisible(element)) return false;
-
-            const zIndex = Number.parseInt(style.zIndex || "0", 10);
-            if (!Number.isFinite(zIndex) || zIndex < 20) return false;
-
-            const rect = element.getBoundingClientRect();
-            return (
-              rect.width >= viewportWidth * 0.78 &&
-              rect.height >= viewportHeight * 0.78
-            );
-          }
-        );
-
-        return !blockingOverlay && document.querySelectorAll("main, section").length > 0;
-      },
-      undefined,
-      { timeout: 20_000 }
-    );
-  } catch {
-    // Continue after the extended settle delay for unusual loader implementations.
-  }
+async function preparePortfolio(page) {
+  // The console sits over an already rendered homepage. Wait for the
+  // console to close and the animated heading to finish decoding.
+  await page.addStyleTag({ content: ".target-cursor-wrapper { visibility: hidden !important; }" });
+  await page.locator("h1").first().waitFor();
+  await page.getByRole("button", { name: "Skip intro" }).waitFor({ state: "hidden" });
+  await page.waitForFunction(() =>
+    document.querySelector("h1")?.innerText.replace(/\s/g, "") === "MohammadrezaHeidarpoor"
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1500);
 }
 
-async function waitForGridspellDesktopHero(page) {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-
-  await page.addStyleTag({
-    content: `
-      .home-presentation-only { display: block !important; }
-      .home-static-only { display: none !important; }
-    `
-  });
-
-  await page.evaluate(() => {
-    window.scrollTo(0, 0);
-    window.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-  });
-
-  const desktopHero = page.locator(
-    ".home-presentation-only .home-presentation-track > .sticky"
-  );
-
-  await desktopHero.waitFor({ state: "visible", timeout: 30_000 });
-
-  await page.waitForFunction(
-    () => {
-      const desktop = document.querySelector(".home-presentation-only");
-      if (!(desktop instanceof HTMLElement)) return false;
-      if (window.getComputedStyle(desktop).display === "none") return false;
-
-      const host = desktop.querySelector(
-        '.home-hero-mode-host[data-hero-mode-ready="true"]'
-      );
-      if (!(host instanceof HTMLElement)) return false;
-
-      const style = window.getComputedStyle(host);
-      const rect = host.getBoundingClientRect();
-
-      return (
-        style.display !== "none" &&
-        style.visibility !== "hidden" &&
-        Number.parseFloat(style.opacity || "1") > 0.9 &&
-        rect.width > 300 &&
-        rect.height > 180 &&
-        rect.top >= 0 &&
-        rect.bottom <= window.innerHeight + 20
-      );
-    },
-    undefined,
-    { timeout: 30_000 }
-  );
-
-  await page.waitForTimeout(1_500);
-  return desktopHero;
+async function capturePortfolioSections(page, project, options) {
+  for (const section of ["About", "Projects"]) {
+    await page.locator("nav").first().getByRole("button", { name: section, exact: true }).click();
+    await page.mouse.move(0, 0);
+    const panel = page.locator(`#${section.toLowerCase()}`);
+    await panel.waitFor({ state: "visible" });
+    if (section === "About") {
+      await panel.locator('img[src*="portrait"]').first().evaluate((img) => img.decode());
+    } else {
+      await panel.getByText("Enter the lab", { exact: true }).first().waitFor();
+    }
+    // Allow the portrait reveal and rack animation to settle.
+    await page.waitForTimeout(3500);
+    await page.screenshot({
+      ...options,
+      path: path.join(outputDir, `${project.slug}-${section.toLowerCase()}.jpg`)
+    });
+  }
 }
 
 async function freezePage(page) {
@@ -228,18 +154,15 @@ for (const project of projects) {
       // Some production sites keep analytics or media requests open.
     }
 
-    let gridspellHero = null;
-
-    if (project.waitForGridspellHero && device.id === "desktop") {
-      gridspellHero = await waitForGridspellDesktopHero(page);
+    if (project.portfolio) {
+      await preparePortfolio(page);
     } else {
-      await page.waitForTimeout(project.settleDelayMs ?? 6_000);
-      if (project.waitForPreloader) {
-        await waitForPreloader(page);
+      if (project.waitForGridspellHero && device.id === "desktop") {
+        await page.locator("#home-title").waitFor({ state: "visible" });
       }
+      await page.waitForTimeout(6000);
+      await freezePage(page);
     }
-
-    await freezePage(page);
 
     const outputName =
       device.id === "desktop" && project.desktopFileName
@@ -253,20 +176,15 @@ for (const project of projects) {
       animations: "disabled"
     };
 
-    if (gridspellHero) {
-      await gridspellHero.screenshot(screenshotOptions);
-    } else {
-      await page.screenshot({
-        ...screenshotOptions,
-        fullPage: false
-      });
+    await page.screenshot(screenshotOptions);
+    if (project.portfolio && device.id === "desktop") {
+      await capturePortfolioSections(page, project, screenshotOptions);
     }
-
     await context.close();
   }
 }
 
 await browser.close();
 console.log(
-  `Saved ${projects.length * devices.length} selected-work screenshots to ${outputDir}`
+  `Saved selected-work screenshots to ${outputDir}`
 );

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { featuredProjects } from "@/config/work";
-import { workCaseStudies } from "@/config/work-case-studies";
 
 type Props = {
   children: React.ReactNode;
@@ -12,18 +11,17 @@ export async function generateMetadata({
 }: Pick<Props, "params">): Promise<Metadata> {
   const { slug } = await params;
   const project = featuredProjects.find((item) => item.slug === slug);
-  const caseStudy = workCaseStudies.find((item) => item.slug === slug);
 
-  if (!project || !caseStudy) return {};
+  if (!project) return {};
 
   return {
-    title: `${project.title} Case Study`,
-    description: caseStudy.summary,
+    title: project.title,
+    description: project.description,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: {
-      type: "article",
-      title: `${project.title} Case Study`,
-      description: caseStudy.summary,
+      type: "website",
+      title: project.title,
+      description: project.description,
       url: `/work/${project.slug}`
     }
   };

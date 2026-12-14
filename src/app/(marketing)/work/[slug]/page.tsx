@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, ExternalLink } from "lucide-react";
 
+import { LiveWebsite, isLiveWebsite } from "@/components/work/LiveWebsite";
 import { Container } from "@/components/ui/Container";
 import { LandingGalleryCaseStudyShowcase } from "@/components/work/LandingGalleryCaseStudyShowcase";
 import { DeviceShowcase } from "@/components/work/DeviceShowcase";
@@ -36,20 +37,6 @@ const caseStudyProof: Record<string, {
   outcome: string;
   highlights: readonly string[];
 }> = {
-  "desa-foam-insulation": {
-    challenge:
-      "The business needed a modern service website that explained its work clearly, looked trustworthy on mobile, and guided visitors toward estimate requests.",
-    built:
-      "GridSpell built a responsive Next.js website with clearer service structure, project visuals, SEO foundations, and a stronger inquiry path.",
-    outcome:
-      "The final experience presents DESA as a more professional contractor and makes the path from service research to action easier to follow.",
-    highlights: [
-      "Service page architecture",
-      "Mobile-first service browsing",
-      "Project visuals and trust messaging",
-      "SEO-ready page structure"
-    ]
-  },
   "gridspell-studio": {
     challenge:
       "The studio needed more than a portfolio. It needed to explain the offer, show pricing, collect better project briefs, and support client operations.",
@@ -76,20 +63,6 @@ const caseStudyProof: Record<string, {
       "4 live demo routes",
       "Interactive filtering and preview toggle",
       "Style quiz and design-specific CTAs"
-    ]
-  },
-  "network-engineering-portfolio": {
-    challenge:
-      "The portfolio needed to communicate practical technical ability without relying on a plain resume layout.",
-    built:
-      "GridSpell structured the experience around technical credibility, project organization, service positioning, and a more memorable visual direction.",
-    outcome:
-      "The result is a portfolio that feels more polished, easier to scan, and more credible for technical opportunities.",
-    highlights: [
-      "Technical project storytelling",
-      "Interactive presentation",
-      "Clear service structure",
-      "Responsive layouts"
     ]
   }
 };
@@ -140,16 +113,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = featuredProjects.find((item) => item.slug === slug);
-  const caseStudy = getCaseStudy(slug);
-
-  if (!project || !caseStudy) return {};
+  if (!project) return {};
 
   return createPageMetadata({
-    title: `${project.title} Website Case Study`,
+    title: project.title,
     description: project.description,
     path: `/work/${project.slug}`,
     image: `/work/${project.slug}/opengraph-image`,
-    imageAlt: `${project.title} website case study by GridSpell Studio`
+    imageAlt: `${project.title} website by GridSpell Studio`
   });
 }
 
@@ -157,6 +128,8 @@ export default async function Page({ params }: Props) {
   const { slug } = await params;
 
   const project = featuredProjects.find((item) => item.slug === slug);
+  if (project && isLiveWebsite(project)) return <LiveWebsite project={project} />;
+
   const caseStudy = getCaseStudy(slug);
 
   if (!project || !caseStudy) {
@@ -169,7 +142,7 @@ export default async function Page({ params }: Props) {
 
   return (
     <main className="overflow-hidden bg-[#07080c] text-white">
-      {/* Case study introduction */}
+      {/* Project introduction */}
       <section className="relative min-h-svh overflow-hidden border-b border-white/[0.06] pt-28 sm:pt-32">
         <div
           aria-hidden="true"

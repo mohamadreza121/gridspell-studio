@@ -301,7 +301,7 @@ export function ServicesDesktopDetails() {
                 <Link
                   key={project.href}
                   href={project.href}
-                  aria-label={`View the ${project.title} case study`}
+                  aria-label={`Explore ${project.title}`}
                   className="group overflow-hidden rounded-[1.35rem] border border-white/[0.08] bg-black/20"
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">

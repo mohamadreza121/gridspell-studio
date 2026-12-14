@@ -544,7 +544,7 @@ export function ServicesStaticFallback() {
               <Link
                 key={project.href}
                 href={project.href}
-                aria-label={`View the ${project.title} case study`}
+                aria-label={`Explore ${project.title}`}
                 className="group overflow-hidden rounded-[1.6rem] border border-white/[0.09] bg-white/[0.025]"
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-[#07080c]">

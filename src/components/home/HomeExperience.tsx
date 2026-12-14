@@ -60,7 +60,7 @@ export function HomeExperience() {
               <h2 id="websites-title">Bring customers in.</h2>
             </div>
             <p>
-              We build websites that help people book a visit, buy a product or sign up for an event.
+              Visit two websites we’ve built, then explore landing pages for bookings, product launches and events.
               <br />
               <Link href="#dashboards" className={styles.textLink}>
                 Skip to dashboards <ArrowDown size={16} aria-hidden="true" />

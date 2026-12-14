@@ -21,6 +21,6 @@ export async function GET(_request: Request, { params }: RouteContext) {
     eyebrow: project.category,
     title: project.title,
     description: project.result,
-    footer: "GridSpell Case Study"
+    footer: "GridSpell Studio"
   });
 }

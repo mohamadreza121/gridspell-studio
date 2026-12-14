@@ -6,7 +6,7 @@ import { DashboardArt } from "@/components/dashboards/DashboardArt";
 import { LandingArt } from "@/components/landing-pages/LandingArt";
 import { landingDesigns } from "@/components/landing-pages/designs";
 import { dashboards, dashboardBrief } from "@/config/dashboards";
-import { featuredProjects } from "@/config/work";
+import { LiveHighlights } from "@/components/work/LiveWebsite";
 import gallery from "@/components/gallery/Gallery.module.css";
 import { DashboardLink } from "./DashboardLink";
 import story from "./HomeStory.module.css";
@@ -18,7 +18,6 @@ const featured = demos
   .filter(({ slug }) => picks.includes(slug))
   .sort((a, b) => picks.indexOf(a.slug) - picks.indexOf(b.slug));
 const more = demos.filter(({ slug }) => !picks.includes(slug));
-const caseStudies = featuredProjects.filter(({ slug }) => slug !== "gridspell-studio");
 
 function Website({ design, showArt = false }: { design: (typeof demos)[number]; showArt?: boolean }) {
   if (!design.demoHref) return null;
@@ -53,6 +52,19 @@ function Website({ design, showArt = false }: { design: (typeof demos)[number]; 
 export function WebsiteShowcase() {
   return (
     <div role="region" aria-label="Website showcase" className={styles.showcase}>
+      <div className={styles.heading}>
+        <h3>Live websites</h3>
+        <Link href="/work" className={story.textLink}>
+          View selected work <ArrowUpRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
+      <LiveHighlights />
+      <div className={styles.heading}>
+        <h3>Landing pages</h3>
+        <Link href="/work/landing-page-gallery" className={story.textLink}>
+          Find your style <ArrowUpRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
       <div className={styles.spread}>
         {featured.map((design) => (
           <Website key={design.slug} design={design} showArt />
@@ -74,28 +86,6 @@ export function WebsiteShowcase() {
         <Link href="/landing-pages" className={story.textLink}>
           Explore landing page catalog <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
-      </div>
-      <div className={styles.caseHeading}>
-        <h3>Case studies</h3>
-        <Link href="/work" className={story.textLink}>
-          View selected work <ArrowUpRight size={16} aria-hidden="true" />
-        </Link>
-      </div>
-      <div className={styles.cases}>
-        {caseStudies.map((project) => (
-          <Link
-            key={project.slug}
-            href={`/work/${project.slug}`}
-            prefetch={false}
-            aria-label={`Read case study for ${project.title}`}
-          >
-            {project.previewImage && (
-              <Image src={project.previewImage} alt="" sizes="112px" width={160} height={90} />
-            )}
-            {project.title}
-            <ArrowUpRight aria-hidden="true" size={17} />
-          </Link>
-        ))}
       </div>
     </div>
   );

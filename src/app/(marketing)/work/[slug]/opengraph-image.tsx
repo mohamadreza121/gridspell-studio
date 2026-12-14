@@ -14,7 +14,7 @@ export default async function Image({ params }: Props) {
 
   if (!project) {
     return createOgImage({
-      eyebrow: "Case Study",
+      eyebrow: "Selected Work",
       title: "GridSpell Work",
       description: "Premium websites • dashboards • digital systems"
     });
@@ -24,6 +24,6 @@ export default async function Image({ params }: Props) {
     eyebrow: project.category,
     title: project.title,
     description: project.result,
-    footer: "GridSpell Case Study"
+    footer: "GridSpell Studio"
   });
 }

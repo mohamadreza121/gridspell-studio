@@ -70,7 +70,7 @@ export function WorkStaticFallback() {
           </h1>
 
           <p className="mt-6 max-w-2xl text-[0.98rem] leading-7 text-white/45 sm:mt-7 sm:text-lg sm:leading-8">
-            Each case study explains the business problem, what GridSpell built, the system behind the interface, and the result the website is meant to support.
+            Explore the websites we’ve launched, from a contractor’s project gallery to an engineer’s interactive network lab.
           </p>
         </div>
       </Container>
@@ -79,7 +79,7 @@ export function WorkStaticFallback() {
         <div className="grid min-w-0 max-w-full gap-14 sm:gap-16">
           {featuredProjects.map((project, index) => (
             <article key={project.slug} className="work-mobile-card min-w-0 max-w-full overflow-hidden border-t border-white/[0.08] pt-7 [contain:inline-size_layout_paint] sm:pt-8">
-              <Link href={`/work/${project.slug}`} prefetch={false} className="group block w-full min-w-0 max-w-full touch-manipulation active:opacity-80" aria-label={`Open ${project.title} case study`}>
+              <Link href={`/work/${project.slug}`} prefetch={false} className="group block w-full min-w-0 max-w-full touch-manipulation active:opacity-80" aria-label={`Explore ${project.title}`}>
                 <ResponsiveProjectPreview project={project} priority={index === 0} />
               </Link>
 
@@ -120,7 +120,7 @@ export function WorkStaticFallback() {
 
                 <div className="mt-6 flex max-w-full flex-wrap gap-x-4 gap-y-3 sm:mt-7">
                   <Link href={`/work/${project.slug}`} prefetch={false} className="inline-flex touch-manipulation items-center gap-2 text-sm font-semibold text-[#8be9ff] active:opacity-70">
-                    View case study
+                    Explore project
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
 

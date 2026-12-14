@@ -74,7 +74,7 @@ function ProjectMedia({ project, active }: { project: RollProject; active: boole
           fill
           sizes="(min-width: 1400px) 50vw, 60vw"
           className="object-cover object-top"
-          priority={project.slug === "desa-foam-insulation"}
+          priority={project === featuredProjects[0]}
         />
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_68%_22%,rgba(41,214,255,0.15),transparent_28rem),linear-gradient(145deg,#0b0d13,#11182a)]">
@@ -175,7 +175,7 @@ function BrowserProjectCard({
     >
       <Link
         href={`/work/${project.slug}`}
-        aria-label={`View ${project.title} case study`}
+        aria-label={`Explore ${project.title}`}
         className="group relative block w-full max-w-[820px]"
       >
         <div
@@ -303,7 +303,7 @@ function ProjectCopy({
           href={`/work/${project.slug}`}
           className="group inline-flex min-h-13 items-center justify-center gap-2 rounded-full border border-white/[0.15] bg-white px-6 text-sm font-semibold text-[#08090d] transition duration-300 hover:-translate-y-0.5"
         >
-          View case study
+          Explore project
           <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </Link>
 
@@ -547,8 +547,7 @@ function StaticWorkList() {
           </h1>
 
           <p className="mt-7 max-w-2xl text-base leading-8 text-white/45 sm:text-lg">
-            Each case study explains the business problem, the strategic choices, the
-            digital system, and the outcome.
+            Explore the websites we’ve launched, from a contractor’s project gallery to an engineer’s interactive network lab.
           </p>
         </div>
 
@@ -582,7 +581,7 @@ function StaticWorkList() {
                     href={`/work/${project.slug}`}
                     className="inline-flex items-center gap-2 text-sm font-semibold text-[#8be9ff]"
                   >
-                    View case study
+                    Explore project
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
 

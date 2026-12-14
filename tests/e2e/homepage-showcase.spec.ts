@@ -21,9 +21,14 @@ test("the homepage introduces the studio and presents its work in reading order"
   await main.getByRole("link", { name: "Explore what we build" }).click();
   await expect(page).toHaveURL(/#websites$/);
   const websites = main.getByRole("region", { name: "Bring customers in." });
+  await expect(websites.getByRole("link", { name: "Explore DESA Foam Insulation" })).toHaveAttribute(
+    "href",
+    "/work/desa-foam-insulation"
+  );
   await expect(
-    websites.getByRole("link", { name: "Read case study for DESA Foam Insulation" })
-  ).toHaveAttribute("href", "/work/desa-foam-insulation");
+    websites.getByRole("link", { name: "Explore Network Engineering Portfolio" })
+  ).toHaveAttribute("href", "/work/network-engineering-portfolio");
+  await expect(websites.getByRole("link", { name: /Visit live website for/ })).toHaveCount(2);
   await expect(websites.getByRole("link", { name: /signal live/i })).toHaveAttribute(
     "href",
     "/demo/event-launch"
@@ -38,7 +43,9 @@ test("the homepage introduces the studio and presents its work in reading order"
   );
 });
 
-test("visitors can compare full previews and reveal the other designs with a keyboard", async ({ page }) => {
+test("visitors can compare full previews and reveal the other designs with a keyboard", async ({
+  page
+}) => {
   await page.goto("/#websites");
   const showcase = page.getByRole("region", { name: "Website showcase" });
   const previews = showcase.getByRole("link", { name: /^Open .* demo/ });
@@ -158,3 +165,31 @@ test.describe("homepage without JavaScript", () => {
     );
   });
 });
+
+for (const slug of ["network-engineering-portfolio", "desa-foam-insulation"]) {
+  test(`live website previews on /work/${slug}`, async ({ page }) => {
+    const project = featuredProjects.find((item) => item.slug === slug)!;
+    await page.goto(`/work/${slug}`);
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText(project.title);
+    await expect(main.getByRole("link", { name: /Visit live website/ })).toHaveAttribute(
+      "href",
+      project.liveUrl!
+    );
+    await expect(page).not.toHaveTitle(/case stud/i);
+    await expect(main.locator("video")).toHaveCount(0);
+    const viewer = main.getByRole("group", { name: "Preview screen size" });
+    for (const [name, suffix] of [
+      ["Desktop", ""],
+      ["Tablet", "-tablet"],
+      ["Phone", "-mobile-v2"]
+    ]) {
+      await viewer.locator("label").filter({ hasText: name }).click();
+      const image = viewer.locator("img:visible");
+      await expect(image).toHaveAttribute("src", `/images/work/selected-work/${slug}${suffix}.jpg`);
+      await image.evaluate((el: HTMLImageElement) => el.decode());
+    }
+    const tour = main.getByRole("region", { name: "Inside the website" });
+    await expect(tour.getByRole("img")).toHaveCount(2);
+  });
+}
