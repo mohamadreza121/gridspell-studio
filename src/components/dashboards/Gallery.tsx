@@ -28,15 +28,17 @@ function Showcase() {
   const entry = dashboards[index];
   return (
     <div className={styles.showcase} role="group" aria-label="Featured dashboard previews">
-      <Link
-        href={`/dashboards/${entry.slug}`}
-        className={styles.feature}
-        aria-label={`Try ${entry.name} demo`}
-      >
-        <div key={entry.slug}>
-          <Preview entry={entry} featured />
-        </div>
-      </Link>
+      <div className={styles.glow} data-palette={entry.slug}>
+        <Link
+          href={`/dashboards/${entry.slug}`}
+          className={styles.feature}
+          aria-label={`Try ${entry.name} demo`}
+        >
+          <div key={entry.slug}>
+            <Preview entry={entry} featured />
+          </div>
+        </Link>
+      </div>
       <div className={styles.controls}>
         <Link href={`/dashboards/${entry.slug}`} aria-live="polite">
           {entry.name} · {entry.title} <ArrowUpRight size={16} />
@@ -90,13 +92,15 @@ export function Gallery() {
         <div className={styles.grid}>
           {entries.map((entry) => (
             <article key={entry.slug} id={entry.slug}>
-              <Link
-                href={`/dashboards/${entry.slug}`}
-                aria-label={`Open ${entry.name} dashboard`}
-                className={styles.preview}
-              >
-                <Preview entry={entry} />
-              </Link>
+              <div className={styles.glow} data-palette={entry.slug}>
+                <Link
+                  href={`/dashboards/${entry.slug}`}
+                  aria-label={`Open ${entry.name} dashboard`}
+                  className={styles.preview}
+                >
+                  <Preview entry={entry} />
+                </Link>
+              </div>
               <p className={styles.meta}>
                 {entry.name} <span>/</span> {entry.look}
               </p>
