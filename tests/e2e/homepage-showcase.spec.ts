@@ -185,10 +185,20 @@ for (const slug of ["network-engineering-portfolio", "desa-foam-insulation"]) {
       ["Phone", "-mobile-v2"]
     ]) {
       await viewer.locator("label").filter({ hasText: name }).click();
-      const image = viewer.locator("img:visible");
+      const frame = viewer.locator(`[data-device="${name}"]`);
+      await expect(viewer.getByRole("radio", { name })).toBeChecked();
+      await expect(viewer.locator("[data-device]:visible")).toHaveCount(1);
+      const image = frame.getByRole("img");
       await expect(image).toHaveAttribute("src", `/images/work/selected-work/${slug}${suffix}.jpg`);
       await image.evaluate((el: HTMLImageElement) => el.decode());
+      const aspectError = await image.evaluate((el: HTMLImageElement) =>
+        Math.abs(el.clientHeight - (el.clientWidth * el.naturalHeight) / el.naturalWidth)
+      );
+      expect(aspectError).toBeLessThan(2);
     }
+    await viewer.getByRole("radio", { name: "Phone" }).press("ArrowLeft");
+    await expect(viewer.getByRole("radio", { name: "Tablet" })).toBeChecked();
+    await expect(viewer.locator('[data-device="Tablet"]')).toBeVisible();
     const tour = main.getByRole("region", { name: "Inside the website" });
     await expect(tour.getByRole("img")).toHaveCount(2);
   });
