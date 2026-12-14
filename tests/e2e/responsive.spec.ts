@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const publicRoutes = [
   "/",
@@ -47,40 +47,13 @@ function isSmallPhoneProject(projectName: string) {
   return projectName === "small-phone-chromium";
 }
 
-async function expectOneVisible(locator: Locator, message: string) {
-  await expect
-    .poll(
-      async () => {
-        const count = await locator.count();
-
-        for (let index = 0; index < count; index += 1) {
-          if (await locator.nth(index).isVisible()) {
-            return true;
-          }
-        }
-
-        return false;
-      },
-      { message }
-    )
-    .toBe(true);
-}
-
-async function expectHomepageHeroContent(page: Page) {
-  const heading = page.getByRole("heading", { level: 1, name: /Built to stand out/i });
-  await expect(heading.filter({ visible: true })).toHaveCount(1);
-  await expectOneVisible(
-    page.getByText(/Custom websites, client portals, automation, and web apps/i),
-    "Expected at least one visible homepage hero description"
-  );
-  await expect(page.getByRole("link", { name: /Start a project/i }).first()).toBeVisible();
-}
-
-async function expectHomepageProofContent(page: Page) {
-  await expect(page.getByRole("heading", { name: /Every screen has a job/i })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /More than a pretty homepage/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Visitor view", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Strategy view", exact: true })).toBeVisible();
+async function expectHomepageContent(page: Page) {
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: /Websites that sell/i })).toBeVisible();
+  await expect(main.getByText(/we design and build websites, business dashboards, and custom web apps/i)).toBeVisible();
+  await expect(main.getByRole("link", { name: "Start a project", exact: true })).toBeInViewport();
+  await expect(main.getByRole("group", { name: "Dashboard examples" })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Send us your brief." })).toBeVisible();
 }
 
 test.describe("responsive marketing pages", () => {
@@ -117,9 +90,7 @@ test.describe("responsive marketing pages", () => {
       await page.waitForTimeout(250);
 
       if (route === "/") {
-        await expectHomepageHeroContent(page);
-        await expectHomepageProofContent(page);
-        await expect(page.locator(".small-phone-home-pricing, .small-phone-home-pricing-only")).toHaveCount(0);
+        await expectHomepageContent(page);
       }
 
       if (route === "/services/business-websites") {
