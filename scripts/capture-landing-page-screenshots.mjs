@@ -21,60 +21,64 @@ const slugs = [
 
 await mkdir(outputDir, { recursive: true });
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined
+});
 const context = await browser.newContext({
-  viewport: { width: 1440, height: 900 },
+  viewport: { width: 1440, height: 960 },
   deviceScaleFactor: 1,
   colorScheme: "dark",
   reducedMotion: "reduce"
 });
 
-for (const slug of slugs) {
-  const page = await context.newPage();
-  const url = `${baseUrl}/demo/${slug}`;
+// Omit only the outer marketing navigation. Each demo has its own header inside main.
+const captureStyle = `
+  body > header, body > .tiny-phone-nav, nextjs-portal { display: none !important; }
+  body .demo-page-shell > main > section:first-child,
+  .field-book-page > section:first-of-type,
+  .restaurant-menu-demo > div:has(> .restaurant-menu-shell) { padding-top: 18px !important; }
+  .demo-page-shell video[poster] { display: block !important; }
+`;
 
-  console.log(`Capturing ${url}`);
-
-  await page.goto(url, {
-    waitUntil: "domcontentloaded",
-    timeout: 120_000
-  });
-
-  await page.waitForTimeout(5_000);
-
-  await page.evaluate(() => {
-    document.documentElement.style.scrollBehavior = "auto";
-    window.scrollTo(0, 0);
-
-    document.querySelectorAll("video").forEach((video) => {
-      video.pause();
-      try {
-        video.currentTime = 0;
-      } catch {
-        // Some remote videos do not expose a seekable range immediately.
+try {
+  for (const slug of slugs) {
+    const page = await context.newPage();
+    const url = `${baseUrl}/demo/${slug}`;
+    console.log(`Capturing ${url}`);
+    const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120_000 });
+    if (!response?.ok()) throw new Error(`Failed to load ${url}`);
+    await page.locator("main").first().waitFor();
+    await page.addStyleTag({ content: captureStyle });
+    await page.evaluate(async () => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      await document.fonts.ready;
+      const visible = (element) => {
+        const { top, height, width } = element.getBoundingClientRect();
+        return height && width && top < innerHeight;
+      };
+      // Use the demo's own poster for a consistent frame even when autoplay is disabled.
+      for (const video of document.querySelectorAll("main video[poster]")) {
+        if (!visible(video)) continue;
+        const poster = new Image();
+        poster.src = video.poster;
+        await poster.decode();
+        video.replaceChildren();
+        video.removeAttribute("src");
+        video.load();
       }
+      await Promise.all([...document.querySelectorAll("main img")].filter(visible).map(img => img.decode()));
     });
-
-    document.querySelectorAll('a[href="/landing-pages"]').forEach((link) => {
-      const style = window.getComputedStyle(link);
-      const text = link.textContent?.toLowerCase() ?? "";
-      if ((style.position === "fixed" || style.position === "sticky") && text.includes("gridspell")) {
-        link.setAttribute("data-gallery-capture-hidden", "true");
-        link.style.display = "none";
-      }
+    await page.waitForTimeout(1000);
+    await page.screenshot({
+      path: path.join(outputDir, `${slug}.jpg`),
+      type: "jpeg",
+      quality: 86,
+      fullPage: false,
+      animations: "disabled"
     });
-  });
-
-  await page.screenshot({
-    path: path.join(outputDir, `${slug}.jpg`),
-    type: "jpeg",
-    quality: 84,
-    fullPage: false,
-    animations: "disabled"
-  });
-
-  await page.close();
+    await page.close();
+  }
+} finally {
+  await browser.close();
 }
-
-await browser.close();
-console.log(`Saved ${slugs.length} screenshots to ${outputDir}`);

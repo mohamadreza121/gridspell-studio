@@ -1,5 +1,5 @@
 import type { Dashboard } from "@/config/dashboards";
-import styles from "./Gallery.module.css";
+import styles from "@/components/gallery/Gallery.module.css";
 
 function Beacon({ x, y }: { x: number; y: number }) {
   return (
