@@ -8,6 +8,18 @@ test("gallery filters examples and carries a design into the guest brief", async
     "href",
     "/dashboards/field-service"
   );
+  const hero = page.locator("main section[data-palette]");
+  await expect(hero).toHaveAttribute("data-palette", "field-service");
+  await expect(hero.getByRole("link", { name: "Try Relay", exact: true })).toHaveAttribute(
+    "href",
+    "/dashboards/field-service"
+  );
+  const phase = hero.getByRole("button", { name: "Show Phase" });
+  if (await phase.isVisible()) {
+    await phase.click();
+    await expect(hero).toHaveAttribute("data-palette", "projects");
+    await expect(phase).toHaveAttribute("aria-pressed", "true");
+  }
   await page.getByRole("button", { name: "Operations", exact: true }).click();
   await expect(page.locator("main article")).toHaveCount(2);
   await page.getByRole("link", { name: "Open Depot dashboard" }).click();
