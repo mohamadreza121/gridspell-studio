@@ -108,9 +108,14 @@ export function HomeDashboardGallery() {
         <DashboardPreview key={example.id} example={example} />
         <div className={styles.exampleCaption}>
           <p aria-live="polite">{example.description}</p>
-          <Link href="/start-project" className={styles.textLink}>
-            Discuss a dashboard <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
+          <div className="flex flex-wrap gap-x-6">
+            <Link href="/dashboards" className={styles.textLink}>
+              Explore all dashboards <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+            <Link href="/start-project" className={styles.textLink}>
+              Discuss a dashboard <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
     </div>

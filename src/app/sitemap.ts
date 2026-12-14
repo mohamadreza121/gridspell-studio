@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { dashboards } from "@/config/dashboards";
 import { insightArticles } from "@/config/insights";
 import { services } from "@/config/services";
 import { siteConfig } from "@/config/site";
@@ -13,6 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/work",
     "/services",
+    "/dashboards",
+    ...dashboards.map(({ slug }) => `/dashboards/${slug}`),
     "/process",
     "/pricing",
     "/about",

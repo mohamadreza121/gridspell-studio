@@ -80,6 +80,7 @@ test("desktop scroll moves the G and sweeps through the pinned gallery", async (
 
 test("dashboard examples show distinct business data and working record filters", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("link", { name: "Explore all dashboards" })).toHaveAttribute("href", "/dashboards");
   const examples = page.getByRole("group", { name: "Dashboard examples" });
   const scenarios = [
     ["Field service", "Work orders closed this week", "Recent work orders", "Unassigned", "Inspect rooftop unit"],
