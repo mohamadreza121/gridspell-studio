@@ -55,7 +55,6 @@
   stroke-width: 3;
 }
 .frame img,
-.screen,
 .tour img {
   width: 100%;
   border-radius: 6px;
@@ -66,7 +65,7 @@
 .featureLabel,
 .visit,
 .back,
-.option span,
+.option label,
 .end,
 .end a {
   display: flex;
@@ -115,7 +114,7 @@
 
 .page {
   min-height: 100svh;
-  padding-block: clamp(7rem, 10vw, 10rem) 5rem;
+  padding-block: clamp(6.5rem, 12svh, 9rem) 5rem;
   color: #f6f8f8;
   background: var(--page);
   position: relative;
@@ -162,7 +161,7 @@
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.32fr);
   gap: 6vw;
   align-items: center;
-  margin-block: clamp(2.8rem, 5vw, 5rem) clamp(5rem, 9vw, 10rem);
+  margin-block: clamp(1.25rem, 3.5svh, 3rem) clamp(5rem, 9vw, 10rem);
 }
 .copy {
   position: relative;
@@ -224,41 +223,28 @@
   display: flex;
   justify-content: center;
   gap: clamp(0.7rem, 2vw, 2rem);
-  padding-top: calc(56.25% + 1.1rem);
+  --device-gap: clamp(1rem, 2.5svh, 2rem);
+  padding-top: calc(min(73%, max(440px, 64svh)) + var(--device-gap));
 }
 .viewer .traces {
   top: calc(50% - 2rem);
 }
-.screen {
-  position: absolute;
-  inset: 0 0 auto;
-  margin: auto;
-  pointer-events: none;
-  width: auto;
-  height: calc(100% - 44px - 1.1rem);
-  display: none;
-}
-.option {
+.option label {
   cursor: pointer;
-}
-.option span {
   min-height: 44px;
   color: #c1c8c9;
   border-bottom: 2px solid transparent;
   font-weight: 550;
   font-size: 0.93rem;
 }
-.option input:checked ~ .screen {
-  display: block;
-}
-.option:hover span {
+.option label:hover {
   color: var(--ink);
 }
-.option input:checked + span {
+.option input:checked + label {
   color: var(--ink);
   border-color: currentColor;
 }
-.option input:focus-visible + span,
+.option input:focus-visible + label,
 .page a:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 5px;
@@ -322,20 +308,11 @@
   .visit:hover svg {
     transform: translate(3px, -3px);
   }
-  .screen {
-    animation: reveal 0.3s ease;
-  }
-  @keyframes reveal {
-    from {
-      opacity: 0.25;
-      transform: translateY(5px);
-    }
-  }
 }
 @media (max-width: 900px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 3.5rem;
+    gap: 2rem;
   }
   .copy h1 {
     font-size: clamp(2.8rem, 11vw, 5rem);
@@ -355,7 +332,7 @@
   .featureLabel h4 {
     font-size: clamp(1.35rem, 5.6vw, 2rem);
   }
-  .option span {
+  .option label {
     font-size: 0.82rem;
     gap: 0.3rem;
   }
@@ -369,8 +346,19 @@
   .index {
     font-size: 0.65rem;
   }
-  .viewer:has(input[value="Phone"]:checked) {
-    padding-top: min(118vw, 60vh);
+  .hero {
+    margin-top: 0.7rem;
+    gap: 1.25rem;
+  }
+  .copy h1 {
+    margin-block: 0.8rem;
+  }
+  .copy .visit {
+    margin-top: 0.65rem;
+  }
+  .viewer {
+    --device-gap: 0.65rem;
+    padding-top: calc(clamp(290px, 80vw, 510px) + var(--device-gap));
   }
 }
 @media (max-width: 365px) {

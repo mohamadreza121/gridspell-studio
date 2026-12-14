@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Monitor, Smartphone, Tablet } from "lucide-react";
 import { featuredProjects, type FeaturedProject } from "@/config/work";
 import styles from "./LiveWebsite.module.css";
+import frame from "./DevicePreview.module.css";
 
 const websites = {
   "network-engineering-portfolio": {
@@ -151,7 +152,50 @@ const devices = [
   { name: "Desktop", icon: Monitor, width: 1600, height: 900, suffix: "" },
   { name: "Tablet", icon: Tablet, width: 1024, height: 768, suffix: "-tablet" },
   { name: "Phone", icon: Smartphone, width: 430, height: 932, suffix: "-mobile-v2" }
-];
+] as const;
+
+function DevicePreview({ project, device }: { project: Website; device: (typeof devices)[number] }) {
+  const { name, icon: Icon, width, height, suffix } = device;
+  return (
+    <div className={styles.option}>
+      <input
+        id={`preview-${name}`}
+        type="radio"
+        className="sr-only"
+        name="screen"
+        value={name}
+        defaultChecked={!suffix}
+      />
+      <label htmlFor={`preview-${name}`}>
+        <Icon size={16} aria-hidden="true" />
+        {name}
+      </label>
+      <div className={frame.stage} data-device={name}>
+        <div className={frame.hardware}>
+          <div className={frame.rim}>
+            <div className={frame.glass}>
+              <span className={frame.camera} aria-hidden="true" />
+              <Image
+                src={`/images/work/selected-work/${project.slug}${suffix}.jpg`}
+                width={width}
+                height={height}
+                unoptimized
+                loading={suffix ? "lazy" : "eager"}
+                alt={`${project.title} homepage on ${name.toLowerCase()}`}
+              />
+            </div>
+          </div>
+          {name === "Desktop" ? (
+            <div className={frame.stand} aria-hidden="true" />
+          ) : (
+            <div className={frame.buttons} aria-hidden="true" />
+          )}
+          {name === "Tablet" && <div className={frame.stylus} aria-hidden="true" />}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function LiveWebsite({ project }: { project: Website }) {
   const site = websites[project.slug];
@@ -174,30 +218,8 @@ export function LiveWebsite({ project }: { project: Website }) {
           <fieldset className={styles.viewer}>
             <legend className="sr-only">Preview screen size</legend>
             <Traces project={project} />
-            {devices.map(({ name, icon: Icon, width, height, suffix }) => (
-              <label key={name} className={styles.option}>
-                <input
-                  type="radio"
-                  className="sr-only"
-                  name="screen"
-                  aria-label={name}
-                  value={name}
-                  defaultChecked={!suffix}
-                />
-                <span>
-                  <Icon size={16} aria-hidden="true" />
-                  {name}
-                </span>
-                <Image
-                  className={styles.screen}
-                  src={`/images/work/selected-work/${project.slug}${suffix}.jpg`}
-                  width={width}
-                  height={height}
-                  unoptimized
-                  loading={suffix ? "lazy" : "eager"}
-                  alt={`${project.title} homepage on ${name.toLowerCase()}`}
-                />
-              </label>
+            {devices.map((device) => (
+              <DevicePreview key={device.name} device={device} project={project} />
             ))}
           </fieldset>
         </section>

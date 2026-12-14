@@ -1,0 +1,298 @@
+/* Reserve the same space above the controls for every device. Each chassis
+   scales to both axes of this area while the JPEG keeps its native ratio. */
+.stage {
+  position: absolute;
+  inset: 0 0 calc(44px + var(--device-gap));
+  container-type: size;
+  display: none;
+  place-items: center;
+  isolation: isolate;
+}
+
+input:checked ~ .stage {
+  display: grid;
+}
+
+.stage::before,
+.stage::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.stage::before {
+  inset: -10%;
+  background: radial-gradient(ellipse closest-side, var(--glow), transparent);
+  opacity: 0.26;
+}
+.stage::after {
+  bottom: -2%;
+  width: 76%;
+  height: 9%;
+  background: radial-gradient(ellipse closest-side, #000e, transparent);
+}
+
+.hardware {
+  position: relative;
+  /* Local em units follow the width of the metal enclosure. */
+  font-size: var(--unit);
+  width: 100em;
+  isolation: isolate;
+  transform: var(--pose, none);
+}
+.rim {
+  padding: var(--edge);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(
+      118deg,
+      transparent 15%,
+      #ffffff88 18%,
+      transparent 21% 67%,
+      #fff6 77%,
+      transparent 80%
+    ),
+    linear-gradient(155deg, #d0d4da, #484b51 14%, #a5a9ae 24%, #3a3c42 48%, #8e949b 78%, #31333a 96%);
+  box-shadow:
+    inset 0 0 0.26em #fffe,
+    0 0 0 1px #000a,
+    0 1em 3em #0009,
+    0 3em 7em #0006;
+}
+.glass {
+  position: relative;
+  padding: var(--bezel);
+  border-radius: calc(var(--radius) - var(--edge));
+  background: linear-gradient(132deg, #1b1d21, #060709 32%, #0a0b0e 84%, #191b1c);
+  box-shadow:
+    inset 0 0 0.28em #ffffff64,
+    inset 0 0 0 0.24em #030404;
+}
+.glass img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--screen-radius);
+  box-shadow: 0 0 0 0.1em #000;
+}
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(122deg, #fff1, #fff0 26%, #fff0 65%, #ffffff07 65.2%, #fff0);
+}
+.camera {
+  position: absolute;
+  top: calc(var(--bezel) / 2);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(var(--bezel) * 0.46);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 35%, #93afc7 2%, #34495d 14%, #15162b 28%, #000 58%);
+  box-shadow: 0 0 0 0.08em #ffffff18;
+}
+
+/* Monitor with a recessed aluminium neck, curved bend and bevelled foot. */
+.stage[data-device="Desktop"] .hardware {
+  --unit: min(0.982cqw, 1.37cqh);
+  --radius: 1.48em;
+  --edge: 0.19em;
+  --bezel: 1.45em;
+  --screen-radius: 0.25em;
+}
+.stage[data-device="Desktop"] .glass {
+  padding-bottom: 2.2em;
+}
+.stage[data-device="Desktop"] .glass::before {
+  content: "";
+  position: absolute;
+  right: 3.3em;
+  bottom: 1em;
+  width: 0.42em;
+  height: 0.24em;
+  border-radius: 1em;
+  background: var(--ink);
+  box-shadow: 0 0 0.7em var(--ink);
+}
+.stage[data-device="Desktop"]::after {
+  display: none;
+}
+.stage[data-device="Desktop"] .hardware::before {
+  position: absolute;
+  content: "";
+  z-index: -2;
+  inset: auto 12% -2.1em;
+  height: 5em;
+  background: radial-gradient(ellipse closest-side, #000 12%, transparent);
+}
+.stand {
+  position: relative;
+  width: 19%;
+  height: 11.9em;
+  margin: -0.3em auto 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #eff1f759, transparent 3%, #fff1 55%, transparent 96%, #d0d2d759),
+    linear-gradient(
+      #000 1%,
+      #181a1f 13%,
+      #4e525b 55%,
+      #60636b 68%,
+      #43454d 75%,
+      #25272c 81%,
+      #6b707b 86%,
+      #9da3ac 100%
+    );
+  clip-path: polygon(5% 0, 95% 0, 97% 77%, 100% 100%, 0 100%, 3% 77%);
+}
+.stand::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.56em;
+  border-radius: 0.15em 0.15em 0.4em 0.4em;
+  background: linear-gradient(#c8cbd2, #575960 30%, #292c31 90%);
+}
+
+/* Landscape tablet and magnetically aligned pencil. */
+.stage[data-device="Tablet"] .hardware {
+  --unit: min(0.9cqw, 1.08cqh);
+  --pose: perspective(180em) rotateY(8deg) rotateX(4deg) rotateZ(-6deg);
+  --radius: 4.6em;
+  --edge: 0.56em;
+  --bezel: 3.05em;
+  --screen-radius: 1.38em;
+}
+.stage[data-device="Tablet"] .rim {
+  box-shadow:
+    inset 0 0 0.3em #fff,
+    0.2em 0.6em #474b51,
+    0.3em 1em 0.1em #1a1c20,
+    0 3em 6em #000a;
+}
+.buttons {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.buttons::before,
+.buttons::after {
+  content: "";
+  position: absolute;
+  background: linear-gradient(90deg, #484b51, #d6d8de 6%, #565960 12%, #898c94 90%, #3d4043);
+  border-radius: 0.45em;
+}
+.stage[data-device="Tablet"] .buttons::before {
+  right: 5em;
+  top: -0.47em;
+  width: 5em;
+  height: 1em;
+  box-shadow: -5.8em 0 #73777e;
+}
+.stage[data-device="Tablet"] .buttons::after {
+  right: -0.55em;
+  top: 6em;
+  width: 1em;
+  height: 5em;
+}
+.stylus {
+  position: absolute;
+  width: 59%;
+  height: 1.64em;
+  top: -2.4em;
+  left: 20.5%;
+  background: linear-gradient(#9d9ea4, #fff 27%, #e1e3e7 54%, #9b9ea5 90%, #55585e);
+  border-radius: 0.2em 1em 1em 0.2em;
+  box-shadow: 0 0.36em 0.6em #0008;
+}
+.stylus::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  height: 100%;
+  width: 4em;
+  background: inherit;
+  clip-path: polygon(0 44%, 100% 0, 100% 100%, 0 56%);
+}
+
+/* The phone has separate top and bottom insets for its camera and gesture bar. */
+.stage[data-device="Phone"] .hardware {
+  --unit: min(0.59cqw, 0.433cqh);
+  --pose: perspective(580em) rotateY(-12deg) rotateX(4deg) rotateZ(6deg);
+  --radius: 15.5em;
+  --edge: 1.45em;
+  --bezel: 4.1em;
+  --screen-radius: 2em;
+}
+.stage[data-device="Phone"]::after {
+  width: 44%;
+  opacity: 0.65;
+}
+.stage[data-device="Phone"] .rim {
+  box-shadow:
+    inset 0 0 0.8em #fff,
+    -1em 0.1em #696c71,
+    -2em 0.3em 0.1em #202226,
+    0 4em 10em #000a;
+}
+.stage[data-device="Phone"] .glass {
+  padding-block: 12em 9em;
+  background: #08090b;
+}
+.stage[data-device="Phone"] .camera {
+  top: 6.65em;
+  width: 27em;
+  height: 7.1em;
+  border-radius: 6em;
+  background: radial-gradient(circle at 86% 50%, #4c627f 1%, #131928 6%, #050505 10%, #000 11%);
+  box-shadow: 0 0 0 0.25em #ffffff0c;
+}
+.stage[data-device="Phone"] .glass::before {
+  content: "";
+  position: absolute;
+  bottom: 4em;
+  left: 33%;
+  width: 34%;
+  height: 1.1em;
+  border-radius: 1.5em;
+  background: #eee;
+}
+.stage[data-device="Phone"] .buttons::before {
+  left: -3.1em;
+  top: 35em;
+  width: 2.8em;
+  height: 9em;
+  box-shadow:
+    0 19em #73777e,
+    0 23em #73777e,
+    0 37em #73777e,
+    0 41em #73777e;
+}
+.stage[data-device="Phone"] .buttons::after {
+  right: -1.1em;
+  top: 62em;
+  width: 1.6em;
+  height: 22em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hardware {
+    animation: arrive 0.5s cubic-bezier(0.2, 0.76, 0.22, 1);
+    transition: transform 0.5s cubic-bezier(0.2, 0.76, 0.22, 1);
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.12;
+      translate: 0 2%;
+      scale: 0.95;
+    }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hardware:hover {
+    transform: none;
+  }
+}
