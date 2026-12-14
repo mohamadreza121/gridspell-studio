@@ -105,7 +105,7 @@ export function LuxuryRealEstateExperience() {
           loop
           playsInline
           preload="metadata"
-          poster="https://images.pexels.com/videos/37694695/exterior-design-luxury-villa-modern-house-real-estate-37694695.jpeg?auto=compress&cs=tinysrgb&w=1920"
+          poster={properties[1].image}
           aria-hidden="true"
         >
           <source
@@ -197,7 +197,7 @@ export function LuxuryRealEstateExperience() {
                   type="button"
                   onClick={() => setSearchMode(mode)}
                   className={`min-h-16 flex-1 px-5 text-[0.62rem] font-bold uppercase tracking-[0.18em] transition lg:flex-none ${
-                    searchMode === mode ? "bg-white text-[#11110f]" : "text-white/58 hover:text-white"
+                    searchMode === mode ? "bg-white text-[#11110f]!" : "text-white/58 hover:text-white"
                   }`}
                 >
                   {mode}
@@ -231,7 +231,7 @@ export function LuxuryRealEstateExperience() {
 
             <button
               type="button"
-              className="flex min-h-16 items-center justify-center gap-3 bg-white px-7 text-[0.64rem] font-bold uppercase tracking-[0.2em] text-[#11110f] transition hover:bg-[#d9d1c2]"
+              className="flex min-h-16 items-center justify-center gap-3 bg-white px-7 text-[0.64rem] font-bold uppercase tracking-[0.2em] text-[#11110f]! transition hover:bg-[#d9d1c2]"
             >
               <Search className="h-4 w-4" />
               Search

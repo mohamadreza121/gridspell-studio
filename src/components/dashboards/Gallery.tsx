@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Boxes,
@@ -18,7 +17,8 @@ import {
 import { ActionLink } from "@/components/ui/ActionControl";
 import { dashboards, dashboardBrief, type Dashboard } from "@/config/dashboards";
 import { DashboardArt } from "./DashboardArt";
-import styles from "./Gallery.module.css";
+import { PreviewControls } from "@/components/gallery/PreviewControls";
+import styles from "@/components/gallery/Gallery.module.css";
 
 const groups = ["All", ...new Set(dashboards.map((d) => d.group))];
 
@@ -85,30 +85,13 @@ function GalleryHero() {
             </div>
           </Link>
         </div>
-        <div className={styles.controls}>
-          <Link href={`/dashboards/${entry.slug}`} aria-live="polite">
-            {entry.name} · {entry.title} <ArrowUpRight size={16} />
-          </Link>
-          <div className={styles.steps}>
-            {dashboards.map((item, i) => (
-              <button
-                key={item.slug}
-                aria-label={`Show ${item.name}`}
-                aria-pressed={i === index}
-                onClick={() => setIndex(i)}
-              />
-            ))}
-          </div>
-          <button
-            onClick={() => setIndex((index + dashboards.length - 1) % dashboards.length)}
-            aria-label="Previous preview"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <button onClick={() => setIndex((index + 1) % dashboards.length)} aria-label="Next preview">
-            <ArrowRight size={18} />
-          </button>
-        </div>
+        <PreviewControls
+          items={dashboards}
+          index={index}
+          onChange={setIndex}
+          href={`/dashboards/${entry.slug}`}
+          caption={`${entry.name} · ${entry.title}`}
+        />
       </div>
     </section>
   );
