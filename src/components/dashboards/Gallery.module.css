@@ -21,17 +21,62 @@
 .hero h1 { font-size: clamp(60px,6.95vw,122px); line-height: .96; margin: .24em 0; }
 .hero h1 span { color: transparent; background: linear-gradient(112deg,#af92ff,#70d9ff); background-clip: text; }
 .copy { font-size: clamp(16px,1.24vw,20px); line-height: 1.65; max-width: 45ch; color: #b1b5c6; margin-bottom: 26px; }
-.showcase { position: relative; perspective: 1400px; isolation: isolate; }
-.showcase::before,.showcase::after { content: ""; position: absolute; pointer-events: none; z-index: -1; }
-.showcase::before {
-  inset: -32% -32%;
-  mask-image: radial-gradient(ellipse,#000 32%,transparent 70%);
-  background: radial-gradient(ellipse at 40% 44%,#603beb91,transparent 61%),
-    radial-gradient(ellipse at 69% 47%,#26caff70,transparent 48%);
+.glow {
+  --bloom: #7648ff;
+  --highlight: #26caff;
+  position: relative;
+  isolation: isolate;
 }
-.showcase::after {
+.glow[data-palette="field-service"] { --bloom: #ff5922; --highlight: #ffac52; }
+.glow[data-palette="bookings"] { --bloom: #ff82aa; --highlight: #ffbc8d; }
+.glow[data-palette="inventory"] { --bloom: #15bc81; --highlight: #85ffbd; }
+.glow[data-palette="orders"] { --bloom: #265bff; --highlight: #42e7dc; }
+.glow[data-palette="projects"] { --bloom: #c8ff42; --highlight: #b29aff; }
+
+/* Keep the light outside the clipped screenshot and interpolate both colours on slide changes. */
+.glow::before,.glow::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side,
+    currentColor 16%,
+    color-mix(in srgb, currentColor 38%, transparent) 70%,
+    color-mix(in srgb, currentColor 5%, transparent) 90%,
+    transparent
+  );
+  transition: color .45s ease, opacity .3s ease;
+}
+.glow::before {
+  inset: -18% 17% 12% -10%;
+  color: var(--bloom);
+  opacity: .54;
+}
+.glow::after {
+  inset: 16% -9% -14% 31%;
+  color: var(--highlight);
+  opacity: .44;
+}
+.grid .glow:is(:hover,:focus-within)::before { opacity: .85; }
+.grid .glow:is(:hover,:focus-within)::after { opacity: .7; }
+.showcase .glow { perspective: 1400px; }
+.showcase .glow::before {
+  inset: -37% 0 -24% -25%;
+  opacity: .7;
+}
+.showcase .glow::after {
+  inset: -18% -24% -36% 23%;
+  opacity: .55;
+}
+.showcase { position: relative; isolation: isolate; }
+.showcase::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
   inset: -24% -20%;
-  background: radial-gradient(#a2abff59 1px,transparent 1.4px) 0 0/17px 17px;
+  background: radial-gradient(#ffffff38 1px,transparent 1.4px) 0 0/17px 17px;
   mask-image: radial-gradient(ellipse,#000 43%,transparent 74%);
 }
 .feature,.preview { position: relative; display: block; overflow: hidden; border-radius: 12px; border: 1px solid #ffffff2a; background: #121628; }
@@ -74,6 +119,7 @@
   .hero { padding: 118px 0 40px; }
   .hero h1 { font-size: clamp(50px,14vw,94px); }
   .showcase { width: 97%; margin-inline: auto; }
+  .showcase .glow::before { top: -26%; }
   .controls { margin-top: 22px; }
   .grid { margin: 34px 0 60px; }
   .eyebrow { font-size: 11px; }
@@ -89,6 +135,6 @@
   .controls a,.links { font-size: 13px; }
 }
 @media(prefers-reduced-motion: reduce) {
-  .feature,.feature div,.preview img { transition: none; animation: none; }
+  .feature,.feature div,.preview img,.glow::before,.glow::after { transition: none; animation: none; }
   .feature,.preview:hover img,.preview:focus-visible img { transform: none; object-position: top; }
 }
