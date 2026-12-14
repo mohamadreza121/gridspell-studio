@@ -1,6 +1,7 @@
 export const dashboards = [
   {
     slug: "sales",
+    previewHeight: 892,
     name: "Orbit",
     title: "Sales pipeline",
     group: "Sales",
@@ -11,6 +12,7 @@ export const dashboards = [
   },
   {
     slug: "field-service",
+    previewHeight: 710,
     name: "Relay",
     title: "Field dispatch",
     group: "Operations",
@@ -20,6 +22,7 @@ export const dashboards = [
   },
   {
     slug: "bookings",
+    previewHeight: 745,
     name: "Maison",
     title: "Studio bookings",
     group: "Planning",
@@ -29,6 +32,7 @@ export const dashboards = [
   },
   {
     slug: "inventory",
+    previewHeight: 686,
     name: "Depot",
     title: "Stock control",
     group: "Operations",
@@ -38,6 +42,7 @@ export const dashboards = [
   },
   {
     slug: "orders",
+    previewHeight: 816,
     name: "Tide",
     title: "Online orders",
     group: "Sales",
@@ -47,6 +52,7 @@ export const dashboards = [
   },
   {
     slug: "projects",
+    previewHeight: 715,
     name: "Phase",
     title: "Project delivery",
     group: "Planning",

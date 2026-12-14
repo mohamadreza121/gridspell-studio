@@ -23,12 +23,12 @@
 .hero h1 { font-size: clamp(60px,6.95vw,122px); line-height: .96; margin: .24em 0; }
 .hero h1 span { color: transparent; background: linear-gradient(112deg,var(--accent),var(--highlight)); background-clip: text; }
 .copy { font-size: clamp(16px,1.24vw,20px); line-height: 1.65; max-width: 45ch; color: #b1b5c6; margin-bottom: 26px; }
-.page [data-palette="sales"] { --bloom: #7648ff; --accent: #be9aff; --highlight: #62deff; }
-.page [data-palette="field-service"] { --bloom: #ff5922; --accent: #ff8858; --highlight: #ffd16b; }
-.page [data-palette="bookings"] { --bloom: #e5588e; --accent: #ff9fbc; --highlight: #ffce9b; }
-.page [data-palette="inventory"] { --bloom: #00b77d; --accent: #4be5ac; --highlight: #b3ffd3; }
-.page [data-palette="orders"] { --bloom: #2555ff; --accent: #80aaff; --highlight: #57f2df; }
-.page [data-palette="projects"] { --bloom: #bdef30; --accent: #d4fe54; --highlight: #c3adff; }
+:is(.page, .collection) [data-palette="sales"] { --bloom: #7648ff; --accent: #be9aff; --highlight: #62deff; }
+:is(.page, .collection) [data-palette="field-service"] { --bloom: #ff5922; --accent: #ff8858; --highlight: #ffd16b; }
+:is(.page, .collection) [data-palette="bookings"] { --bloom: #e5588e; --accent: #ff9fbc; --highlight: #ffce9b; }
+:is(.page, .collection) [data-palette="inventory"] { --bloom: #00b77d; --accent: #4be5ac; --highlight: #b3ffd3; }
+:is(.page, .collection) [data-palette="orders"] { --bloom: #2555ff; --accent: #80aaff; --highlight: #57f2df; }
+:is(.page, .collection) [data-palette="projects"] { --bloom: #bdef30; --accent: #d4fe54; --highlight: #c3adff; }
 
 .hero::before {
   content: "";

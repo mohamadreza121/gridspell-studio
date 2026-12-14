@@ -13,6 +13,8 @@
   font-size: 13px;
   border-bottom: 1px solid #ffffff20;
 }
+.toolbar form button { width: auto; min-height: 44px; }
+div.demo .toolbar { position: sticky; top: 0; z-index: 10; background: #08090e; }
 .toolbar > div { margin-left: auto; gap: 22px; margin-right: 18px; }
 .toolbar > div > span { color: #aaaebe; }
 .toolbar button { min-height: 40px; }

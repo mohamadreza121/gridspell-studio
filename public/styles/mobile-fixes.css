@@ -108,6 +108,11 @@
     opacity: 0;
   }
 
+  .tiny-phone-nav__input:focus-visible + .tiny-phone-nav__button {
+    outline: 2px solid #8be9ff;
+    outline-offset: 4px;
+  }
+
   .tiny-phone-nav__button {
     position: relative;
     z-index: 250;

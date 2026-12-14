@@ -1,53 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 
-import { landingPageConcepts } from "@/config/landing-pages";
-import { featuredProjects } from "@/config/work";
 import { ActionLink } from "@/components/ui/ActionControl";
 import { HomeBookingDemo } from "./HomeBookingDemo";
-import { HomeDashboardGallery } from "./HomeDashboardGallery";
+import { WebsiteShowcase, DashboardShowcase } from "./HomeShowcases";
 import { HomeHeroActions } from "./HomeHeroActions";
-import { HomeWorkCarousel, type CarouselEntry } from "./HomeWorkCarousel";
 import styles from "./HomeStory.module.css";
-
-const caseStudies: CarouselEntry[] = featuredProjects.flatMap((project) => {
-  if (project.slug === "gridspell-studio" || !project.previewImage) return [];
-  return [{
-    title: project.title,
-    category: project.category,
-    description: project.description,
-    href: `/work/${project.slug}`,
-    hostname: new URL(project.liveUrl ?? "https://gridspellstudio.com").hostname,
-    action: "Read case study",
-    image: project.previewImage,
-    alt: project.previewAlt ?? `${project.title} website screenshot`
-  }];
-});
-
-const demoNames: Record<string, string> = {
-  "restaurant-local": "Casa Ember",
-  "ecommerce-drop": "PULSE DRIP"
-};
-
-const landingDemos: CarouselEntry[] = landingPageConcepts.flatMap((demo) => (
-  demo.demoHref ? [{
-    title: demoNames[demo.slug] ?? demo.title,
-    category: demo.category,
-    description: demo.description,
-    href: demo.demoHref,
-    hostname: `gridspellstudio.com${demo.demoHref}`,
-    action: "Open live demo",
-    image: `/landing-page-screenshots/${demo.slug}.jpg`,
-    alt: `${demoNames[demo.slug] ?? demo.title} landing page screenshot`
-  }] : []
-));
-
-const websites = [
-  ...caseStudies.filter(({ href }) => href === "/work/desa-foam-insulation"),
-  ...caseStudies.filter(({ href }) => href !== "/work/desa-foam-insulation"),
-  ...landingDemos
-];
 
 function GridSpellG() {
   return (
@@ -100,16 +59,15 @@ export function HomeExperience() {
               <p className={styles.kicker}>Websites &amp; landing pages</p>
               <h2 id="websites-title">Bring customers in.</h2>
             </div>
-            <p>From a business website to a focused launch page, we build around what your customers need to see and what you want them to do next.</p>
+            <p>
+              We build websites that help people book a visit, buy a product or sign up for an event.
+              <br />
+              <Link href="#dashboards" className={styles.textLink}>
+                Skip to dashboards <ArrowDown size={16} aria-hidden="true" />
+              </Link>
+            </p>
           </div>
-          <div className={styles.showcaseIntro}>
-            <Link href="#dashboards" className={styles.textLink}>Skip to dashboards <ArrowUpRight size={16} aria-hidden="true" /></Link>
-          </div>
-          <HomeWorkCarousel entries={websites} firstDemo={caseStudies.length} />
-          <div className={styles.catalogLinks}>
-            <Link href="/landing-pages" className={styles.textLink}>Explore landing page catalog <ArrowUpRight size={16} aria-hidden="true" /></Link>
-            <Link href="/work" className={styles.textLink}>View selected work <ArrowUpRight size={16} aria-hidden="true" /></Link>
-          </div>
+          <WebsiteShowcase />
         </div>
       </section>
 
@@ -120,9 +78,9 @@ export function HomeExperience() {
               <p className={styles.kicker}>Business dashboards &amp; portals</p>
               <h2 id="dashboards-title">See what needs attention.</h2>
             </div>
-            <p>Give your team one place to track work, make decisions, and act on the numbers. Try three examples to see how a dashboard changes with the job.</p>
+            <p>Open a dashboard and try the work your team does every day. Close a deal, dispatch a crew or book a session using sample data.</p>
           </div>
-          <HomeDashboardGallery />
+          <DashboardShowcase />
         </div>
       </section>
 
