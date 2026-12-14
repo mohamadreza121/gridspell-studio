@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Monitor, Smartphone, Tablet } from "lucide-react";
 import { featuredProjects, type FeaturedProject } from "@/config/work";
 import styles from "./LiveWebsite.module.css";
-import frame from "./DevicePreview.module.css";
+import { DeviceFrame } from "./DeviceFrame";
 
 const websites = {
   "network-engineering-portfolio": {
@@ -170,29 +170,16 @@ function DevicePreview({ project, device }: { project: Website; device: (typeof 
         <Icon size={16} aria-hidden="true" />
         {name}
       </label>
-      <div className={frame.stage} data-device={name}>
-        <div className={frame.hardware}>
-          <div className={frame.rim}>
-            <div className={frame.glass}>
-              <span className={frame.camera} aria-hidden="true" />
-              <Image
-                src={`/images/work/selected-work/${project.slug}${suffix}.jpg`}
-                width={width}
-                height={height}
-                unoptimized
-                loading={suffix ? "lazy" : "eager"}
-                alt={`${project.title} homepage on ${name.toLowerCase()}`}
-              />
-            </div>
-          </div>
-          {name === "Desktop" ? (
-            <div className={frame.stand} aria-hidden="true" />
-          ) : (
-            <div className={frame.buttons} aria-hidden="true" />
-          )}
-          {name === "Tablet" && <div className={frame.stylus} aria-hidden="true" />}
-        </div>
-      </div>
+      <DeviceFrame name={name}>
+        <Image
+          src={`/images/work/selected-work/${project.slug}${suffix}.jpg`}
+          width={width}
+          height={height}
+          unoptimized
+          loading={suffix ? "lazy" : "eager"}
+          alt={`${project.title} homepage on ${name.toLowerCase()}`}
+        />
+      </DeviceFrame>
     </div>
   );
 }

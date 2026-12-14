@@ -296,3 +296,43 @@ input:checked ~ .stage {
     transform: none;
   }
 }
+
+/* The work index has no selector, backdrop or floor shadow. */
+.stage.listing {
+  position: relative;
+  inset: auto;
+  display: grid;
+  margin-inline: auto;
+  width: min(100%, 26rem, 55svh);
+  aspect-ratio: 0.65;
+}
+.listing::before,
+.listing::after {
+  content: none;
+}
+.stage.listing[data-device="Phone"] .hardware {
+  --unit: min(0.66cqw, 0.424cqh);
+}
+
+/* The same picture switches to its landscape source at tablet widths. */
+@media (min-width: 768px) {
+  .stage.listing {
+    display: block;
+    container-type: normal;
+    width: 100%;
+    aspect-ratio: auto;
+  }
+  .listing :is(.hardware, .rim, .glass) {
+    display: contents;
+  }
+  .listing .glass::before,
+  .listing .glass::after,
+  .listing .camera,
+  .listing .buttons {
+    display: none;
+  }
+  .listing .glass img {
+    border-radius: 1.45rem;
+    box-shadow: 0 0 0 1px #ffffff24;
+  }
+}

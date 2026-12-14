@@ -203,3 +203,27 @@ for (const slug of ["network-engineering-portfolio", "desa-foam-insulation"]) {
     await expect(tour.getByRole("img")).toHaveCount(2);
   });
 }
+
+test("the work index shows each phone capture in a titanium frame without a panel", async ({ page }) => {
+  const width = page.viewportSize()!.width;
+  test.skip(width >= 768, "Phone layout");
+  await page.goto("/work");
+
+  for (const project of featuredProjects) {
+    const link = page.getByRole("link", { name: `Explore ${project.title}`, exact: true });
+    await link.scrollIntoViewIfNeeded();
+    await expect(link).toHaveAttribute("href", `/work/${project.slug}`);
+    const frame = link.locator('[data-device="Phone"]');
+    await expect(frame).toBeVisible();
+    await expect(frame).toHaveCSS("background-image", "none");
+    await expect(frame).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+    const variant = width < 375 ? "small-phone" : "mobile";
+    const version = project.slug === "landing-page-gallery" ? "v3" : "v2";
+    const capture = await frame.locator("img").evaluate(async (image: HTMLImageElement) => {
+      await image.decode();
+      return new URL(image.currentSrc).pathname;
+    });
+    expect(capture).toBe(`/images/work/selected-work/${project.slug}-${variant}-${version}.jpg`);
+  }
+});
