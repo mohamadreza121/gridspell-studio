@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, RotateCcw, X } from "lucide-react";
 
 import { ActionLink } from "@/components/ui/ActionControl";
 import { type Dashboard, dashboardBrief } from "@/config/dashboards";
@@ -20,15 +20,24 @@ const views = {
   projects: Phase
 };
 
-export function DashboardDemo({ entry }: { entry: Dashboard }) {
+export function DashboardDemo({ entry, embedded = false }: { entry: Dashboard; embedded?: boolean }) {
   const [version, setVersion] = useState(0);
+  const Root = embedded ? "div" : "main";
   const View = views[entry.slug];
   return (
-    <main className={styles.demo}>
+    <Root className={styles.demo}>
       <header className={styles.toolbar}>
-        <Link href={`/dashboards#${entry.slug}`}>
-          <ArrowLeft size={16} /> All dashboards
-        </Link>
+        {embedded ? (
+          <form method="dialog">
+            <button type="submit" aria-label="Close demo" autoFocus>
+              <X size={16} /> Close
+            </button>
+          </form>
+        ) : (
+          <Link href={`/dashboards#${entry.slug}`}>
+            <ArrowLeft size={16} /> All dashboards
+          </Link>
+        )}
         <div>
           <span>Sample data</span>
           <button type="button" onClick={() => setVersion((v) => v + 1)} aria-label="Reset demo">
@@ -45,6 +54,6 @@ export function DashboardDemo({ entry }: { entry: Dashboard }) {
           <View key={entry.slug + version} />
         </div>
       </div>
-    </main>
+    </Root>
   );
 }

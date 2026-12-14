@@ -23,42 +23,26 @@ export type FeaturedProject = {
 
 export const featuredProjects: FeaturedProject[] = [
   {
-    slug: "landing-page-gallery",
-    title: "Landing Page Gallery",
-    category: "Landing pages · Design showroom",
+    slug: "network-engineering-portfolio",
+    title: "Network Engineering Portfolio",
+    category: "Network engineering · Personal portfolio",
     description:
-      "A browsable showroom of landing page concepts for different industries, styles, and business goals so clients can pick a direction faster.",
+      "Mohammadreza Heidarpoor’s portfolio takes visitors inside a multi-site network lab and follows a repair request through a Microsoft 365 workflow.",
     result:
-      "A stronger sales asset for landing page jobs, with live demo concepts, clear categories, and project-ready starting points.",
-    accent: "violet",
-    previewImage: "/images/work/selected-work/landing-page-gallery.jpg",
-    previewAlt: "GridSpell landing page gallery case study screenshot",
-
-    liveUrl: "https://gridspellstudio.com/work/landing-page-gallery",
-
-    proof: {
-      problem:
-        "Landing page clients need examples before they can confidently choose a direction, especially when they do not already know what style fits their business.",
-      built:
-        "A visual showroom with 12 landing page concepts, real screenshots, live demo routes, category filters, and project CTAs tied to each design direction.",
-      result:
-        "Prospects can browse styles like a showroom, choose a starting point, and contact GridSpell with a much clearer project direction.",
-      features: [
-        "12 live landing page concepts",
-        "Real production screenshots",
-        "Industry and style filters",
-        "Design-specific project CTAs"
-      ]
-    }
+      "Visitors can explore a network rack, follow a failover test and verify Cisco credentials.",
+    accent: "blue",
+    previewImage: "/images/work/selected-work/network-engineering-portfolio.jpg",
+    previewAlt: "Mohammadreza Heidarpoor’s green and black portfolio with a microchip navigation dock",
+    liveUrl: "https://portfolio-demo1-psi.vercel.app/"
   },
   {
     slug: "desa-foam-insulation",
     title: "DESA Foam Insulation",
     category: "Business website · Lead generation",
     description:
-      "A complete digital rebuild for a Toronto-area contractor, designed to clarify services, showcase work, and generate qualified estimate requests.",
+      "A Toronto insulation contractor’s website lets property owners compare services, browse completed jobs and request an assessment.",
     result:
-      "A more professional service-business website built around trust, clear services, mobile responsiveness, and lead capture.",
+      "Property owners can send DESA their project details and site photos for review.",
     accent: "violet",
     previewImage: "/images/work/selected-work/desa-foam-insulation.jpg",
     previewAlt: "DESA Foam Insulation homepage screenshot",
@@ -81,31 +65,31 @@ export const featuredProjects: FeaturedProject[] = [
     }
   },
   {
-    slug: "network-engineering-portfolio",
-    title: "Network Engineering Portfolio",
-    category: "Personal portfolio · Technical credibility",
+    slug: "landing-page-gallery",
+    title: "Landing Page Gallery",
+    category: "Landing pages · Design showroom",
     description:
-      "An interactive technical portfolio presenting network engineering experience, projects, certifications, services, and practical lab work.",
+      "A browsable showroom of landing page concepts for different industries, styles, and business goals so clients can pick a direction faster.",
     result:
-      "A cinematic personal brand experience structured around technical credibility, project proof, and clear professional positioning.",
-    accent: "blue",
-    previewImage: "/images/work/selected-work/network-engineering-portfolio.jpg",
-    previewAlt: "Network engineering portfolio homepage screenshot",
+      "A stronger sales asset for landing page jobs, with live demo concepts, clear categories, and project-ready starting points.",
+    accent: "violet",
+    previewImage: "/images/work/selected-work/landing-page-gallery.jpg",
+    previewAlt: "GridSpell landing page gallery preview",
 
-    liveUrl: "https://portfolio-demo1-psi.vercel.app/",
+    liveUrl: "https://gridspellstudio.com/landing-pages",
 
     proof: {
       problem:
-        "The portfolio needed to communicate technical depth quickly without feeling like a generic resume page.",
+        "Landing page clients need examples before they can confidently choose a direction, especially when they do not already know what style fits their business.",
       built:
-        "An interactive portfolio experience with stronger visual structure, project organization, service positioning, and responsive presentation.",
+        "A visual showroom with 12 landing page concepts, real screenshots, live demo routes, category filters, and project CTAs tied to each design direction.",
       result:
-        "A sharper technical identity that makes projects, skills, and credibility easier to understand.",
+        "Prospects can browse styles like a showroom, choose a starting point, and contact GridSpell with a much clearer project direction.",
       features: [
-        "Technical project storytelling",
-        "Portfolio positioning",
-        "Immersive responsive layouts",
-        "Clear services and proof structure"
+        "12 live landing page concepts",
+        "Real production screenshots",
+        "Industry and style filters",
+        "Design-specific project CTAs"
       ]
     }
   },

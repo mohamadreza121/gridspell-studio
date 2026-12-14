@@ -5,12 +5,12 @@ import { LandingGalleryWorkExperience } from "@/components/work/LandingGalleryWo
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Landing Page Gallery Case Study",
+  title: "Landing Page Gallery",
   description:
-    "A GridSpell case study showing how twelve live landing page concepts, real screenshots, filters, and a direction finder turn visual inspiration into a stronger project brief.",
+    "Browse twelve landing page designs, try the demos and choose a direction for your project.",
   path: "/work/landing-page-gallery",
   image: "/work/landing-page-gallery/opengraph-image",
-  imageAlt: "GridSpell landing page gallery case study"
+  imageAlt: "GridSpell landing page gallery"
 });
 
 export default function LandingPageGalleryWorkPage() {

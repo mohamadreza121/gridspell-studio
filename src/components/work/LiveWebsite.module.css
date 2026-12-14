@@ -1,0 +1,380 @@
+.circuit {
+  --ink: #6ce3ad;
+  --glow: #00c97e;
+  --wash: #0d483c;
+  --page: #050a09;
+}
+.structure {
+  --ink: #ff8173;
+  --glow: #f33125;
+  --wash: #71251b;
+  --page: #100a0a;
+}
+.highlights,
+.tour {
+  display: grid;
+  gap: clamp(2.7rem, 5vw, 5.6rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.feature {
+  display: block;
+}
+.frame,
+.viewer {
+  position: relative;
+}
+.highlights {
+  isolation: isolate;
+}
+.frame::before,
+.viewer::before {
+  content: "";
+  inset: -36% -27%;
+  position: absolute;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 38% 45% at 38% 45%, var(--glow), transparent),
+    radial-gradient(ellipse 40% 43% at 60% 57%, var(--wash), transparent);
+  opacity: 0.56;
+  pointer-events: none;
+}
+.traces {
+  position: absolute;
+  pointer-events: none;
+  width: 136%;
+  left: -18%;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: -1;
+  color: var(--ink);
+  opacity: 0.52;
+  mask-image: radial-gradient(ellipse closest-side, black 55%, transparent);
+}
+.signal {
+  stroke-dasharray: 36 500;
+  stroke-width: 3;
+}
+.frame img,
+.screen,
+.tour img {
+  width: 100%;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent),
+    0 1.2rem 3rem #03040866;
+}
+.featureLabel,
+.visit,
+.back,
+.option span,
+.end,
+.end a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.featureLabel {
+  position: relative;
+  margin-top: clamp(1.3rem, 2vw, 2.25rem);
+  justify-content: space-between;
+}
+.featureLabel h4 {
+  font-size: clamp(1.4rem, 2.3vw, 2.55rem);
+  line-height: 1.08;
+  font-weight: 560;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.featureLabel svg,
+.visit,
+.end a:first-child,
+.back:hover,
+.end a:hover {
+  color: var(--ink);
+}
+.featureLabel svg {
+  flex-shrink: 0;
+}
+.visit,
+.back {
+  position: relative;
+  width: fit-content;
+  min-height: 44px;
+  font-size: 0.97rem;
+  letter-spacing: -0.018em;
+  font-weight: 600;
+}
+.visit:hover,
+.end a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.feature:hover h4 {
+  color: var(--ink);
+}
+
+.page {
+  min-height: 100svh;
+  padding-block: clamp(7rem, 10vw, 10rem) 5rem;
+  color: #f6f8f8;
+  background: var(--page);
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  --rule: 1px dotted #ffffff40;
+}
+.page::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0.15;
+  mask-image: linear-gradient(110deg, transparent 12%, black 65%, transparent);
+}
+.circuit .copy h1 span::after {
+  content: "";
+  display: inline-block;
+  margin-left: 0.12em;
+  width: 0.42em;
+  height: 0.075em;
+  background: currentColor;
+  box-shadow: 0 0 20px var(--glow);
+}
+.page.circuit::before {
+  background: radial-gradient(var(--ink) 0.8px, transparent 1px) 0 0 / 19px 19px;
+}
+.page.structure::before {
+  background:
+    linear-gradient(#ffc2bb66 1px, transparent 1px) 0 0/52px 52px,
+    linear-gradient(90deg, #ffc2bb66 1px, transparent 1px) 0 0/52px 52px;
+}
+.inner {
+  width: min(1560px, 91%);
+  margin: auto;
+}
+.back {
+  color: #c7c9cb;
+  font-size: 0.9rem;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.32fr);
+  gap: 6vw;
+  align-items: center;
+  margin-block: clamp(2.8rem, 5vw, 5rem) clamp(5rem, 9vw, 10rem);
+}
+.copy {
+  position: relative;
+  z-index: 1;
+}
+.eyebrow,
+.index {
+  font:
+    600 clamp(0.7rem, 0.86vw, 0.85rem)/1.5 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+}
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 0.57em;
+  height: 0.57em;
+  margin-right: 1em;
+  vertical-align: 0.08em;
+  background: currentColor;
+  box-shadow: 0 0 14px var(--glow);
+}
+.circuit .eyebrow::before {
+  border-radius: 50%;
+}
+.copy h1 {
+  font-size: min(5.85vw, 6.2rem);
+  letter-spacing: -0.072em;
+  line-height: 0.98;
+  font-weight: 610;
+  margin-block: 1.35rem;
+}
+.copy h1 span {
+  display: block;
+  color: var(--ink);
+}
+.structure .copy h1 {
+  font-weight: 735;
+  letter-spacing: -0.06em;
+}
+.copy p:not(.eyebrow),
+.tour p {
+  color: #c1c8c9;
+  font-size: clamp(1rem, 1.3vw, 1.27rem);
+  line-height: 1.58;
+  max-width: 39ch;
+  text-wrap: pretty;
+}
+.copy .visit {
+  border-bottom: 1px solid var(--ink);
+  margin-top: 1.45rem;
+  font-size: 1.1rem;
+  text-decoration: none;
+}
+.viewer {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.7rem, 2vw, 2rem);
+  padding-top: calc(56.25% + 1.1rem);
+}
+.viewer .traces {
+  top: calc(50% - 2rem);
+}
+.screen {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: auto;
+  pointer-events: none;
+  width: auto;
+  height: calc(100% - 44px - 1.1rem);
+  display: none;
+}
+.option {
+  cursor: pointer;
+}
+.option span {
+  min-height: 44px;
+  color: #c1c8c9;
+  border-bottom: 2px solid transparent;
+  font-weight: 550;
+  font-size: 0.93rem;
+}
+.option input:checked ~ .screen {
+  display: block;
+}
+.option:hover span {
+  color: var(--ink);
+}
+.option input:checked + span {
+  color: var(--ink);
+  border-color: currentColor;
+}
+.option input:focus-visible + span,
+.page a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+.tour {
+  border-block: var(--rule);
+  padding-block: clamp(3rem, 6vw, 6rem);
+}
+.tour figcaption {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.index {
+  margin-top: 0.4rem;
+}
+.tour h2 {
+  font-size: clamp(1.6rem, 2.4vw, 2.6rem);
+  font-weight: 560;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+.tour p {
+  margin-top: 0.8rem;
+  font-size: clamp(0.98rem, 1.2vw, 1.1rem);
+  max-width: 54ch;
+}
+.end {
+  margin-top: 2rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.end a {
+  min-height: 44px;
+  font-weight: 560;
+}
+.end a:first-child {
+  font-size: clamp(1.5rem, 2.6vw, 2.8rem);
+  letter-spacing: -0.05em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .signal {
+    animation: route 7s linear infinite;
+  }
+  @keyframes route {
+    to {
+      stroke-dashoffset: -536;
+    }
+  }
+  .frame img,
+  .visit svg,
+  .featureLabel svg {
+    transition: transform 0.35s ease;
+  }
+  .feature:hover img {
+    transform: translateY(-6px);
+  }
+  .feature:hover svg {
+    transform: translateX(5px);
+  }
+  .visit:hover svg {
+    transform: translate(3px, -3px);
+  }
+  .screen {
+    animation: reveal 0.3s ease;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.25;
+      transform: translateY(5px);
+    }
+  }
+}
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+  .copy h1 {
+    font-size: clamp(2.8rem, 11vw, 5rem);
+  }
+  .copy p:not(.eyebrow) {
+    max-width: 50ch;
+  }
+  .hero {
+    margin-top: 1.6rem;
+  }
+}
+@media (max-width: 740px) {
+  .highlights,
+  .tour {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .featureLabel h4 {
+    font-size: clamp(1.35rem, 5.6vw, 2rem);
+  }
+  .option span {
+    font-size: 0.82rem;
+    gap: 0.3rem;
+  }
+  .page {
+    padding-block: 5.5rem 3.5rem;
+  }
+  .tour figcaption {
+    margin-top: 1.3rem;
+    gap: 0.65rem;
+  }
+  .index {
+    font-size: 0.65rem;
+  }
+  .viewer:has(input[value="Phone"]:checked) {
+    padding-top: min(118vw, 60vh);
+  }
+}
+@media (max-width: 365px) {
+  .option svg {
+    display: none;
+  }
+}

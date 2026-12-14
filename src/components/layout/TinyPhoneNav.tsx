@@ -20,7 +20,7 @@ export function TinyPhoneNav({
         id="tiny-phone-nav-toggle"
         type="checkbox"
         className="tiny-phone-nav__input"
-        aria-hidden="true"
+        aria-label="Navigation menu"
       />
 
       <label

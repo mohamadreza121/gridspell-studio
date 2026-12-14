@@ -1,12 +1,15 @@
 import { expect, test } from "@playwright/test";
 
+import { dashboards } from "../../src/config/dashboards";
 import { landingPageConcepts } from "../../src/config/landing-pages";
 import { featuredProjects } from "../../src/config/work";
 
 test("the homepage introduces the studio and presents its work in reading order", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const main = page.getByRole("main");
-  await expect(main.getByRole("heading", { level: 1 })).toHaveText(/Websites that sell\.\s*Tools that work\./);
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText(
+    /Websites that sell\.\s*Tools that work\./
+  );
   await expect(main.getByRole("heading", { level: 2 })).toHaveText([
     "Bring customers in.",
     "See what needs attention.",
@@ -18,88 +21,119 @@ test("the homepage introduces the studio and presents its work in reading order"
   await main.getByRole("link", { name: "Explore what we build" }).click();
   await expect(page).toHaveURL(/#websites$/);
   const websites = main.getByRole("region", { name: "Bring customers in." });
-  await expect(websites.getByRole("link", { name: "Read case study for DESA Foam Insulation" })).toHaveAttribute("href", "/work/desa-foam-insulation");
-  await expect(websites.getByRole("link", { name: /casa ember/i })).toHaveAttribute("href", "/demo/restaurant-local");
-  await expect(websites.getByRole("link", { name: /pulse drip/i })).toHaveAttribute("href", "/demo/ecommerce-drop");
-  await expect(websites.getByRole("link", { name: "Explore landing page catalog" })).toHaveAttribute("href", "/landing-pages");
+  await expect(websites.getByRole("link", { name: "Explore DESA Foam Insulation" })).toHaveAttribute(
+    "href",
+    "/work/desa-foam-insulation"
+  );
+  await expect(
+    websites.getByRole("link", { name: "Explore Network Engineering Portfolio" })
+  ).toHaveAttribute("href", "/work/network-engineering-portfolio");
+  await expect(websites.getByRole("link", { name: /Visit live website for/ })).toHaveCount(2);
+  await expect(websites.getByRole("link", { name: /signal live/i })).toHaveAttribute(
+    "href",
+    "/demo/event-launch"
+  );
+  await expect(websites.getByRole("link", { name: /pulse drip/i })).toHaveAttribute(
+    "href",
+    "/demo/ecommerce-drop"
+  );
+  await expect(websites.getByRole("link", { name: "Explore landing page catalog" })).toHaveAttribute(
+    "href",
+    "/landing-pages"
+  );
 });
 
-test("the showcase includes all website examples and supports direct navigation", async ({ page }) => {
+test("visitors can compare full previews and reveal the other designs with a keyboard", async ({
+  page
+}) => {
   await page.goto("/#websites");
-  const rail = page.getByRole("region", { name: "Website showcase" });
-  const links = await rail.getByRole("link").evaluateAll((items) => items.map((item) => item.getAttribute("href")));
-  expect(links).toHaveLength(15);
-  expect(new Set(links)).toEqual(new Set([
-    ...featuredProjects.filter(({ slug }) => slug !== "gridspell-studio").map(({ slug }) => `/work/${slug}`),
-    ...landingPageConcepts.map(({ demoHref }) => demoHref)
-  ]));
-
-  const controls = page.getByRole("navigation", { name: "Website showcase controls" });
-  await controls.getByRole("button", { name: "Landing pages" }).click();
-  await expect(controls.getByLabel(/Contractor Pro, 4 of 15/)).toBeVisible();
-  await expect(rail.getByRole("link", { name: "Open live demo for Contractor Pro" })).toBeInViewport();
-  await controls.getByRole("button", { name: "Next website" }).click();
-  await expect(controls.getByLabel(/SaaS Modern, 5 of 15/)).toBeVisible();
-
-  await rail.focus();
-  await rail.press("End");
-  await expect(controls.getByLabel(/Event Launch, 15 of 15/)).toBeVisible();
-  await expect(controls.getByRole("button", { name: "Next website" })).toHaveAttribute("aria-disabled", "true");
-  await expect(rail.getByRole("link", { name: "Open live demo for Event Launch" })).toBeInViewport();
-  await rail.press("Home");
-  await expect(controls.getByLabel(/DESA Foam Insulation, 1 of 15/)).toBeVisible();
+  const showcase = page.getByRole("region", { name: "Website showcase" });
+  const previews = showcase.getByRole("link", { name: /^Open .* demo/ });
+  await expect(previews).toHaveCount(3);
+  await expect(showcase.getByRole("navigation", { name: "Website showcase controls" })).toHaveCount(0);
+  const toggle = showcase.locator("summary");
+  await toggle.press("Enter");
+  await expect(previews).toHaveCount(landingPageConcepts.length);
+  const links = await showcase
+    .locator('a[data-palette], a[href^="/work/"]')
+    .evaluateAll((items) => items.map((item) => item.getAttribute("href")));
+  expect(new Set(links)).toEqual(
+    new Set([
+      ...featuredProjects
+        .filter(({ slug }) => slug !== "gridspell-studio")
+        .map(({ slug }) => `/work/${slug}`),
+      ...landingPageConcepts.map(({ demoHref }) => demoHref)
+    ])
+  );
+  await expect(showcase.getByRole("link", { name: /casa ember/i })).toHaveAttribute(
+    "href",
+    "/demo/restaurant-local"
+  );
+  const images = showcase.locator("a[data-palette] img");
+  const fits = await images.evaluateAll((items) =>
+    items.every((item) => {
+      const box = item.getBoundingClientRect();
+      return (
+        box.width > 0 &&
+        box.left >= 0 &&
+        box.right <= innerWidth &&
+        Math.abs(box.width / box.height - 1.5) < 0.01
+      );
+    })
+  );
+  expect(fits).toBe(true);
+  await toggle.press("Space");
+  await expect(previews).toHaveCount(3);
 });
 
-test("desktop scroll moves the G and sweeps through the pinned gallery", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop-chromium", "Desktop fine-pointer scroll rail");
+test("scrolling moves the G without pinning the website gallery", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chromium", "Desktop scrolling");
   await page.goto("/");
-  const track = page.locator('[data-scroll-driven="true"]');
-  await expect(track).toHaveCount(1);
-  const mark = page.locator('svg:has(#home-mark-gradient)');
+  await expect(page.locator('[data-scroll-driven="true"]')).toHaveCount(0);
+  const mark = page.locator("svg:has(#home-mark-gradient)");
   const markTransform = () => mark.evaluate((element) => getComputedStyle(element).transform);
   const openingTransform = await markTransform();
-
-  await track.evaluate((element) => {
-    const dock = element.firstElementChild!;
-    const dockTop = parseFloat(getComputedStyle(dock).top);
-    window.scrollTo({
-      top: element.getBoundingClientRect().top + window.scrollY - dockTop + 340,
-      behavior: "instant"
-    });
-  });
-  await expect(page.getByLabel(/Network Engineering Portfolio, 3 of 15/)).toBeVisible();
+  await page.locator("#dashboards").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
   await expect.poll(markTransform).not.toBe(openingTransform);
   const transition = page.locator("#dashboards > div > div").first();
   await expect(transition).toHaveCSS("animation-name", /lift-section-content$/);
-
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(track).toHaveCount(0);
   await expect(mark).toHaveCSS("animation-name", "none");
   await expect(transition).toHaveCSS("animation-name", "none");
 });
 
-test("dashboard examples show distinct business data and working record filters", async ({ page }) => {
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("link", { name: "Explore all dashboards" })).toHaveAttribute("href", "/dashboards");
+test("every dashboard links to its actual interactive demo", async ({ page }) => {
+  await page.goto("/#dashboards");
+  await expect(page.getByRole("link", { name: "Explore all dashboards" })).toHaveAttribute(
+    "href",
+    "/dashboards"
+  );
   const examples = page.getByRole("group", { name: "Dashboard examples" });
-  const scenarios = [
-    ["Field service", "Work orders closed this week", "Recent work orders", "Unassigned", "Inspect rooftop unit"],
-    ["Sales & CRM", "Open opportunities by stage", "Recent opportunities", "Follow up", "Harbour Supply"],
-    ["Inventory & assets", "Tracked items by location", "Recently updated stock", "Low stock", "Network switches"]
-  ] as const;
-
-  for (const [label, chart, tableName, filter, otherRecord] of scenarios) {
-    const tab = examples.getByRole("button", { name: label });
-    await tab.focus();
-    await tab.press("Enter");
-    await expect(tab).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText(chart, { exact: true })).toBeVisible();
-    const table = page.getByRole("table", { name: tableName });
-    const controls = page.getByRole("group", { name: "Filter example records" });
-    await expect(table.locator("tbody tr")).toHaveCount(4);
-    await controls.getByRole("button", { name: filter }).click();
-    await expect(table.locator("tbody tr")).toHaveCount(2);
-    await expect(table.getByRole("rowheader", { name: new RegExp(otherRecord) })).toHaveCount(0);
+  await expect(examples.getByRole("link")).toHaveCount(dashboards.length);
+  for (const entry of dashboards) {
+    const link = examples.getByRole("link", { name: `Try ${entry.name} — ${entry.title}` });
+    await expect(link).toHaveAttribute("href", `/dashboards/${entry.slug}`);
+    await expect(link.locator("img")).toHaveAttribute("src", `/images/dashboards/${entry.slug}.webp`);
+    await expect(link).toHaveAttribute("data-palette", entry.slug);
+    await link.focus();
+    await link.press("Enter");
+    const demo = page.getByRole("dialog", { name: `${entry.name} demo` });
+    await expect(demo.locator("[data-design]")).toHaveAttribute("data-design", entry.slug);
+    await expect(demo.getByRole("button", { name: "Close demo" })).toBeFocused();
+    await expect(page).toHaveURL(/\/#dashboards$/);
+    expect(await demo.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    if (entry.slug === "sales") {
+      const period = demo.getByRole("button", { name: "6 months" });
+      await period.click();
+      await expect(period).toHaveAttribute("aria-pressed", "true");
+      await demo.getByRole("button", { name: "Reset demo" }).click();
+      await expect(period).toHaveAttribute("aria-pressed", "false");
+      await page.keyboard.press("Escape");
+    } else {
+      await demo.getByRole("button", { name: "Close demo" }).click();
+    }
+    await expect(demo).toHaveCount(0);
+    await expect(link).toBeFocused();
   }
 });
 
@@ -121,7 +155,41 @@ test.describe("homepage without JavaScript", () => {
     await page.goto("/");
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
+    await main.locator("#websites summary").click();
+    await expect(main.locator("#websites details a").first()).toBeVisible();
+    await expect(main.locator("#dashboards a[data-palette]")).toHaveCount(dashboards.length);
     await expect(main.getByRole("heading", { name: "Send us your brief." })).toBeVisible();
-    await expect(main.getByRole("link", { name: "Start a project", exact: true })).toHaveAttribute("href", "/start-project");
+    await expect(main.getByRole("link", { name: "Start a project", exact: true })).toHaveAttribute(
+      "href",
+      "/start-project"
+    );
   });
 });
+
+for (const slug of ["network-engineering-portfolio", "desa-foam-insulation"]) {
+  test(`live website previews on /work/${slug}`, async ({ page }) => {
+    const project = featuredProjects.find((item) => item.slug === slug)!;
+    await page.goto(`/work/${slug}`);
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText(project.title);
+    await expect(main.getByRole("link", { name: /Visit live website/ })).toHaveAttribute(
+      "href",
+      project.liveUrl!
+    );
+    await expect(page).not.toHaveTitle(/case stud/i);
+    await expect(main.locator("video")).toHaveCount(0);
+    const viewer = main.getByRole("group", { name: "Preview screen size" });
+    for (const [name, suffix] of [
+      ["Desktop", ""],
+      ["Tablet", "-tablet"],
+      ["Phone", "-mobile-v2"]
+    ]) {
+      await viewer.locator("label").filter({ hasText: name }).click();
+      const image = viewer.locator("img:visible");
+      await expect(image).toHaveAttribute("src", `/images/work/selected-work/${slug}${suffix}.jpg`);
+      await image.evaluate((el: HTMLImageElement) => el.decode());
+    }
+    const tour = main.getByRole("region", { name: "Inside the website" });
+    await expect(tour.getByRole("img")).toHaveCount(2);
+  });
+}
