@@ -219,7 +219,7 @@ test("the work index shows each phone capture in a titanium frame without a pane
     await expect(frame).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
     const variant = width < 375 ? "small-phone" : "mobile";
-    const version = project.slug === "landing-page-gallery" ? "v3" : "v2";
+    const version = project.slug === "landing-page-gallery" ? "v4" : "v2";
     const capture = await frame.locator("img").evaluate(async (image: HTMLImageElement) => {
       await image.decode();
       return new URL(image.currentSrc).pathname;

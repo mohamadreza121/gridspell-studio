@@ -25,7 +25,7 @@ function screenshotPath(
     project.slug === "landing-page-gallery" &&
     (variant === "mobile" || variant === "small-phone")
   ) {
-    return `/images/work/selected-work/${project.slug}-${variant}-v3.jpg`;
+    return `/images/work/selected-work/${project.slug}-${variant}-v4.jpg`;
   }
 
   const suffix = variant === "tablet" ? "tablet" : `${variant}-v2`;

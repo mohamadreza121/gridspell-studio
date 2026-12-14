@@ -2,157 +2,63 @@ import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
-const outputDir = path.join(
-  process.cwd(),
-  "public",
-  "images",
-  "work",
-  "selected-work"
-);
-
-const url = "https://gridspellstudio.com/work/landing-page-gallery";
+const outputDir = path.resolve("public/images/work/selected-work");
+const url = new URL("/work/landing-page-gallery", process.env.PLAYWRIGHT_BASE_URL || "https://gridspellstudio.com");
 const devices = [
-  { id: "mobile", width: 430, height: 932, file: "landing-page-gallery-mobile-v3.jpg" },
-  { id: "small-phone", width: 360, height: 800, file: "landing-page-gallery-small-phone-v3.jpg" }
+  { id: "mobile", width: 430, height: 932 },
+  { id: "small-phone", width: 360, height: 800 }
 ];
 
 await mkdir(outputDir, { recursive: true });
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH });
 
-async function waitForStyledGallery(page) {
-  await page.waitForLoadState("domcontentloaded");
-
-  try {
-    await page.waitForLoadState("networkidle", { timeout: 20_000 });
-  } catch {
-    // Analytics and image services can keep the network open.
-  }
-
-  await page.evaluate(async () => {
-    if (document.fonts?.ready) await document.fonts.ready;
-
-    const images = Array.from(document.images).filter((image) => {
-      const rect = image.getBoundingClientRect();
-      return rect.top < window.innerHeight * 1.5;
+try {
+  for (const { id, width, height } of devices) {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+      colorScheme: "dark",
+      reducedMotion: "reduce"
     });
+    await page.goto(url.href, { waitUntil: "domcontentloaded", timeout: 120_000 });
 
-    await Promise.all(
-      images.map(async (image) => {
-        if (image.complete && image.naturalWidth > 0) {
-          try {
-            await image.decode();
-          } catch {
-            // A decoded image is preferred, but a loaded image is enough.
-          }
-          return;
-        }
-
-        await new Promise((resolve) => {
-          const done = () => resolve(undefined);
-          image.addEventListener("load", done, { once: true });
-          image.addEventListener("error", done, { once: true });
-          setTimeout(done, 8_000);
-        });
-      })
-    );
-  });
-
-  await page.waitForFunction(
-    () => {
-      const stylesheets = Array.from(document.styleSheets);
-      const hasLoadedStyles = stylesheets.some((sheet) => {
-        try {
-          return Boolean(sheet.cssRules && sheet.cssRules.length > 20);
-        } catch {
-          return Boolean(sheet.href);
-        }
-      });
-
-      const main = document.querySelector("main");
-      const heroHeading = Array.from(document.querySelectorAll("h1, h2")).find((heading) =>
-        /gallery|design|sales/i.test(heading.textContent || "")
-      );
-
-      if (!(main instanceof HTMLElement) || !(heroHeading instanceof HTMLElement)) return false;
-
-      const mainStyle = getComputedStyle(main);
-      const headingStyle = getComputedStyle(heroHeading);
-      const mainRect = main.getBoundingClientRect();
-      const headingRect = heroHeading.getBoundingClientRect();
-      const bodyWidth = document.documentElement.scrollWidth;
-
-      return (
-        hasLoadedStyles &&
-        mainRect.width >= window.innerWidth * 0.9 &&
-        headingRect.width > 180 &&
-        headingRect.height > 40 &&
-        Number.parseFloat(headingStyle.fontSize) >= 32 &&
-        mainStyle.display !== "inline" &&
-        bodyWidth <= window.innerWidth + 4
-      );
-    },
-    undefined,
-    { timeout: 30_000 }
-  );
-
-  await page.waitForTimeout(2_000);
-}
-
-async function preparePage(page) {
-  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120_000 });
-
-  try {
-    await waitForStyledGallery(page);
-  } catch {
-    await page.reload({ waitUntil: "domcontentloaded", timeout: 120_000 });
-    await waitForStyledGallery(page);
-  }
-
-  await page.addStyleTag({
-    content: `
-      html { scroll-behavior: auto !important; }
-      *, *::before, *::after {
-        animation-duration: 0s !important;
-        animation-delay: 0s !important;
-        transition-duration: 0s !important;
-        caret-color: transparent !important;
+    // Isolate the real hero artwork so the phone doesn't repeat the site navigation.
+    const stack = page.getByAltText("Beauty Booking landing page screenshot", { exact: true })
+      .first().locator("xpath=ancestor::a[1]/..");
+    await stack.scrollIntoViewIfNeeded();
+    await stack.evaluate(async (element) => {
+      const images = Array.from(element.querySelectorAll("img"));
+      if (images.length !== 3 || getComputedStyle(element).position !== "relative") {
+        throw new Error("Expected the styled three-design gallery stack");
       }
-    `
-  });
-
-  await page.evaluate(() => {
-    window.scrollTo(0, 0);
-    document.getAnimations().forEach((animation) => animation.pause());
-  });
-
-  await page.waitForTimeout(750);
+      await document.fonts.ready;
+      await Promise.all(images.map((image) => image.decode()));
+      element.setAttribute("data-gallery-capture", "");
+    });
+    // Re-space the three original cards for a tall screen, clear of the camera and home bar.
+    await page.addStyleTag({ content: `
+      body { background: #07080c !important; }
+      body * { visibility: hidden !important; }
+      [data-gallery-capture], [data-gallery-capture] * { visibility: visible !important; }
+      [data-gallery-capture] {
+        position: fixed !important;
+        inset: 12% 5% 10%;
+        min-height: 0 !important;
+      }
+      [data-gallery-capture] > a { width: 89%; }
+      [data-gallery-capture] > a:first-of-type { top: 34%; }
+      [data-gallery-capture] > a:last-of-type { left: 8%; }
+    ` });
+    await page.screenshot({
+      path: path.join(outputDir, `landing-page-gallery-${id}-v4.jpg`),
+      type: "jpeg",
+      quality: 90,
+      animations: "disabled"
+    });
+    await page.close();
+  }
+} finally {
+  await browser.close();
 }
-
-for (const device of devices) {
-  const context = await browser.newContext({
-    viewport: { width: device.width, height: device.height },
-    deviceScaleFactor: 1,
-    colorScheme: "dark",
-    reducedMotion: "no-preference",
-    isMobile: true,
-    hasTouch: true
-  });
-
-  const page = await context.newPage();
-  console.log(`Recapturing landing-page-gallery at ${device.width}x${device.height}`);
-
-  await preparePage(page);
-
-  await page.screenshot({
-    path: path.join(outputDir, device.file),
-    type: "jpeg",
-    quality: 90,
-    animations: "disabled",
-    fullPage: false
-  });
-
-  await context.close();
-}
-
-await browser.close();
-console.log("Saved corrected Landing Page Gallery phone screenshots.");
