@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, ExternalLink } from "lucide-react";
 
+import { DeviceFrame } from "./DeviceFrame";
 import { Container } from "@/components/ui/Container";
 import { featuredProjects, type FeaturedProject } from "@/config/work";
 
@@ -35,10 +36,10 @@ function ResponsiveProjectPreview({ project, priority }: { project: FeaturedProj
   const alt = project.previewAlt ?? `${project.title} website preview`;
 
   return (
-    <div className="native-selected-work-preview relative w-full min-w-0 max-w-full overflow-hidden rounded-[1.45rem] border border-white/[0.11] bg-[linear-gradient(145deg,#0b0d13,#11182a)] px-3 py-6 min-[390px]:px-4 sm:rounded-[1.7rem] sm:px-6 sm:py-8 md:px-8">
-      <picture className="relative z-10 block w-full min-w-0 max-w-full overflow-hidden">
-        <source media="(min-width: 768px)" srcSet={screenshotPath(project, "tablet")} />
-        <source media="(max-width: 374px)" srcSet={screenshotPath(project, "small-phone")} />
+    <DeviceFrame name="Phone" listing>
+      <picture className="block">
+        <source media="(min-width: 768px)" srcSet={screenshotPath(project, "tablet")} width={1024} height={768} />
+        <source media="(max-width: 374px)" srcSet={screenshotPath(project, "small-phone")} width={360} height={800} />
         <img
           src={screenshotPath(project, "mobile")}
           alt={alt}
@@ -47,12 +48,9 @@ function ResponsiveProjectPreview({ project, priority }: { project: FeaturedProj
           fetchPriority={priority ? "high" : "low"}
           width={430}
           height={932}
-          className="mx-auto block h-auto w-[56%] min-w-0 max-w-[14.5rem] rounded-[1.55rem] border-[4px] border-[#11141b] object-cover object-top shadow-[0_18px_42px_rgba(0,0,0,.42)] ring-1 ring-white/[0.14] min-[375px]:w-[58%] sm:w-[52%] sm:max-w-[16rem] md:aspect-[4/3] md:w-full md:max-w-none md:rounded-[1.45rem] md:border-[6px]"
         />
       </picture>
-
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/[0.035]" />
-    </div>
+    </DeviceFrame>
   );
 }
 

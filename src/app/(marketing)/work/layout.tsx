@@ -28,13 +28,6 @@ export default function WorkLayout({ children }: { children: ReactNode }) {
             contain-intrinsic-size: auto 980px;
           }
 
-          [data-work-route] .native-selected-work-preview {
-            width: 100%;
-            min-width: 0;
-            max-width: 100%;
-            overflow: hidden;
-          }
-
           [data-work-route] .page-grid {
             display: none !important;
           }
