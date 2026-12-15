@@ -140,7 +140,7 @@
   top: 51%;
   right: var(--mark-right);
   width: clamp(620px, 72vw, 1170px);
-  transform: translate(var(--mark-start), -50%) rotate(-10deg);
+  transform: translate(var(--mark-start), var(--mark-start-y, -50%)) rotate(-10deg);
   opacity: var(--mark-opacity);
   pointer-events: none;
 }
@@ -453,10 +453,13 @@
   }
 
   .heroMark {
-    top: 72%;
+    /* Frame the copy on phones, then rejoin the existing drift below the hero. */
+    --mark-top: 72svh;
+    --mark-start-y: calc(-50% + clamp(220px, 31svh, 280px) - var(--mark-top));
+    top: var(--mark-top);
     --mark-right: -48vw;
     width: clamp(450px, 128vw, 790px);
-    --mark-opacity: .52;
+    --mark-opacity: .42;
   }
 
   .heroField::after {
@@ -552,7 +555,7 @@
 
 @keyframes drift-mark {
   0% {
-    transform: translate(var(--mark-start), -50%) rotate(-10deg);
+    transform: translate(var(--mark-start), var(--mark-start-y, -50%)) rotate(-10deg);
     opacity: var(--mark-opacity);
   }
 

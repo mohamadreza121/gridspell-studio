@@ -250,6 +250,19 @@ test("hero links show three project screenshots without covering the headline or
     await link.getByRole("img").evaluate((image: HTMLImageElement) => image.decode());
     await expect(link).toBeInViewport();
   }
+  if (page.viewportSize()!.width < 640) {
+    const mark = page.locator("svg:has(#home-mark-gradient)");
+    for (const reducedMotion of ["no-preference", "reduce"] as const) {
+      await page.emulateMedia({ reducedMotion });
+      const centerY = await mark.evaluate((svg) => {
+        const rect = svg.getBoundingClientRect();
+        return rect.top + rect.height / 2;
+      });
+      const copy = await page.locator("#home-title + p").boundingBox();
+      expect(centerY).toBeGreaterThan((await page.locator("#home-title").boundingBox())!.y);
+      expect(centerY).toBeLessThan(copy!.y + copy!.height);
+    }
+  }
   const clear = await stack.evaluate((group) => {
     const copy = group.previousElementSibling!;
     const elements = copy.querySelectorAll("h1, p, a");
