@@ -111,8 +111,15 @@ test("scrolling moves the G around its hero position without pinning the gallery
     expect(Math.abs(opening.y - opening.radius - (title!.y + title!.height / 4))).toBeLessThan(4);
   } else {
     expect(opening.x / width).toBeCloseTo(0.52, 1);
-    expect(opening.y / height).toBeCloseTo(0.51, 2);
-    expect(opening.radius * 2).toBeLessThan(height * 0.81);
+    if (width >= 1024) {
+      const diameter = Math.min(height * 0.95, width * 0.72);
+      const margin = (height - diameter) / 2;
+      expect(Math.abs(opening.y - opening.radius - margin)).toBeLessThan(2);
+      expect(Math.abs(opening.y + opening.radius - (height - margin))).toBeLessThan(2);
+    } else {
+      expect(opening.y / height).toBeCloseTo(0.51, 2);
+      expect(opening.radius * 2).toBeLessThan(height * 0.81);
+    }
   }
 
   for (const section of ["#websites", "#dashboards", "#web-apps", "#start"]) {

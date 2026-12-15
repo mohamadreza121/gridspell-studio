@@ -144,6 +144,14 @@
   pointer-events: none;
 }
 
+@media (min-width: 1024px) {
+  .heroMark {
+    /* The circular stroke fills 73.4% of the SVG, or about 95% of a wide screen. */
+    width: min(129.5svh, 98vw);
+    top: 50%;
+  }
+}
+
 .hero h1,
 .chapter h2 {
   margin: 0;
