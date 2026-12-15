@@ -340,7 +340,10 @@
     color: #ffffff;
   }
 
-  .small-phone-pricing-page,
+  .small-phone-pricing-page {
+    padding: 6.75rem 0 4rem;
+  }
+
   .small-phone-case-study {
     padding: 7rem 0 4rem;
   }

@@ -34,6 +34,36 @@ function GridSpellG() {
   );
 }
 
+const heroProjects = [
+  {
+    href: "/work/desa-foam-insulation",
+    image: "/images/work/selected-work/desa-foam-insulation.jpg",
+    label: "DESA Foam Insulation website"
+  },
+  {
+    href: "/demo/event-launch",
+    image: "/landing-page-screenshots/event-launch.jpg",
+    label: "Signal Live event landing page"
+  },
+  {
+    href: "/dashboards/sales",
+    image: "/images/dashboards/sales.webp",
+    label: "Orbit sales dashboard"
+  }
+];
+
+function ProjectStack() {
+  return (
+    <div className={styles.stack} role="group" aria-label="Featured projects">
+      {heroProjects.map(({ href, image, label }) => (
+        <Link key={href} href={href} prefetch={false}>
+          <Image src={image} alt={label} fill loading="eager" sizes="(max-width: 799px) 55vw, (max-width: 1600px) 28vw, 440px" />
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function HomeExperience() {
   return (
     <div className={styles.story}>
@@ -44,11 +74,13 @@ export function HomeExperience() {
         </div>
       </div>
       <section className={styles.hero} aria-labelledby="home-title">
-        <div className={styles.wrap}>
-          <p className={styles.kicker}>Full-stack web development</p>
-          <h1 id="home-title">Websites that sell.<br /><span>Tools that work.</span></h1>
-          <p className={styles.heroSummary}>We design and build websites, business dashboards, and custom web apps.</p>
-          <HomeHeroActions />
+        <div className={`${styles.wrap} ${styles.heroLayout}`}>
+          <div>
+            <h1 id="home-title">Websites that sell.<br /><span>Tools that work.</span></h1>
+            <p className={styles.heroSummary}>We design and build websites, business dashboards, and custom web apps.</p>
+            <HomeHeroActions />
+          </div>
+          <ProjectStack />
         </div>
       </section>
 
@@ -56,7 +88,6 @@ export function HomeExperience() {
         <div className={styles.wrap}>
           <div className={styles.chapterIntro}>
             <div>
-              <p className={styles.kicker}>Websites &amp; landing pages</p>
               <h2 id="websites-title">Bring customers in.</h2>
             </div>
             <p>
@@ -75,7 +106,6 @@ export function HomeExperience() {
         <div className={styles.wrap}>
           <div className={styles.chapterIntro}>
             <div>
-              <p className={styles.kicker}>Business dashboards &amp; portals</p>
               <h2 id="dashboards-title">See what needs attention.</h2>
             </div>
             <p>Open a dashboard and try the work your team does every day. Close a deal, dispatch a crew or book a session using sample data.</p>
@@ -88,7 +118,6 @@ export function HomeExperience() {
         <div className={styles.wrap}>
           <div className={styles.split}>
             <div className={styles.splitIntro}>
-              <p className={styles.kicker}>Custom web apps &amp; automation</p>
               <h2 id="web-apps-title">Connect the workflow.</h2>
               <p>We build the software behind the screen, from booking and intake to user accounts, databases, and automated follow-ups.</p>
               <Link href="/services/full-stack-apps" className={styles.textLink}>Explore custom web development <ArrowUpRight size={16} aria-hidden="true" /></Link>
@@ -102,7 +131,6 @@ export function HomeExperience() {
         <div className={styles.wrap}>
           <div className={styles.split}>
             <div className={styles.splitIntro}>
-              <p className={styles.kicker}>Working with GridSpell</p>
               <h2 id="start-title">Send us your brief.</h2>
               <p>Create an account, open <strong>New request</strong>, and tell us what you need. You can follow our reply in the same request thread.</p>
               <div className={styles.startActions}>

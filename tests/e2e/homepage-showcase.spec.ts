@@ -227,3 +227,32 @@ test("the work index shows each phone capture in a titanium frame without a pane
     expect(capture).toBe(`/images/work/selected-work/${project.slug}-${variant}-${version}.jpg`);
   }
 });
+
+test("hero links show three project screenshots without covering the headline or actions", async ({ page }) => {
+  await page.goto("/");
+  const stack = page.getByRole("group", { name: "Featured projects" });
+  const links = stack.getByRole("link");
+  await expect(links).toHaveCount(3);
+  const destinations = ["/work/desa-foam-insulation", "/demo/event-launch", "/dashboards/sales"];
+  for (const [index, href] of destinations.entries()) {
+    const link = links.nth(index);
+    await expect(link).toHaveAttribute("href", href);
+    await link.getByRole("img").evaluate((image: HTMLImageElement) => image.decode());
+    await expect(link).toBeInViewport();
+  }
+  const clear = await stack.evaluate((group) => {
+    const copy = group.previousElementSibling!;
+    const elements = copy.querySelectorAll("h1, p, a");
+    return Array.from(group.children).every((card) => {
+      const rect = card.getBoundingClientRect();
+      return Array.from(elements).every((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return Array.from(range.getClientRects()).every((line) =>
+          line.right <= rect.left || line.bottom <= rect.top || line.top >= rect.bottom
+        );
+      });
+    });
+  });
+  expect(clear).toBe(true);
+});

@@ -86,7 +86,6 @@ export default function TermsPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Legal"
         title="Terms of use."
         description="The rules for using GridSpell's public website, inquiry forms, client portal, and online services."
       />

@@ -15,10 +15,7 @@ function DesktopLoadingFrame() {
         className="page-grid pointer-events-none absolute inset-0 opacity-40"
       />
       <div className="mx-auto w-full max-w-[1440px] px-12 2xl:px-16">
-        <p className="text-[0.64rem] font-semibold uppercase tracking-[0.36em] text-[#8be9ff]">
-          About GridSpell
-        </p>
-        <p className="mt-7 max-w-[9ch] text-balance font-display text-[clamp(6rem,8vw,9rem)] font-semibold leading-[0.82] tracking-[-0.075em] text-white">
+        <p className="max-w-[9ch] text-balance font-display text-[clamp(6rem,8vw,9rem)] font-semibold leading-[0.82] tracking-[-0.075em] text-white">
           Structure, craft, and a little magic.
         </p>
       </div>

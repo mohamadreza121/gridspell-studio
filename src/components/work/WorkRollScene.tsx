@@ -409,22 +409,8 @@ function DesktopRollScene() {
           WORK
         </motion.div>
 
-        <Container className="relative h-full pb-12 pt-28">
+        <Container className="relative h-full pb-12 pt-27">
           <div className="flex h-full flex-col">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <span className="h-px w-12 bg-gradient-to-r from-[#7c5cff] to-[#29d6ff]" />
-
-                <p className="text-[0.64rem] font-semibold uppercase tracking-[0.38em] text-[#8be9ff]">
-                  Selected work
-                </p>
-              </div>
-
-              <p className="hidden text-[0.58rem] uppercase tracking-[0.25em] text-white/24 xl:block">
-                Scroll to rotate through projects
-              </p>
-            </div>
-
             <div className="grid min-h-0 flex-1 items-stretch gap-12 lg:grid-cols-[1.12fr_0.88fr] xl:gap-20">
               {/* 3D project roll */}
               <div className="relative h-[min(64dvh,700px)] [perspective:1800px]">
@@ -530,7 +516,7 @@ function DesktopRollScene() {
 
 function StaticWorkList() {
   return (
-    <main className="relative overflow-hidden bg-[#07080c] pb-24 pt-32">
+    <main className="relative overflow-hidden bg-[#07080c] pb-24 pt-31">
       <div
         aria-hidden="true"
         className="page-grid pointer-events-none absolute inset-0 opacity-35"
@@ -538,11 +524,7 @@ function StaticWorkList() {
 
       <Container className="relative">
         <div className="max-w-4xl">
-          <p className="text-[0.64rem] font-semibold uppercase tracking-[0.38em] text-[#8be9ff]">
-            Selected work
-          </p>
-
-          <h1 className="mt-7 text-balance font-display text-[clamp(4rem,12vw,7.5rem)] font-semibold leading-[0.82] tracking-[-0.075em] text-white">
+          <h1 className="text-balance font-display text-[clamp(4rem,12vw,7.5rem)] font-semibold leading-[0.82] tracking-[-0.075em] text-white">
             Designed with a reason.
           </h1>
 

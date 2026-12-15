@@ -6,7 +6,6 @@ import {
   MessageSquareText,
   SearchCheck,
   ShieldCheck,
-  Sparkles,
   WandSparkles,
   Workflow
 } from "lucide-react";
@@ -267,7 +266,7 @@ function ProjectRoutePanel() {
 export function StartProjectExperience() {
   return (
     <main className={`${styles.root} overflow-hidden text-white`}>
-      <section className={`${styles.hero} pt-24 sm:pt-28`}>
+      <section className={`${styles.hero} pt-23 sm:pt-27`}>
         <div
           aria-hidden="true"
           className={`${styles.heroImageStage} ${performanceStyles.heroImageStage}`}
@@ -284,10 +283,7 @@ export function StartProjectExperience() {
 
         <Container className="relative grid min-h-[calc(min(920px,100svh)-6rem)] min-w-0 gap-14 py-12 sm:py-16 xl:grid-cols-[.86fr_1.14fr] xl:items-center xl:gap-16 xl:py-20">
           <div className={`${styles.heroCopy} ${performanceStyles.heroCopy} min-w-0`}>
-            <p className="inline-flex items-center gap-2 text-[0.62rem] font-black uppercase tracking-[0.34em] text-[#8be9ff]">
-              <Sparkles className="h-4 w-4" /> Start a project
-            </p>
-            <h1 className="mt-7 max-w-[10ch] text-balance font-display text-[clamp(3.6rem,8vw,8rem)] font-semibold leading-[0.78] tracking-[-0.085em] text-white">
+            <h1 className="max-w-[10ch] text-balance font-display text-[clamp(3.6rem,8vw,8rem)] font-semibold leading-[0.78] tracking-[-0.085em] text-white">
               Turn the idea into a clear build plan.
             </h1>
             <p className="mt-7 max-w-2xl text-base leading-8 text-white/48 sm:text-lg sm:leading-9">

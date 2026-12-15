@@ -9,7 +9,6 @@ const websites = {
   "network-engineering-portfolio": {
     name: "Network Engineering",
     accent: "Portfolio",
-    field: "Interactive portfolio",
     intro:
       "We turned Mohammadreza Heidarpoor’s network lab into an interactive tour, from the server rack to the failover test.",
     theme: styles.circuit,
@@ -31,7 +30,6 @@ const websites = {
   "desa-foam-insulation": {
     name: "DESA Foam",
     accent: "Insulation",
-    field: "Construction website",
     intro:
       "We paired DESA’s job photos with a guided form so Toronto property owners can find similar work and request an estimate.",
     theme: styles.structure,
@@ -195,7 +193,6 @@ export function LiveWebsite({ project }: { project: Website }) {
         </Link>
         <section className={styles.hero} aria-labelledby="project-title">
           <div className={styles.copy}>
-            <p className={styles.eyebrow}>{site.field}</p>
             <h1 id="project-title">
               {site.name} <span>{site.accent}</span>
             </h1>

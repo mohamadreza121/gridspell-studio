@@ -9,8 +9,7 @@ import {
   MousePointer2,
   Palette,
   Shuffle,
-  Sparkles,
-  WandSparkles
+  Sparkles
 } from "lucide-react";
 import {
   AnimatePresence,
@@ -1075,23 +1074,14 @@ export function ExperienceLab() {
   }
 
   return (
-    <section ref={sectionRef} className="experience-lab-section relative overflow-hidden bg-[#07080c] pb-28 pt-32 lg:pb-36 lg:pt-40">
+    <section ref={sectionRef} className="experience-lab-section relative overflow-hidden bg-[#07080c] pb-28 pt-31 lg:pb-36 lg:pt-39">
       <div aria-hidden="true" className="page-grid pointer-events-none absolute inset-0 opacity-40" />
       <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-[38rem] w-[72rem] -translate-x-1/2 rounded-full bg-[#7c5cff]/10 blur-[170px]" />
 
       <Container className="relative">
         <div className="grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-end">
           <div>
-            <div className="flex items-center gap-4">
-              <span className="grid h-10 w-10 place-items-center rounded-xl border border-[#8be9ff]/24 bg-[#8be9ff]/7">
-                <WandSparkles className="h-4.5 w-4.5 text-[#8be9ff]" />
-              </span>
-              <p className="text-[0.64rem] font-semibold uppercase tracking-[0.38em] text-[#8be9ff]">
-                The Experience Lab
-              </p>
-            </div>
-
-            <h2 className="mt-8 text-balance font-display text-[clamp(4rem,9vw,8.6rem)] font-semibold leading-[0.8] tracking-[-0.085em] text-white">
+            <h2 className="text-balance font-display text-[clamp(4rem,9vw,8.6rem)] font-semibold leading-[0.8] tracking-[-0.085em] text-white">
               Build your first impression.
             </h2>
           </div>

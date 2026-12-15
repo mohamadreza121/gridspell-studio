@@ -33,10 +33,6 @@
   background: linear-gradient(90deg, var(--pricing-violet), var(--pricing-cyan), transparent);
 }
 
-.signal {
-  animation: pricing-signal 5.5s ease-in-out infinite;
-}
-
 .packageCard,
 .factorCard,
 .additionCard,
@@ -154,11 +150,6 @@
   grid-column: span 5;
 }
 
-@keyframes pricing-signal {
-  0%, 100% { opacity: 0.45; transform: scaleX(0.9); }
-  50% { opacity: 1; transform: scaleX(1); }
-}
-
 @keyframes pricing-scan {
   from { transform: translateX(-100%); }
   to { transform: translateX(100%); }
@@ -188,7 +179,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .signal,
   .scanLine {
     animation: none;
   }

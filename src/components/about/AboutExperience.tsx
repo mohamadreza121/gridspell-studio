@@ -16,7 +16,6 @@ import {
   useTransform
 } from "motion/react";
 import {
-  ArrowDown,
   ArrowUpRight,
   Building2,
   Check,
@@ -790,7 +789,7 @@ function AboutChapterScene({
         {chapter.number}
       </motion.div>
 
-      <Container className="relative h-full pb-20 pt-28">
+      <Container className="relative h-full pb-20 pt-27">
         <div
           ref={viewportRef}
           className="h-full min-h-0 overflow-hidden"
@@ -975,13 +974,6 @@ function AboutChapterScene({
             </motion.div>
           </motion.div>
         </div>
-
-        {overflowDistance > 8 && active ? (
-          <div className="pointer-events-none absolute bottom-20 right-0 flex items-center gap-2 text-[0.54rem] uppercase tracking-[0.22em] text-white/24">
-            Continue scrolling
-            <ArrowDown className="h-3.5 w-3.5" />
-          </div>
-        ) : null}
       </Container>
     </section>
   );
@@ -1101,22 +1093,6 @@ function DesktopAboutExperience() {
           />
         ))}
 
-        <div className="pointer-events-none absolute left-0 right-0 top-0 z-20">
-          <Container className="flex h-24 items-end justify-between pb-2">
-            <div className="flex items-center gap-4">
-              <span className="h-px w-12 bg-gradient-to-r from-[#7c5cff] to-[#29d6ff]" />
-
-              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.35em] text-[#8be9ff]">
-                About GridSpell · Toronto
-              </p>
-            </div>
-
-            <p className="hidden text-[0.56rem] uppercase tracking-[0.23em] text-white/22 2xl:block">
-              Scroll through the studio
-            </p>
-          </Container>
-        </div>
-
         <div className="absolute bottom-7 left-0 right-0 z-30">
           <Container className="flex items-center gap-5">
             <span className="font-mono text-[0.58rem] tracking-[0.2em] text-white/28">
@@ -1158,11 +1134,6 @@ function DesktopAboutExperience() {
               ))}
             </div>
           </Container>
-        </div>
-
-        <div className="pointer-events-none absolute bottom-7 left-5 hidden items-center gap-3 text-[0.55rem] uppercase tracking-[0.24em] text-white/22 2xl:flex">
-          <ArrowDown className="h-3.5 w-3.5" />
-          Scroll
         </div>
       </div>
     </section>
@@ -1398,11 +1369,7 @@ function StaticAboutExperience() {
 
       <Container className="relative z-10">
         <div className="max-w-4xl">
-          <p className="text-[0.64rem] font-semibold uppercase tracking-[0.36em] text-[#8be9ff]">
-            About GridSpell
-          </p>
-
-          <h1 className="mt-7 text-balance font-display text-[clamp(4rem,12vw,7.6rem)] font-semibold leading-[0.82] tracking-[-0.075em] text-white">
+          <h1 className="text-balance font-display text-[clamp(4rem,12vw,7.6rem)] font-semibold leading-[0.82] tracking-[-0.075em] text-white">
             Structure, craft, and a little magic.
           </h1>
 
