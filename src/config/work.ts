@@ -74,7 +74,7 @@ export const featuredProjects: FeaturedProject[] = [
       "A stronger sales asset for landing page jobs, with live demo concepts, clear categories, and project-ready starting points.",
     accent: "violet",
     previewImage: "/images/work/selected-work/landing-page-gallery.jpg",
-    previewAlt: "GridSpell landing page gallery preview",
+    previewAlt: "Landing page gallery featuring Morrow, Signal Live and Pulse Drip",
 
     liveUrl: "https://gridspellstudio.com/landing-pages",
 
@@ -103,7 +103,7 @@ export const featuredProjects: FeaturedProject[] = [
       "A premium web design brand supported by practical systems for pricing, inquiries, projects, and client operations.",
     accent: "cyan",
     previewImage: "/images/work/selected-work/gridspell-studio-v4.jpg",
-    previewAlt: "GridSpell Studio homepage screenshot with Websites, Portals, Automation, and Digital Systems tabs",
+    previewAlt: "GridSpell Studio homepage featuring DESA, Signal Live and Orbit",
 
     liveUrl: "https://gridspellstudio.com/",
 

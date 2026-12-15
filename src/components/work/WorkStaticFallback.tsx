@@ -56,14 +56,12 @@ function ResponsiveProjectPreview({ project, priority }: { project: FeaturedProj
 
 export function WorkStaticFallback() {
   return (
-    <main className="relative w-full max-w-full overflow-x-clip bg-[#07080c] pb-24 pt-28 sm:pt-32">
+    <main className="relative w-full max-w-full overflow-x-clip bg-[#07080c] pb-24 pt-27 sm:pt-31">
       <div aria-hidden="true" className="page-grid pointer-events-none absolute inset-0 hidden opacity-35 sm:block" />
 
       <Container className="relative min-w-0 max-w-full overflow-hidden">
         <div className="max-w-4xl">
-          <p className="text-[0.6rem] font-semibold uppercase tracking-[0.34em] text-[#8be9ff] sm:text-[0.64rem] sm:tracking-[0.38em]">Selected work</p>
-
-          <h1 className="mt-6 max-w-[8.5ch] text-balance font-display text-[clamp(3.35rem,14vw,7.5rem)] font-semibold leading-[0.84] tracking-[-0.072em] text-white sm:mt-7 sm:max-w-none sm:leading-[0.82] sm:tracking-[-0.075em]">
+          <h1 className="max-w-[8.5ch] text-balance font-display text-[clamp(3.35rem,14vw,7.5rem)] font-semibold leading-[0.84] tracking-[-0.072em] text-white sm:max-w-none sm:leading-[0.82] sm:tracking-[-0.075em]">
             Designed with a reason.
           </h1>
 

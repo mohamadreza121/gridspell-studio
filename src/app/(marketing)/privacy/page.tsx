@@ -72,7 +72,6 @@ export default function PrivacyPage() {
   return (
     <>
       <PageIntro
-        eyebrow="Legal"
         title="Privacy policy."
         description="How GridSpell handles information submitted through the public website, project workflows, client portal, and payment systems."
       />

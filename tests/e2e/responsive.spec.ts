@@ -140,7 +140,8 @@ test.describe("responsive marketing pages", () => {
       }
 
       if (isSmallPhoneProject(testInfo.project.name) && route === "/pricing") {
-        await expect(page.getByRole("heading", { level: 1, name: /Choose a starting point/i })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: /^Price the right build\.$/i })).toBeVisible();
+        await expect(page.getByText(/Investment system · CAD/i)).toHaveCount(0);
       }
 
       if (route === "/work/gridspell-studio") {

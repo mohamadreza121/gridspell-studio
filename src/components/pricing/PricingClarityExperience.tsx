@@ -182,21 +182,14 @@ function PackageCard({ item, index }: { item: PricingPackage; index: number }) {
 export function PricingClarityExperience() {
   return (
     <main className={`${styles.root} overflow-hidden`}>
-      <section className="relative min-h-[88svh] border-b border-white/[0.08] pb-20 pt-28 sm:pt-36 lg:flex lg:items-center lg:pb-24 lg:pt-40">
+      <section className="relative min-h-[88svh] border-b border-white/[0.08] pb-20 pt-27 sm:pt-35 lg:flex lg:items-center lg:pb-24 lg:pt-39">
         <div aria-hidden="true" className={`${styles.heroGrid} pointer-events-none absolute inset-0 opacity-65`} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#07080c]" />
 
         <Container className="relative w-full">
           <div className="grid gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
             <div>
-              <div className="flex items-center gap-4">
-                <span className={`${styles.signal} h-px w-16 origin-left bg-gradient-to-r from-[#8e78ff] to-[#8be9ff]`} />
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.36em] text-[#8be9ff]">
-                  Investment system · CAD
-                </p>
-              </div>
-
-              <h1 className={`${styles.heroLine} mt-8 max-w-[11ch] text-balance font-display text-[clamp(4rem,9.3vw,9rem)] font-semibold leading-[0.82] tracking-[-0.09em] text-white`}>
+              <h1 className={`${styles.heroLine} max-w-[11ch] text-balance font-display text-[clamp(4rem,9.3vw,9rem)] font-semibold leading-[0.82] tracking-[-0.09em] text-white`}>
                 Price the right build—not a list of features.
               </h1>
 

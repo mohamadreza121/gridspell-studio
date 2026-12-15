@@ -30,7 +30,7 @@
 
 .about-mobile-hero {
   min-height: min(52rem, 100svh);
-  padding: 8.5rem 0 3rem;
+  padding: 8.25rem 0 3rem;
 }
 
 .about-mobile-hero-inner {
@@ -38,25 +38,6 @@
   display: flex;
   min-height: calc(min(52rem, 100svh) - 11.5rem);
   flex-direction: column;
-}
-
-.about-mobile-hero-kicker {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-}
-
-.about-mobile-hero-kicker span:first-child {
-  color: #8be9ff;
-}
-
-.about-mobile-hero-kicker span:last-child {
-  color: rgba(255, 255, 255, 0.28);
 }
 
 .about-mobile-orbit {

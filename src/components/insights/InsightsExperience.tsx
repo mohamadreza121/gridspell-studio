@@ -531,36 +531,10 @@ export function InsightsExperience() {
       />
 
       <main className="relative">
-        <section className="min-h-svh pt-28">
+        <section className="min-h-svh pt-27">
           <Container className="flex min-h-[calc(100svh-7rem)] flex-col justify-center py-16">
-            <motion.div
-              initial={
-                reduceMotion
-                  ? false
-                  : {
-                      opacity: 0,
-                      y: 35
-                    }
-              }
-              animate={{
-                opacity: 1,
-                y: 0
-              }}
-              transition={{
-                duration: 0.7,
-                ease: [0.22, 1, 0.36, 1]
-              }}
-              className="flex items-center gap-4"
-            >
-              <span className="h-px w-12 bg-gradient-to-r from-[#7c5cff] to-[#29d6ff]" />
-
-              <p className="text-[0.64rem] font-semibold uppercase tracking-[0.38em] text-[#8be9ff]">
-                GridSpell Insights
-              </p>
-            </motion.div>
-
             <h1
-              className="mt-9 max-w-[12ch] text-balance font-display text-[clamp(4.4rem,9vw,10.5rem)] font-semibold leading-[0.78] tracking-[-0.082em] text-white"
+              className="max-w-[12ch] text-balance font-display text-[clamp(4.4rem,9vw,10.5rem)] font-semibold leading-[0.78] tracking-[-0.082em] text-white"
             >
               Practical thinking for better digital decisions.
             </h1>

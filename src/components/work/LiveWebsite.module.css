@@ -161,13 +161,12 @@
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.32fr);
   gap: 6vw;
   align-items: center;
-  margin-block: clamp(1.25rem, 3.5svh, 3rem) clamp(5rem, 9vw, 10rem);
+  margin-block: calc(clamp(1.25rem, 3.5svh, 3rem) - 4px) clamp(5rem, 9vw, 10rem);
 }
 .copy {
   position: relative;
   z-index: 1;
 }
-.eyebrow,
 .index {
   font:
     600 clamp(0.7rem, 0.86vw, 0.85rem)/1.5 ui-monospace,
@@ -176,25 +175,12 @@
   letter-spacing: 0.16em;
   color: var(--ink);
 }
-.eyebrow::before {
-  content: "";
-  display: inline-block;
-  width: 0.57em;
-  height: 0.57em;
-  margin-right: 1em;
-  vertical-align: 0.08em;
-  background: currentColor;
-  box-shadow: 0 0 14px var(--glow);
-}
-.circuit .eyebrow::before {
-  border-radius: 50%;
-}
 .copy h1 {
   font-size: min(5.85vw, 6.2rem);
   letter-spacing: -0.072em;
   line-height: 0.98;
   font-weight: 610;
-  margin-block: 1.35rem;
+  margin-bottom: 1.35rem;
 }
 .copy h1 span {
   display: block;
@@ -204,7 +190,7 @@
   font-weight: 735;
   letter-spacing: -0.06em;
 }
-.copy p:not(.eyebrow),
+.copy p,
 .tour p {
   color: #c1c8c9;
   font-size: clamp(1rem, 1.3vw, 1.27rem);
@@ -317,11 +303,11 @@
   .copy h1 {
     font-size: clamp(2.8rem, 11vw, 5rem);
   }
-  .copy p:not(.eyebrow) {
+  .copy p {
     max-width: 50ch;
   }
   .hero {
-    margin-top: 1.6rem;
+    margin-top: 1.35rem;
   }
 }
 @media (max-width: 740px) {
@@ -347,11 +333,11 @@
     font-size: 0.65rem;
   }
   .hero {
-    margin-top: 0.7rem;
+    margin-top: 0.45rem;
     gap: 1.25rem;
   }
   .copy h1 {
-    margin-block: 0.8rem;
+    margin-bottom: 0.8rem;
   }
   .copy .visit {
     margin-top: 0.65rem;

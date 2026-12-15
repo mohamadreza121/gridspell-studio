@@ -32,14 +32,7 @@ export function SmallPhonePricingFallback() {
       <div aria-hidden="true" className="pointer-events-none absolute left-[-9rem] top-96 h-72 w-72 rounded-full bg-[#7c5cff]/13 blur-[90px]" />
 
       <Container className="relative">
-        <div className="flex items-center gap-3">
-          <span className="h-px w-10 bg-gradient-to-r from-[#8e78ff] to-[#8be9ff]" />
-          <p className="text-[0.58rem] font-bold uppercase tracking-[0.28em] text-[#8be9ff]">
-            Investment system · CAD
-          </p>
-        </div>
-
-        <h1 className="mt-7 max-w-[10ch] font-display text-[clamp(3.1rem,16vw,4.4rem)] font-semibold leading-[0.84] tracking-[-0.08em] text-white">
+        <h1 className="max-w-[10ch] font-display text-[clamp(3.1rem,16vw,4.4rem)] font-semibold leading-[0.84] tracking-[-0.08em] text-white">
           Price the right build.
         </h1>
 

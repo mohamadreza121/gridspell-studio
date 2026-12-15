@@ -22,7 +22,73 @@
   align-items: center;
   min-height: min(100svh, 940px);
   overflow: clip;
-  padding-block: clamp(8rem, 16vh, 12rem) clamp(5rem, 12vh, 9rem);
+  padding-block: clamp(6.75rem, 13svh, 10rem) clamp(4rem, 10svh, 8rem);
+}
+
+.heroLayout {
+  display: grid;
+  grid-template-columns: 65% 35%;
+  align-items: center;
+}
+
+.stack {
+  position: relative;
+  isolation: isolate;
+  width: 108%;
+  max-width: 65svh;
+  aspect-ratio: .96;
+  justify-self: center;
+}
+
+.stack a {
+  position: absolute;
+  width: 76%;
+  aspect-ratio: 1.6;
+  overflow: hidden;
+  border-radius: 4% / 6.4%;
+  background: #0b0c15;
+  box-shadow: 0 0 0 1px #ffffff42, 0 16px 36px -6px #03040b99;
+  transform: perspective(900px) rotateY(-10deg) rotate(var(--angle));
+}
+
+.stack img {
+  object-fit: cover;
+  object-position: top;
+}
+
+.stack a:first-child {
+  top: 0;
+  right: 2%;
+  --angle: 8deg;
+  aspect-ratio: 16/9;
+}
+
+.stack a:nth-child(2) {
+  top: 26%;
+  right: 14%;
+  --angle: 1deg;
+}
+
+.stack a:last-child {
+  bottom: -1%;
+  right: 39%;
+  --angle: -6deg;
+}
+
+.stack a:is(:hover, :focus-visible) {
+  z-index: 1;
+  transform: scale(1.045);
+}
+
+.stack a:focus-visible {
+  outline: 2px solid var(--home-accent);
+  outline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stack a {
+    transition: transform .36s cubic-bezier(.22, 1, .36, 1);
+  }
 }
 
 :global(body):has(.story) {
@@ -76,16 +142,6 @@
   pointer-events: none;
 }
 
-.kicker {
-  margin: 0 0 1.15rem;
-  color: var(--home-accent);
-  font-size: .7rem;
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-}
-
 .hero h1,
 .chapter h2 {
   margin: 0;
@@ -94,7 +150,7 @@
 }
 
 .hero h1 {
-  font-size: clamp(3.95rem, 8.35vw, 9.5rem);
+  font-size: min(7.6vw, 7.7rem);
   line-height: .94;
 }
 
@@ -106,7 +162,7 @@
 }
 
 .heroSummary {
-  max-width: 28rem;
+  max-width: min(28rem, 47vw);
   margin-block: 1.55rem 0;
   color: #cccedb;
   font-size: clamp(1.025rem, 1.65vw, 1.35rem);
@@ -156,7 +212,7 @@
 .chapter {
   position: relative;
   border-top: 1px dotted var(--home-rule);
-  padding-block: clamp(4.5rem, 9vw, 9rem);
+  padding-block: calc(clamp(4.5rem, 9vw, 9rem) - 4px) clamp(4.5rem, 9vw, 9rem);
   scroll-margin-top: 86px;
 }
 
@@ -178,7 +234,7 @@
 }
 
 .chapterIntro > p,
-.splitIntro > p:not(.kicker) {
+.splitIntro > p {
   max-width: 31rem;
   margin: 0;
   color: var(--home-muted);
@@ -208,7 +264,7 @@
   gap: clamp(1.7rem, 6vw, 6rem);
 }
 
-.splitIntro > p:not(.kicker) {
+.splitIntro > p {
   margin-block: 1.25rem .9rem;
 }
 
@@ -326,6 +382,47 @@
   }
 }
 
+@media (max-width: 799px), (max-width: 959px) and (orientation: portrait) {
+  .heroLayout {
+    grid-template-columns: 100%;
+    gap: clamp(2rem, 6svh, 4rem);
+  }
+
+  .stack {
+    max-width: min(30rem, 51svh);
+    aspect-ratio: 1.55;
+  }
+
+  .stack a {
+    width: 58%;
+  }
+
+  .stack a:first-child {
+    right: 39%;
+    --angle: -9deg;
+  }
+
+  .stack a:nth-child(2) {
+    top: 7%;
+    right: 3%;
+    --angle: 8deg;
+  }
+
+  .stack a:last-child {
+    right: 21%;
+    bottom: 0;
+    --angle: -3deg;
+  }
+
+  .hero h1 {
+    font-size: 10vw;
+  }
+
+  .heroSummary {
+    max-width: 32ch;
+  }
+}
+
 @media (max-width: 759px) {
   .chapterIntro,
   .split {
@@ -335,10 +432,10 @@
 
 @media (max-width: 639px) {
   .hero {
-    min-height: min(100svh, 740px);
+    min-height: min(100svh, 820px);
     align-items: start;
-    padding-top: clamp(8.8rem, 20vh, 11rem);
-    padding-bottom: 8.2rem;
+    padding-top: clamp(6rem, 16svh, 9rem);
+    padding-bottom: 2.5rem;
   }
 
   .heroMark {
@@ -353,23 +450,40 @@
   }
 
   .hero h1 {
-    font-size: clamp(2.4rem, 10vw, 4.8rem);
+    font-size: 10.8vw;
     letter-spacing: -.073em;
   }
 
   .heroSummary {
-    max-width: 24ch;
     margin-top: 1.15rem;
   }
 
   .heroActions {
-    gap: .4rem 1rem;
+    gap: 3vw;
     margin-top: 1.4rem;
+  }
+
+  .heroActions a {
+    font-size: clamp(.75rem, 3.5vw, .9rem);
+  }
+
+  .heroActions a:first-child {
+    padding-inline: 3.5vw;
   }
 
   .portalFigure picture {
     width: min(100%, 430px);
     aspect-ratio: 430 / 690;
+  }
+}
+
+@media (max-width: 359px) {
+  .heroActions a {
+    gap: 4px;
+  }
+
+  .heroActions a:first-child {
+    padding-inline: 9px;
   }
 }
 

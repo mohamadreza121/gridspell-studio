@@ -104,11 +104,6 @@ export function AboutStaticFallback() {
 
       <section className="about-mobile-hero">
         <Container className="about-mobile-hero-inner">
-          <div className="about-mobile-hero-kicker">
-            <span>About GridSpell</span>
-            <span>Toronto · Canada</span>
-          </div>
-
           <div className="about-mobile-orbit" aria-hidden="true">
             <svg viewBox="0 0 420 420" fill="none">
               <circle

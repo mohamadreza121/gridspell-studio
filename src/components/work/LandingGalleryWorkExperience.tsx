@@ -10,7 +10,6 @@ import {
   Monitor,
   MousePointerClick,
   Palette,
-  Sparkles,
   Wand2
 } from "lucide-react";
 
@@ -88,7 +87,7 @@ function screenshotPath(concept: LandingPageConcept) {
 }
 
 function HeroScreenshotStack() {
-  const concepts = ["event-launch", "beauty-booking", "ecommerce-drop"]
+  const concepts = ["event-launch", "luxury-real-estate", "ecommerce-drop"]
     .map((slug) => landingPageConcepts.find((concept) => concept.slug === slug))
     .filter((concept): concept is LandingPageConcept => Boolean(concept));
 
@@ -99,7 +98,7 @@ function HeroScreenshotStack() {
   ];
 
   return (
-    <div className="relative min-h-[34rem] sm:min-h-[42rem]">
+    <div data-gallery-stack className="relative -top-[8px] min-h-[34rem] sm:min-h-[42rem]">
       <div aria-hidden="true" className="absolute inset-[12%] rounded-full bg-[#7657ff]/20 blur-[105px]" />
       {concepts.map((concept, index) => {
         const theme = themeFor(concept);
@@ -144,12 +143,9 @@ export function LandingGalleryWorkExperience() {
             <ArrowLeft className="h-4 w-4" /> Selected work
           </Link>
 
-          <div className="mt-12 grid min-h-[calc(100svh-13rem)] gap-14 xl:grid-cols-[0.88fr_1.12fr] xl:items-center">
+          <div className="mt-11 grid min-h-[calc(100svh-13rem)] gap-14 xl:grid-cols-[0.88fr_1.12fr] xl:items-center">
             <div>
-              <p className="inline-flex items-center gap-2 text-[0.62rem] font-black uppercase tracking-[0.34em] text-[#8be9ff]">
-                <Sparkles className="h-4 w-4" /> Landing page collection
-              </p>
-              <h1 className="mt-7 max-w-[10ch] text-balance font-display text-[clamp(4.2rem,8.5vw,9rem)] font-semibold leading-[0.76] tracking-[-0.085em]">
+              <h1 className="max-w-[10ch] text-balance font-display text-[clamp(4.2rem,8.5vw,9rem)] font-semibold leading-[0.76] tracking-[-0.085em]">
                 A gallery that sells the design before the sales call.
               </h1>
               <p className="mt-8 max-w-2xl text-lg leading-8 text-white/48 sm:text-xl sm:leading-9">
