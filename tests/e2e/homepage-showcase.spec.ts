@@ -93,12 +93,22 @@ test("scrolling moves the G without pinning the website gallery", async ({ page 
   const mark = page.locator("svg:has(#home-mark-gradient)");
   const markTransform = () => mark.evaluate((element) => getComputedStyle(element).transform);
   const openingTransform = await markTransform();
+  const leftEdge = await mark.locator("path").first().evaluate((arc) => {
+    const path = arc as SVGPathElement;
+    const bounds = path.getBBox();
+    const radius = (bounds.height + parseFloat(getComputedStyle(path).strokeWidth)) / 2;
+    const center = new DOMPoint(bounds.x + bounds.height / 2, bounds.y + bounds.height / 2);
+    const matrix = path.getScreenCTM()!;
+    return (center.matrixTransform(matrix).x - radius * Math.hypot(matrix.a, matrix.b)) / innerWidth;
+  });
+  expect(leftEdge).toBeCloseTo(0.18, 2);
   await page.locator("#dashboards").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
   await expect.poll(markTransform).not.toBe(openingTransform);
   const transition = page.locator("#dashboards > div > div").first();
   await expect(transition).toHaveCSS("animation-name", /lift-section-content$/);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(mark).toHaveCSS("animation-name", "none");
+  await expect.poll(markTransform).toBe(openingTransform);
   await expect(transition).toHaveCSS("animation-name", "none");
 });
 

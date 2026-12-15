@@ -132,12 +132,15 @@
 
 .heroMark {
   --mark-opacity: 1;
+  --mark-right: max(-12vw, calc((100vw - 1980px) / 2));
+  /* The stroke starts 13.3% into the SVG. Place its left edge at 18vw at rest. */
+  --mark-start: calc(86.7% - 82vw + var(--mark-right));
   position: absolute;
   z-index: -1;
   top: 51%;
-  right: max(-12vw, calc((100% - 1980px) / 2));
+  right: var(--mark-right);
   width: clamp(620px, 72vw, 1170px);
-  transform: translateY(-50%) rotate(-10deg);
+  transform: translate(var(--mark-start), -50%) rotate(-10deg);
   opacity: var(--mark-opacity);
   pointer-events: none;
 }
@@ -150,8 +153,19 @@
 }
 
 .hero h1 {
+  position: relative;
   font-size: min(7.6vw, 7.7rem);
   line-height: .94;
+}
+
+/* Keep the blue headline legible where it crosses the moving cyan stroke. */
+.hero h1::before {
+  position: absolute;
+  z-index: -1;
+  inset: -50% -31% -65% 5%;
+  background: radial-gradient(ellipse closest-side, rgb(7 8 12 / 76%) 36%, transparent);
+  pointer-events: none;
+  content: "";
 }
 
 .hero h1 span {
@@ -372,7 +386,7 @@
 
 @media (max-width: 959px) {
   .heroMark {
-    right: -22%;
+    --mark-right: -22vw;
     width: max(678px, 92vw);
     --mark-opacity: .52;
   }
@@ -440,7 +454,7 @@
 
   .heroMark {
     top: 72%;
-    right: -48%;
+    --mark-right: -48vw;
     width: clamp(450px, 128vw, 790px);
     --mark-opacity: .52;
   }
@@ -538,7 +552,7 @@
 
 @keyframes drift-mark {
   0% {
-    transform: translateY(-50%) rotate(-10deg);
+    transform: translate(var(--mark-start), -50%) rotate(-10deg);
     opacity: var(--mark-opacity);
   }
 
