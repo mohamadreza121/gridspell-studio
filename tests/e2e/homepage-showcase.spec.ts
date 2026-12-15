@@ -86,29 +86,48 @@ test("visitors can compare full previews and reveal the other designs with a key
   await expect(previews).toHaveCount(3);
 });
 
-test("scrolling moves the G without pinning the website gallery", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop-chromium", "Desktop scrolling");
+test("scrolling moves the G around its hero position without pinning the gallery", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('[data-scroll-driven="true"]')).toHaveCount(0);
   const mark = page.locator("svg:has(#home-mark-gradient)");
-  const markTransform = () => mark.evaluate((element) => getComputedStyle(element).transform);
-  const openingTransform = await markTransform();
-  const leftEdge = await mark.locator("path").first().evaluate((arc) => {
-    const path = arc as SVGPathElement;
-    const bounds = path.getBBox();
-    const radius = (bounds.height + parseFloat(getComputedStyle(path).strokeWidth)) / 2;
-    const center = new DOMPoint(bounds.x + bounds.height / 2, bounds.y + bounds.height / 2);
-    const matrix = path.getScreenCTM()!;
-    return (center.matrixTransform(matrix).x - radius * Math.hypot(matrix.a, matrix.b)) / innerWidth;
+  const measure = () => mark.evaluate((element) => {
+    const svg = element as SVGSVGElement;
+    const center = new DOMPoint(500, 500).matrixTransform(svg.getScreenCTM()!);
+    // The circular stroke extends 367 units from the center in the 1000-unit viewBox.
+    const radius = svg.clientWidth * 0.367;
+    // The entire backdrop scrolls away as the footer enters.
+    const backdrop = svg.parentElement!.getBoundingClientRect();
+    return {
+      x: center.x - backdrop.left,
+      y: center.y - backdrop.top,
+      radius,
+      transform: getComputedStyle(svg).transform
+    };
   });
-  expect(leftEdge).toBeCloseTo(0.18, 2);
+  const opening = await measure();
+  const { width, height } = page.viewportSize()!;
+  if (width < 640) {
+    const title = await page.locator("#home-title").boundingBox();
+    expect(Math.abs(opening.y - opening.radius - (title!.y + title!.height / 4))).toBeLessThan(4);
+  } else {
+    expect(opening.x / width).toBeCloseTo(0.52, 1);
+    expect(opening.y / height).toBeCloseTo(0.51, 2);
+    expect(opening.radius * 2).toBeLessThan(height * 0.81);
+  }
+
+  for (const section of ["#websites", "#dashboards", "#web-apps", "#start"]) {
+    await page.locator(section).evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+    await expect.poll(async () => (await measure()).transform).not.toBe(opening.transform);
+    const current = await measure();
+    expect(Math.abs(current.x - opening.x)).toBeLessThan(width * 0.04);
+    expect(Math.abs(current.y - opening.y)).toBeLessThan(height * 0.04);
+  }
   await page.locator("#dashboards").evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
-  await expect.poll(markTransform).not.toBe(openingTransform);
   const transition = page.locator("#dashboards > div > div").first();
   await expect(transition).toHaveCSS("animation-name", /lift-section-content$/);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(mark).toHaveCSS("animation-name", "none");
-  await expect.poll(markTransform).toBe(openingTransform);
+  await expect.poll(async () => (await measure()).transform).toBe(opening.transform);
   await expect(transition).toHaveCSS("animation-name", "none");
 });
 
@@ -249,19 +268,6 @@ test("hero links show three project screenshots without covering the headline or
     await expect(link).toHaveAttribute("href", href);
     await link.getByRole("img").evaluate((image: HTMLImageElement) => image.decode());
     await expect(link).toBeInViewport();
-  }
-  if (page.viewportSize()!.width < 640) {
-    const mark = page.locator("svg:has(#home-mark-gradient)");
-    for (const reducedMotion of ["no-preference", "reduce"] as const) {
-      await page.emulateMedia({ reducedMotion });
-      const centerY = await mark.evaluate((svg) => {
-        const rect = svg.getBoundingClientRect();
-        return rect.top + rect.height / 2;
-      });
-      const copy = await page.locator("#home-title + p").boundingBox();
-      expect(centerY).toBeGreaterThan((await page.locator("#home-title").boundingBox())!.y);
-      expect(centerY).toBeLessThan(copy!.y + copy!.height);
-    }
   }
   const clear = await stack.evaluate((group) => {
     const copy = group.previousElementSibling!;

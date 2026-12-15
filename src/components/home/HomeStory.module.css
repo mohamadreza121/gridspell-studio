@@ -131,16 +131,15 @@
 }
 
 .heroMark {
-  --mark-opacity: 1;
-  --mark-right: max(-12vw, calc((100vw - 1980px) / 2));
-  /* The stroke starts 13.3% into the SVG. Place its left edge at 18vw at rest. */
-  --mark-start: calc(86.7% - 82vw + var(--mark-right));
+  --mark-opacity: .52;
   position: absolute;
   z-index: -1;
   top: 51%;
-  right: var(--mark-right);
-  width: clamp(620px, 72vw, 1170px);
-  transform: translate(var(--mark-start), var(--mark-start-y, -50%)) rotate(-10deg);
+  left: 51.75%;
+  width: min(108svh, 92vw);
+  /* Keep the anchor independent of the small offsets in drift-mark. */
+  --mark-anchor: translate(-50%, -50%);
+  transform: var(--mark-anchor) rotate(-10deg);
   opacity: var(--mark-opacity);
   pointer-events: none;
 }
@@ -163,7 +162,7 @@
   position: absolute;
   z-index: -1;
   inset: -50% -31% -65% 5%;
-  background: radial-gradient(ellipse closest-side, rgb(7 8 12 / 76%) 36%, transparent);
+  background: radial-gradient(ellipse closest-side, rgb(7 8 12 / 52%) 36%, transparent);
   pointer-events: none;
   content: "";
 }
@@ -386,9 +385,9 @@
 
 @media (max-width: 959px) {
   .heroMark {
-    --mark-right: -22vw;
+    left: 18vw;
     width: max(678px, 92vw);
-    --mark-opacity: .52;
+    --mark-anchor: translate(-13.3%, -50%);
   }
 
   .split {
@@ -445,20 +444,23 @@
 }
 
 @media (max-width: 639px) {
+  .story {
+    --hero-top: clamp(6rem, 16svh, 9rem);
+    --hero-type: 10.8vw;
+  }
+
   .hero {
     min-height: min(100svh, 820px);
     align-items: start;
-    padding-top: clamp(6rem, 16svh, 9rem);
+    padding-top: var(--hero-top);
     padding-bottom: 2.5rem;
   }
 
   .heroMark {
-    /* Frame the copy on phones, then rejoin the existing drift below the hero. */
-    --mark-top: 72svh;
-    --mark-start-y: calc(-50% + clamp(220px, 31svh, 280px) - var(--mark-top));
-    top: var(--mark-top);
-    --mark-right: -48vw;
+    /* The stroke is inset 13.3% in the SVG. Start it halfway down line one. */
+    top: calc(var(--hero-top) + var(--hero-type) / 2);
     width: clamp(450px, 128vw, 790px);
+    --mark-anchor: translate(-13.3%, -13.3%);
     --mark-opacity: .42;
   }
 
@@ -467,7 +469,7 @@
   }
 
   .hero h1 {
-    font-size: 10.8vw;
+    font-size: var(--hero-type);
     letter-spacing: -.073em;
   }
 
@@ -555,27 +557,27 @@
 
 @keyframes drift-mark {
   0% {
-    transform: translate(var(--mark-start), var(--mark-start-y, -50%)) rotate(-10deg);
+    transform: var(--mark-anchor) translate(0, 0) rotate(-10deg);
     opacity: var(--mark-opacity);
   }
 
   14% {
-    transform: translate(-4%, -53%) rotate(-15deg) scale(1.03);
+    transform: var(--mark-anchor) translate(-1.5%, -1%) rotate(-15deg) scale(1.03);
     opacity: calc(var(--mark-opacity) * .36);
   }
 
   42% {
-    transform: translate(9%, -44%) rotate(-4deg) scale(1.12);
+    transform: var(--mark-anchor) translate(2%, 2%) rotate(-4deg) scale(1.06);
     opacity: calc(var(--mark-opacity) * .31);
   }
 
   72% {
-    transform: translate(-10%, -57%) rotate(9deg) scale(.96);
+    transform: var(--mark-anchor) translate(-2.5%, -2%) rotate(9deg) scale(.96);
     opacity: calc(var(--mark-opacity) * .43);
   }
 
   100% {
-    transform: translate(4%, -50%) rotate(14deg) scale(1.04);
+    transform: var(--mark-anchor) translate(1.5%, 0) rotate(14deg) scale(1.04);
     opacity: calc(var(--mark-opacity) * .34);
   }
 }
