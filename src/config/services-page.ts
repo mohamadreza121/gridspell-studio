@@ -55,13 +55,13 @@ export const serviceProofProjects = [
     title: "Landing Page Gallery",
     label: "12 live conversion directions",
     href: "/work/landing-page-gallery",
-    image: "/images/work/selected-work/landing-page-gallery-mobile-v3.jpg"
+    image: "/images/work/selected-work/landing-page-gallery-tablet.jpg"
   },
   {
     title: "GridSpell Studio",
     label: "Design system · full website",
     href: "/work/gridspell-studio",
-    image: "/images/work/selected-work/gridspell-studio-mobile-v2.jpg"
+    image: "/images/work/selected-work/gridspell-studio-tablet.jpg"
   }
 ] as const;
 

@@ -256,3 +256,15 @@ test("hero links show three project screenshots without covering the headline or
   });
   expect(clear).toBe(true);
 });
+
+test("gallery hero features the Morrow real estate demo in the raised stack", async ({ page }) => {
+  await page.goto("/work/landing-page-gallery");
+  const stack = page.locator("[data-gallery-stack]");
+  await expect(stack).toHaveCSS("top", "-8px");
+  await expect(stack.getByRole("link")).toHaveCount(3);
+  const realty = stack.getByRole("link", { name: /Luxury Real Estate/ });
+  await expect(realty).toHaveAttribute("href", "/demo/luxury-real-estate");
+  await expect(realty.getByRole("img")).toHaveAttribute("src", "/landing-page-screenshots/luxury-real-estate.jpg");
+  await realty.scrollIntoViewIfNeeded();
+  await realty.getByRole("img").evaluate((image: HTMLImageElement) => image.decode());
+});

@@ -87,7 +87,7 @@ function screenshotPath(concept: LandingPageConcept) {
 }
 
 function HeroScreenshotStack() {
-  const concepts = ["event-launch", "beauty-booking", "ecommerce-drop"]
+  const concepts = ["event-launch", "luxury-real-estate", "ecommerce-drop"]
     .map((slug) => landingPageConcepts.find((concept) => concept.slug === slug))
     .filter((concept): concept is LandingPageConcept => Boolean(concept));
 
@@ -98,7 +98,7 @@ function HeroScreenshotStack() {
   ];
 
   return (
-    <div className="relative min-h-[34rem] sm:min-h-[42rem]">
+    <div data-gallery-stack className="relative -top-[8px] min-h-[34rem] sm:min-h-[42rem]">
       <div aria-hidden="true" className="absolute inset-[12%] rounded-full bg-[#7657ff]/20 blur-[105px]" />
       {concepts.map((concept, index) => {
         const theme = themeFor(concept);
