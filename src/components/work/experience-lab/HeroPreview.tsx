@@ -1,0 +1,252 @@
+import {
+  Aperture,
+  ArrowUpRight,
+  Asterisk,
+  AudioLines,
+  Box,
+  BriefcaseBusiness,
+  Check,
+  ChevronRight,
+  Coffee,
+  Compass,
+  Flower2,
+  Folder,
+  House,
+  Layers,
+  MountainSnow,
+  Play,
+  Scale,
+  Utensils,
+  type LucideIcon
+} from "lucide-react";
+import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { copyFields, pages, presets } from "@/config/experience-lab";
+import { contrast, colorsFor } from "@/lib/experience-lab";
+import type { CopyField, Direction, Scene } from "@/types/experience-lab";
+import styles from "./HeroPreview.module.css";
+
+const marks: Record<Scene, LucideIcon> = {
+  travel: MountainSnow,
+  food: Utensils,
+  fashion: Flower2,
+  technology: Layers,
+  creative: Asterisk,
+  local: House,
+  editorial: Aperture,
+  launch: AudioLines,
+  luxury: Box,
+  legal: Scale,
+  portfolio: BriefcaseBusiness,
+  cafe: Coffee
+};
+
+export const photoUrl = (key: Direction["photo"]) => `/images/lab/${key}.webp`;
+
+type Edit = (key: CopyField | "pages" | "photo") => void;
+
+function editable(edit: Edit | undefined, key: Parameters<Edit>[0]) {
+  if (!edit) return {};
+  const label =
+    key === "pages"
+      ? "pages"
+      : key === "photo"
+        ? "photo"
+        : copyFields[key].label.toLowerCase();
+  return {
+    role: "button",
+    tabIndex: 0,
+    title: `Edit ${label}`,
+    "aria-label": `Edit ${label}`,
+    onClick: () => edit(key),
+    onKeyDown: (event: KeyboardEvent) => {
+      if (event.key === " " || event.key === "Enter") {
+        event.preventDefault();
+        edit(key);
+      }
+    }
+  };
+}
+
+// Fit actual glyphs in the layout’s title rectangle across fonts, translations and devices.
+function Headline({
+  text,
+  font,
+  layout,
+  edit
+}: {
+  text: string;
+  font: Direction["font"];
+  layout: Direction["layout"];
+  edit?: Edit;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = ref.current!;
+    const title = box.firstElementChild as HTMLSpanElement;
+    const fit = () => {
+      const { width, height } = box.getBoundingClientRect();
+      if (!width || !height) return;
+      let low = 0,
+        high = height * 1.15;
+      for (let i = 0; i < 10; i++) {
+        const mid = (low + high) / 2;
+        title.style.fontSize = mid + "px";
+        const size = title.getBoundingClientRect();
+        if (size.width <= width && size.height <= height) low = mid;
+        else high = mid;
+      }
+      title.style.fontSize = low + "px";
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    document.fonts.addEventListener("loadingdone", fit);
+    fit();
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", fit);
+    };
+  }, [text, font, layout]);
+  return (
+    <div className={styles.headline} ref={ref} {...editable(edit, "headline")}>
+      <span>{text}</span>
+    </div>
+  );
+}
+
+function WorkspaceArt() {
+  return (
+    <div className={styles.workspace} aria-hidden="true">
+      <div className={styles.folders}>
+        <Folder /> <Folder />
+      </div>
+      <div className={styles.taskWindow}>
+        <div>
+          <i /> <i /> <i />
+        </div>
+        <strong>Today</strong>
+        {["Review sketches", "Plan the launch", "Team check-in"].map((task, i) => (
+          <span key={task}>
+            {i === 0 ? <Check /> : <i />}
+            {task}
+          </span>
+        ))}
+      </div>
+      <div className={styles.miniDock}>
+        <Compass />
+        <Folder />
+        <Play />
+        <Aperture />
+      </div>
+    </div>
+  );
+}
+
+export function HeroPreview({
+  direction: d,
+  miniature = false,
+  edit
+}: {
+  direction: Direction;
+  miniature?: boolean;
+  edit?: Edit;
+}) {
+  const { surface, ink, accent } = colorsFor(d);
+  const Mark = marks[d.scene];
+  const sample = presets[d.scene];
+
+  const vars = {
+    "--base": surface,
+    "--ink": ink,
+    "--pop": accent,
+    "--on-pop": contrast(accent),
+    "--photo": `url("${photoUrl(d.photo)}")`
+  } as CSSProperties;
+
+  return (
+    <div
+      className={styles.canvas}
+      style={vars}
+      aria-hidden={miniature || undefined}
+      data-mini={miniature}
+    >
+      <div
+        className={styles.hero}
+        data-layout={d.layout}
+        data-font={d.font}
+        data-shape={d.shape}
+        data-mask={d.mask}
+        data-button={d.button}
+        data-motion={miniature ? "off" : d.motion}
+        data-tone={contrast(surface) === "#ffffff" ? "dark" : "light"}
+        data-effect={d.background}
+      >
+        {edit && <div className={styles.editPhoto} {...editable(edit, "photo")} />}
+        <div className={styles.art} aria-hidden="true">
+          {d.layout === "fan" && (
+            <>
+              <i style={{ backgroundImage: `url(${photoUrl("art")})` }} />
+              <i style={{ backgroundImage: `url(${photoUrl("studio")})` }} />
+              <i style={{ backgroundImage: `url(${photoUrl("style")})` }} />
+              <i style={{ backgroundImage: `url(${photoUrl("dunes")})` }} />
+            </>
+          )}
+          <div className={styles.photo} key={d.photo} />
+        </div>
+        {d.layout === "desktop" && <WorkspaceArt />}
+        <div className={styles.texture} aria-hidden="true" />
+        <div className={styles.brand} {...editable(edit, "brand")}>
+          <Mark aria-hidden="true" />
+          <span>{d.brand || sample.brand}</span>
+        </div>
+        {d.pages.length > 0 && (
+          <div className={styles.nav} {...editable(edit, "pages")}>
+            {d.pages.slice(0, 3).map((key) => (
+              <span key={key}>{pages[key]}</span>
+            ))}
+          </div>
+        )}
+        <Headline
+          edit={edit}
+          text={d.headline || sample.headline}
+          font={d.font}
+          layout={d.layout}
+        />
+        <div className={styles.copy}>
+          <p {...editable(edit, "body")}>{d.body || sample.body}</p>
+          <span
+            className={styles.action}
+            {...editable(edit, "action")}
+            onPointerMove={
+              d.button === "magnetic"
+                ? (e) => {
+                    if (e.pointerType !== "mouse") return;
+                    const target = e.currentTarget;
+                    const box = target.getBoundingClientRect();
+                    target.style.setProperty(
+                      "--pull-x",
+                      (e.clientX - box.x - box.width / 2) * 0.13 + "px"
+                    );
+                    target.style.setProperty(
+                      "--pull-y",
+                      (e.clientY - box.y - box.height / 2) * 0.28 + "px"
+                    );
+                  }
+                : undefined
+            }
+          >
+            {d.action || sample.action}
+            <ArrowUpRight aria-hidden="true" />
+          </span>
+        </div>
+        <div className={styles.detail} {...editable(edit, "detail")}>
+          <span>{d.detail || sample.detail}</span>
+          {d.layout === "vista" ? (
+            <Compass aria-hidden="true" />
+          ) : (
+            <ChevronRight aria-hidden="true" />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

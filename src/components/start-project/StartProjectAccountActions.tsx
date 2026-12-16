@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { directionParams, readDirection } from "@/lib/experience-lab";
 import { accountPath } from "@/features/auth/destination";
 import styles from "./StartProjectExperience.module.css";
 
@@ -15,12 +16,7 @@ const projectKeys = [
   "addOns",
   "projectType",
   "source",
-  "design",
-  "scene",
-  "palette",
-  "button",
-  "background",
-  "motion"
+  "design"
 ];
 
 function AccountLinks({ next }: { next: string }) {
@@ -60,6 +56,9 @@ function SelectedAccountLinks() {
     const value = search.get(key);
     if (value) query.set(key, value.slice(0, key === "addOns" ? 500 : 140));
   }
+
+  const direction = readDirection(search);
+  if (direction) directionParams(direction).forEach((value, key) => query.set(key, value));
 
   return <AccountLinks next={`/portal/requests/new${query.size ? `?${query}` : ""}`} />;
 }

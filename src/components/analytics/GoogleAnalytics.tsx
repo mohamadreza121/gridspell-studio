@@ -23,12 +23,16 @@ export function GoogleAnalytics() {
       const sendPageView = () => {
         if (typeof window.gtag !== "function") return;
 
-        const pageLocation = window.location.href;
+        // Do not send custom Lab text or nested design links with page views.
+        const url = new URL(window.location.href);
+        url.searchParams.delete("copy");
+        if (url.searchParams.get("next")?.includes("copy=")) url.searchParams.delete("next");
+        const pageLocation = url.href;
         if (pageLocation === lastTrackedLocation) return;
         lastTrackedLocation = pageLocation;
 
         window.gtag("event", "page_view", {
-          page_path: window.location.pathname + window.location.search,
+          page_path: url.pathname + url.search,
           page_location: pageLocation,
           page_title: document.title
         });

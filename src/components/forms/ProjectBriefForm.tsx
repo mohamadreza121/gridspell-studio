@@ -19,6 +19,8 @@ import {
   WandSparkles
 } from "lucide-react";
 
+import { ExperienceSelectionSummary } from "@/components/forms/ExperienceSelectionSummary";
+import { directionParams, readDirection } from "@/lib/experience-lab";
 import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { ActionButton } from "@/components/ui/ActionControl";
 import { packages } from "@/config/packages";
@@ -214,7 +216,9 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
         .filter(Boolean);
     }
 
+    const direction = readDirection(searchParams);
     const data = {
+      lab: direction ? directionParams(direction).toString() : undefined,
       name: workspace?.name || readField("name"),
       email: workspace?.email || readField("email"),
       company: readField("company"),
@@ -334,6 +338,7 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
 
   return (
     <form onSubmit={submit} noValidate className={`project-brief-form${workspace ? " workspace-project-brief" : ""}`}>
+      {workspace && <ExperienceSelectionSummary />}
       <input type="hidden" name="formStartedAt" value={formStartedAt} />
       <input type="hidden" name="estimateLow" value={packageChoice === selectedPackageId ? estimateLow : ""} />
       <input type="hidden" name="estimateHigh" value={packageChoice === selectedPackageId ? estimateHigh : ""} />
