@@ -427,7 +427,7 @@ export function CreatorBrandExperience() {
 
       <section id="letter" className="creator-paper px-5 py-24 sm:px-8 sm:py-32 lg:px-12 lg:py-40">
         <div className="mx-auto max-w-[1480px]">
-          <div className="relative overflow-hidden rounded-[2.4rem] bg-[#7f3528] px-6 py-16 text-[#f6ead5] sm:px-10 sm:py-20 lg:px-16 lg:py-24">
+          <div className="relative overflow-hidden rounded-[2.4rem] bg-[#7f3528] px-3 py-16 min-[380px]:px-6 text-[#f6ead5] sm:px-10 sm:py-20 lg:px-16 lg:py-24">
             <div aria-hidden="true" className="absolute -right-24 -top-28 h-[26rem] w-[26rem] rounded-full border-[72px] border-[#d8a73a]/12" />
             <div aria-hidden="true" className="absolute bottom-10 right-[12%] h-28 w-36 rotate-[8deg] border-2 border-dashed border-[#f6ead5]/28 p-3 text-center text-[0.48rem] font-black uppercase tracking-[0.16em] text-[#f6ead5]/48 sm:grid sm:place-items-center">
               Posted Sundays<br />Toronto, Canada
@@ -444,7 +444,7 @@ export function CreatorBrandExperience() {
                 </p>
               </div>
 
-              <form className="relative rounded-[1.8rem] border border-[#f6ead5]/22 bg-[#f3e4ca] p-6 text-[#241b16] shadow-[16px_16px_0_rgba(36,27,22,.42)] sm:p-8" onSubmit={(event) => event.preventDefault()}>
+              <form className="relative min-w-0 [&_input]:min-w-0 rounded-[1.8rem] border border-[#f6ead5]/22 bg-[#f3e4ca] p-4 text-[#241b16] min-[380px]:p-6 shadow-[16px_16px_0_rgba(36,27,22,.42)] sm:p-8" onSubmit={(event) => event.preventDefault()}>
                 <div className="flex items-start justify-between gap-5 border-b border-[#241b16]/16 pb-5">
                   <div>
                     <p className="text-[0.52rem] font-black uppercase tracking-[0.19em] text-[#826b5f]">Free weekly letter</p>
@@ -456,7 +456,7 @@ export function CreatorBrandExperience() {
                   <span className="text-[0.52rem] font-black uppercase tracking-[0.17em] text-[#80685c]">Email address</span>
                   <input type="email" className="min-h-12 border-b border-[#241b16]/26 bg-transparent px-0 text-base outline-none placeholder:text-[#241b16]/30 focus:border-[#a7462b]" placeholder="you@email.com" />
                 </label>
-                <button type="submit" className="mt-7 flex min-h-[3.2rem] w-full items-center justify-center gap-3 rounded-full bg-[#241b16] px-6 text-[0.63rem] font-black uppercase tracking-[0.2em] text-white transition hover:bg-[#a7462b]">
+                <button type="submit" className="mt-7 flex min-h-[3.2rem] w-full items-center justify-center gap-2 rounded-full bg-[#241b16] px-2 text-[0.75rem]! font-bold! uppercase tracking-[0.06em] sm:gap-3 sm:px-6 sm:tracking-[0.11em] text-white! transition hover:bg-[#a7462b]">
                   Join 18,000+ readers <ArrowRight className="h-4 w-4" />
                 </button>
                 <p className="mt-4 text-center text-[0.49rem] font-bold uppercase tracking-[0.14em] text-[#897469]">No growth hacks. No daily noise. Unsubscribe anytime.</p>

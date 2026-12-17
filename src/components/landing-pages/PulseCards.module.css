@@ -1,0 +1,197 @@
+.card {
+  --start: var(--secondary);
+  --button-ink: var(--secondary);
+  container-type: inline-size;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(1.5rem, 3vw, 2.25rem);
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 78% 52%, var(--secondary), transparent 53%),
+    linear-gradient(
+      138deg,
+      var(--start),
+      var(--base) 48%,
+      color-mix(in srgb, var(--base) 62%, var(--accent))
+    );
+  box-shadow:
+    inset 0 0 0 1px #0001,
+    0 18px 44px #0a0c0f12;
+}
+
+.card[data-flavor="berry"] {
+  --start: #b71a89;
+  --button-ink: var(--accent);
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    circle at 76% 49%,
+    transparent 0 24cqw,
+    #fff3 24.2cqw 28cqw,
+    transparent 28.2cqw 34cqw,
+    #fff3 34.2cqw 34.4cqw,
+    transparent 34.6cqw
+  );
+  mask-image: linear-gradient(to right, transparent 40%, black 75%);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: clamp(1.2rem, 6cqw, 3rem);
+  min-height: clamp(21rem, 78cqw, 35rem);
+}
+.number,
+.price span {
+  font-weight: 800;
+  font-size: clamp(0.65rem, 1.8cqw, 0.8rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.number {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+}
+.number::before {
+  content: "";
+  width: 1.8em;
+  border-top: 2px solid;
+}
+.content h3 {
+  width: min-content;
+  overflow-wrap: normal;
+  font-size: min(12cqw, 5.65rem);
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.079em;
+  margin-block: 3cqw;
+}
+.notes {
+  max-width: 43cqw;
+  font-size: clamp(0.82rem, 2.45cqw, 1.05rem);
+  line-height: 1.45;
+  font-weight: 600;
+  text-wrap: balance;
+  padding-bottom: 2rem;
+}
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin-top: auto;
+  font-size: clamp(1.65rem, 6cqw, 2.65rem);
+  font-weight: 850;
+  letter-spacing: -0.055em;
+}
+.content button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  margin-top: 0.75rem;
+  padding: 0.9em 1.35em;
+  min-height: 44px;
+  border-radius: 99px;
+  font-weight: 750;
+  font-size: clamp(0.8rem, 2.4cqw, 1rem);
+  background: var(--ink);
+  color: var(--button-ink);
+  cursor: pointer;
+}
+.content button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+.product {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.product img {
+  position: absolute;
+  left: 75%;
+  top: 48%;
+  width: min(26cqw, 11.6rem);
+  height: auto;
+  translate: -50% -50%;
+  rotate: 11deg;
+  filter: drop-shadow(2cqw 3cqw 2cqw #13082036);
+}
+.product::before {
+  content: "";
+  position: absolute;
+  left: 70%;
+  top: calc(48% + min(34cqw, 15rem));
+  width: 36%;
+  height: 6%;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse closest-side, #14061f66, transparent);
+  filter: blur(0.6cqw);
+}
+@container (max-width: 25rem) {
+  .content {
+    min-height: 94cqw;
+    padding: 6cqw;
+  }
+  .content h3 {
+    font-size: 14cqw;
+  }
+  .notes {
+    padding-bottom: 12cqw;
+  }
+  .product img {
+    top: 49%;
+    left: 77%;
+    width: 30cqw;
+    rotate: 9deg;
+  }
+  .product::before {
+    top: calc(49% + 40cqw);
+  }
+  .content button {
+    padding-inline: 1em;
+    font-size: clamp(0.75rem, 3.8cqw, 0.85rem);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product img,
+  .content button {
+    transition: transform 350ms ease;
+  }
+  .card:hover img {
+    transform: translateY(-2%) rotate(-5deg);
+  }
+  .content button:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.stage {
+  container-type: inline-size;
+}
+.poster {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  translate: -50% -50%;
+  rotate: 5.33deg;
+  width: 69%;
+  object-fit: contain;
+  height: 77.5%;
+}
+@container (width < 600px) {
+  .poster {
+    height: 67.5%;
+  }
+}
+.stage:has(canvas[data-ready]) .poster {
+  visibility: hidden;
+}
