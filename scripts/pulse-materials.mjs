@@ -1,43 +1,28 @@
-// Material maps shared by the offline product shots and the spinning WebGL model.
+// The stamped lid and separate pull tab share a single texture atlas.
 import sharp from "sharp";
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const gaussian = (d) => Math.exp(-d * d);
-const size = 2048;
 const lidSize = 1024;
 const neutral = 128;
 
 // R/G describe the slope of the bead. Blue records coverage above neutral
 // and the soft contact shadow below it. Neutral pixels leave the print alone.
-function condensation(lid = false) {
-  const dim = lid ? lidSize : size;
+function lidCondensation() {
+  const dim = lidSize;
   const data = Buffer.alloc(dim * dim * 3, neutral);
-  let seed = lid ? 78482 : 61524;
+  let seed = 78482;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const beads = [];
   function add(x, y, r) {
-    if (lid) {
-      if (Math.hypot(x - 512, y - 512) + r > 446) return;
-    } else {
-      // Leave the copy legible and soften the transition to the wetter edges.
-      const dx = Math.abs(x - 1536);
-      if (Math.abs(x - 512) < 295 && y > 180 && y < 1840) return;
-      if (
-        (dx < 285 && y > 409 && y < 1140) ||
-        (dx < 112 && y > 250 && y < 400) ||
-        (dx < 174 && y > 1150 && y < 1280) ||
-        (dx < 110 && y > 1300 && y < 1605) ||
-        (dx < 172 && y > 1610 && y < 1788)
-      )
-        r *= 0.22;
-    }
+    if (Math.hypot(x - 512, y - 512) + r > 446) return;
     if (r < 1.35 || x < 2 * r || x > dim - 2 * r) return;
     beads.push({ x, y, r });
   }
-  for (let i = 0; i < (lid ? 345 : 2750); i++) {
+  for (let i = 0; i < 345; i++) {
     const x = rand() * dim,
-      y = lid ? rand() * dim : 152 + rand() * 1740;
-    const r = 1.4 + (lid ? 21 : 14) * rand() ** 4;
+      y = rand() * dim;
+    const r = 1.4 + 21 * rand() ** 4;
     add(x, y, r);
     if (r > 6) {
       for (let j = 0; j < 4; j++) {
@@ -51,14 +36,13 @@ function condensation(lid = false) {
   const occupied = new Uint8Array(dim * dim);
   for (const { x, y, r } of beads.sort((a, b) => b.r - a.r)) {
     if (occupied[Math.round(y) * dim + Math.round(x)]) continue;
-    const ry = r * (lid ? 1 : 1.18 + r * 0.012) * (0.91 + 0.17 * rand());
-    const lean = (rand() - 0.5) * 0.22,
-      pinch = lid ? 0 : 0.025 + r * 0.006;
+    const ry = r * (0.91 + 0.17 * rand());
+    const lean = (rand() - 0.5) * 0.22;
     const phase = rand() * Math.PI * 2;
     for (let j = Math.floor(y - 2 * ry); j <= y + 2 * ry; j++) {
       const v = (j - y) / ry;
       for (let i = Math.floor(x - 2 * r); i <= x + 2 * r; i++) {
-        const u = ((i - x) / r + v * lean) / (1 + pinch * v);
+        const u = (i - x) / r + v * lean;
         const d = Math.hypot(u, v) * (1 + 0.034 * Math.sin(3 * Math.atan2(v, u) + phase));
         const k = j * dim + i;
         if (d < 1.95) occupied[k] = 1;
@@ -82,12 +66,10 @@ function condensation(lid = false) {
   return data;
 }
 
-// The same lighting calculation is used in the fragment shader. The bright
-// crescent is focused light on the far edge, opposite the softbox reflection.
-export function water(map, index, across, direction = 1) {
+function lidWater(map, index) {
   const amount = (map[index + 2] - neutral) / 127;
-  if (amount <= 0) return { light: 1 + amount, shine: 0, shiftX: 0, shiftY: 0 };
-  const u = (direction * (map[index] - neutral)) / 127,
+  if (amount <= 0) return { light: 1 + amount, shine: 0 };
+  const u = (map[index] - neutral) / 127,
     v = (map[index + 1] - neutral) / 127;
   const d = Math.hypot(u, v);
   const edge = gaussian((d - 0.87) * 6);
@@ -96,12 +78,12 @@ export function water(map, index, across, direction = 1) {
   const shine =
     amount *
     clamp(
-      1.35 * dot(-0.3 - 0.48 * across, -0.46, 4.8) +
+      1.35 * dot(-0.3, -0.46, 4.8) +
         0.72 * dot(0.21, 0.64, 3.3) +
-        0.45 * dot(0.56 - 0.37 * across, -0.17, 8) +
+        0.45 * dot(0.56, -0.17, 8) +
         0.32 * edge * clamp(v + 0.4 * u)
     );
-  return { light, shine, shiftX: -u * 3, shiftY: -v * 3 };
+  return { light, shine };
 }
 
 const svg = (body) =>
@@ -157,14 +139,8 @@ function lidArt() {
   return [base, pull];
 }
 
-export async function materials() {
-  const dew = condensation();
-  // Small quantization steps keep the shared slope map compact and neutral exact.
-  for (let i = 0; i < dew.length; i++) dew[i] = Math.min(255, Math.round(dew[i] / 8) * 8);
-  await sharp(dew, { raw: { width: size, height: size, channels: 3 } })
-    .webp({ lossless: true })
-    .toFile("public/images/pulse-drip/dew.webp");
-  const beads = condensation(true);
+export async function renderLid() {
+  const beads = lidCondensation();
   const layers = [];
   let seed = 342;
   for (const svg of lidArt()) {
@@ -174,7 +150,7 @@ export async function materials() {
       seed = (seed * 16807) % 2147483647;
       const grain =
         (seed / 2147483647 - 0.5) * 22 + 3 * Math.sin(2.4 * Math.floor(i / lidSize));
-      const { light, shine } = water(beads, 3 * i, 0);
+      const { light, shine } = lidWater(beads, 3 * i);
       for (let c = 0; c < 3; c++) {
         const v = (pixels[4 * i + c] + grain) * light;
         pixels[4 * i + c] = Math.round(255 * clamp((v + (255 - v) * shine) / 255));
@@ -187,5 +163,4 @@ export async function materials() {
     .resize(512, 1024)
     .webp({ quality: 90 })
     .toFile("public/images/pulse-drip/lid.webp");
-  return { dew, layers };
 }

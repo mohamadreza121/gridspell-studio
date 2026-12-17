@@ -1,16 +1,12 @@
-// Offline artwork export. Run with Node 24, sharp and DejaVu Sans Bold installed.
+// Offline artwork export. Run with Node 24, Playwright Chromium, sharp and DejaVu Sans Bold installed.
 import sharp from "sharp";
 import { pulseFlavors } from "../src/components/landing-pages/PulseFlavorData.ts";
-import { materials, water } from "./pulse-materials.mjs";
-const { dew, layers } = await materials();
-const width = 900,
-  height = 2250,
-  R = 448,
-  cx = width / 2;
-const clamp = (x) => Math.max(0, Math.min(1, x));
-const gauss = (x) => Math.exp(-x * x);
-const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
-const layer = (body, w = width, h = height) =>
+import { renderLid } from "./pulse-materials.mjs";
+import { renderPosters } from "./render-pulse-posters.mjs";
+
+await renderLid();
+const height = 2250;
+const layer = (body, w, h) =>
   Buffer.from(
     `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">${body}</svg>`
   );
@@ -18,11 +14,6 @@ const svgText = (s, y, sz, extra = "") =>
   `<text x="0" y="${y}" ${extra} font-size="${sz}" font-weight="bold" text-anchor="middle" font-family="DejaVu Sans">${s}</text>`;
 const tx = 1500;
 for (const f of pulseFlavors) {
-  let seed = 410733;
-  function rand() {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  }
   const label = await sharp(
     layer(
       `
@@ -66,110 +57,9 @@ ${svgText("12 FL OZ / 355 ML", 1910, 28)}
     .raw()
     .toBuffer();
   await renderWrap(f, label);
-  // Mirror and offset the shared map for a distinct pattern on each flavor.
-  const direction = Number(f.number) % 2 ? 1 : -1;
-  const offset = Number(f.number) > 2 ? 22 : -22;
-  const rgba = Buffer.alloc(width * height * 4);
-  const profile = (y) =>
-    0.856 + 0.144 * smooth((y - 84) / 143) - 0.132 * smooth((y - 2108) / 75);
-  for (let y = 28; y < 2249; y++) {
-    for (let x = 1; x < width; x++) {
-      const u = (x - cx) / R;
-      let v = y;
-      for (let i = 0; i < 2; i++)
-        v = 58 + (y - 90 - 98 * Math.sqrt(Math.max(0, profile(v) ** 2 - u * u))) / 0.967;
-      const p = profile(v),
-        a = u / p;
-      if (Math.abs(a) >= 1 || v < 55 || v > 2186) continue;
-      const phi = Math.asin(a),
-        z = Math.cos(phi);
-      const k = (y * width + x) * 4;
-      const col = Math.floor(2048 * (0.75 + (direction * phi) / (2 * Math.PI)));
-      const row = Math.floor((2048 * v) / height) + offset;
-      const wet = water(dew, 3 * (row * 2048 + col), a, direction);
-      const j =
-        3 * (Math.floor(v + wet.shiftY) * tx + Math.round(tx / 2 + phi * R + wet.shiftX));
-      const neck = (profile(v + 1) - profile(v - 1)) * R * 0.5;
-      const light =
-        0.61 +
-        0.415 * z -
-        0.11 * a -
-        0.106 * gauss((a - 0.63) * 7) +
-        neck * 0.36 -
-        0.215 * gauss((v - 87) / 14) -
-        0.18 * gauss((v - 2179) / 12);
-      const reflection =
-        0.38 * gauss((a + 0.68) * 7) +
-        0.15 * gauss((a + 0.72) * 23) +
-        0.14 * gauss((a - 0.84) * 13) +
-        0.25 * gauss((a - 0.95) * 47) +
-        0.11 * gauss((a + 0.96) * 37) +
-        0.053 * gauss((a + 0.24) * 5) +
-        0.34 * gauss((v - 141) / 34) * gauss((a + 0.47) * 2) +
-        0.34 * gauss((v - 2135) / 9) * gauss((a - 0.61) * 5);
-      const grain = (rand() - 0.5) * 9;
-      for (let c = 0; c < 3; c++) {
-        const val = label[j + c] * light;
-        const surface = (val + (255 - val) * reflection) * wet.light;
-        rgba[k + c] = Math.round(
-          255 * clamp((surface + (255 - surface) * wet.shine + grain) / 255)
-        );
-      }
-      rgba[k + 3] = 255;
-    }
-  }
-  const gradient = [
-    "#34343a",
-    "#f4f7ff",
-    "#8a8986",
-    "#fff",
-    "#bebfc6",
-    "#52565b",
-    "#babdc3",
-    "#24272d",
-    "#959a9a",
-    "#fff",
-    "#303137"
-  ]
-    .map((color, i) => `<stop offset="${i / 10}" stop-color="${color}"/>`)
-    .join("");
-  const metal =
-    layer(`<defs><linearGradient id="metal">${gradient}</linearGradient></defs>
-<path d="M58 2170 Q65 2199 96 2211 C240 2260 660 2260 804 2211 Q835 2199 842 2170 C754 2239 146 2239 58 2170Z" fill="url(#metal)" stroke="#525560" stroke-width="2"/>
-<path d="M69 2189 C185 2257 715 2257 831 2189" fill="none" stroke="white" stroke-width="5"/>
-<path d="M49 90V109 A401 88 0 0 0 851 109V90Z" fill="url(#metal)" stroke="#404146" stroke-width="2"/>
-<ellipse cx="450" cy="90" rx="401" ry="88" fill="url(#metal)" stroke="#72787a" stroke-width="2"/>
-<ellipse cx="450" cy="90" rx="396" ry="85" fill="none" stroke="#fff" stroke-width="5"/>
-<ellipse cx="450" cy="91" rx="386" ry="81" fill="#505565" stroke="#bfc7d7" stroke-width="3"/>
-`);
-  // The tab sits above the recessed lid. Project the two layers separately.
-  const cap = await Promise.all(
-    layers.map(async (pixels, i) => ({
-      input: await sharp(pixels, { raw: { width: 1024, height: 1024, channels: 4 } })
-        .composite([
-          {
-            input: layer('<circle cx="512" cy="512" r="512"/>', 1024, 1024),
-            blend: "dest-in"
-          }
-        ])
-        .png()
-        .toBuffer()
-        .then((image) => sharp(image).resize(754, 158, { fit: "fill" }).png().toBuffer()),
-      top: i ? 2 : 14,
-      left: 73
-    }))
-  );
-  await sharp(rgba, { raw: { width, height, channels: 4 } })
-    .composite([{ input: metal }, ...cap])
-    .png()
-    .toBuffer()
-    .then((buf) =>
-      sharp(buf)
-        .resize(440, 1100)
-        .webp({ quality: 93 })
-        .toFile("public/images/pulse-drip/" + f.key + ".webp")
-    );
 }
+await renderPosters();
+
 // Use the exact front print for the spinning model, before applying studio lighting.
 // The texture seam runs down the right side, halfway between the two labels.
 async function renderWrap(f, front) {
