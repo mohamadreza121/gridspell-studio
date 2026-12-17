@@ -72,14 +72,12 @@ export function WorkExperienceBoundary() {
   const reduceMotion = usePrefersReducedMotion();
   const useDesktopExperience = useMediaQuery("(min-width: 1024px)");
 
-  if (reduceMotion || !useDesktopExperience) {
-    return <WorkStaticFallback />;
-  }
-
   return (
     <>
       <ExperienceLab />
-      <DeferredWorkRollScene />
+      <div id="projects" tabIndex={-1}>
+        {reduceMotion || !useDesktopExperience ? <WorkStaticFallback /> : <DeferredWorkRollScene />}
+      </div>
     </>
   );
 }

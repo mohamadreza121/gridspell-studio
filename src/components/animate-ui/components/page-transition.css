@@ -1,0 +1,156 @@
+/* Five horizontal strips. The incoming snapshot contains the monogram, then
+   each strip uncovers the live destination from the same side. */
+.spell-transition {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  isolation: isolate;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spell-transition[data-phase] {
+    display: block;
+  }
+  .spell-transition > i {
+    --n: 0;
+    --ray: #ac96ff;
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--n) * 20%);
+    height: calc(20% + 1px);
+    overflow: hidden;
+    background: #080910;
+    --time: 365ms cubic-bezier(0.6, 0.02, 0.16, 1) calc(var(--n) * 32ms) both;
+  }
+  .spell-transition > i:nth-child(2) {
+    --n: 1;
+    --ray: #9066ff;
+  }
+  .spell-transition > i:nth-child(3) {
+    --n: 2;
+    --ray: #707dff;
+  }
+  .spell-transition > i:nth-child(4) {
+    --n: 3;
+    --ray: #549eff;
+  }
+  .spell-transition > i:nth-child(5) {
+    --n: 4;
+    --ray: #38daff;
+  }
+  .spell-transition > i::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--n) * -20dvh);
+    height: 100dvh;
+    background:
+      url("/images/gridspell-bands.svg") center / clamp(90px, 20vmin, 208px) auto
+        no-repeat,
+      radial-gradient(ellipse at 50% 50%, #8560ff2d, transparent 43%),
+      radial-gradient(#b9c7ff29 0.8px, transparent 1px) center / 24px 24px,
+      linear-gradient(120deg, #080910 8%, #14122a 50%, #0a1522 85%);
+    box-shadow: inset 0 0 18vmin #05060aa6;
+  }
+  .spell-transition > i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-left: 2px solid var(--ray);
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ray) 45%, transparent),
+      transparent 11%
+    );
+    transform: translateX(-100%);
+  }
+  .spell-transition[data-phase="reveal"] > i {
+    animation: spell-out var(--time);
+  }
+  .spell-transition[data-phase="reveal"] > i::after {
+    animation: spell-edge var(--time);
+  }
+  .spell-transition[data-reverse] {
+    transform: scaleX(-1);
+  }
+  .spell-transition[data-reverse] > i::before {
+    transform: scaleX(-1);
+  }
+  @keyframes spell-out {
+    from {
+      clip-path: inset(0);
+    }
+    to {
+      clip-path: inset(0 0 0 100%);
+    }
+  }
+  @keyframes spell-edge {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+  :root[data-spell-cover]::view-transition-group(root) {
+    animation: none;
+  }
+  :root[data-spell-cover]::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-spell-cover]::view-transition-new(root) {
+    --from: left;
+    mix-blend-mode: normal;
+    mask-image:
+      linear-gradient(black, black), linear-gradient(black, black),
+      linear-gradient(black, black), linear-gradient(black, black),
+      linear-gradient(black, black);
+    mask-repeat: no-repeat;
+    mask-position:
+      var(--from) top,
+      var(--from) 25%,
+      var(--from) 50%,
+      var(--from) 75%,
+      var(--from) bottom;
+    animation: spell-in 290ms linear both;
+  }
+  :root[data-spell-cover="back"]::view-transition-new(root) {
+    --from: right;
+  }
+  @keyframes spell-in {
+    0% {
+      mask-size: 0% 20.15%;
+    }
+    25% {
+      mask-size:
+        30% 20.15%,
+        10% 20.15%,
+        2% 20.15%,
+        0% 20.15%,
+        0% 20.15%;
+    }
+    50% {
+      mask-size:
+        96% 20.15%,
+        81% 20.15%,
+        54% 20.15%,
+        24% 20.15%,
+        5% 20.15%;
+    }
+    75% {
+      mask-size:
+        100% 20.15%,
+        100% 20.15%,
+        98% 20.15%,
+        89% 20.15%,
+        68% 20.15%;
+    }
+    100% {
+      mask-size: 100% 20.15%;
+    }
+  }
+}

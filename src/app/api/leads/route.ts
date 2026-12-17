@@ -1,13 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { guestClaimAge, guestClaimCookie, guestClaimHash, guestClaimToken } from "@/features/requests/guest-claim";
 import { createClient } from "@/lib/supabase/server";
-import {
-  backgroundOptions,
-  buttonEffects,
-  experiencePalettes,
-  experienceScenes,
-  motionOptions
-} from "@/config/experience-lab";
+import { describeDirection, directionParams, readDirection } from "@/lib/experience-lab";
 import { packages } from "@/config/packages";
 import {
   adminLeadNotificationTemplate,
@@ -45,36 +39,17 @@ function jsonError(message: string, status: number, retryAfter?: number) {
   );
 }
 
-function getExperienceSelection(request: Request) {
+function getExperienceSelection(request: Request, lab?: string) {
   const referer = request.headers.get("referer");
-  if (!referer) return null;
+  const query = lab !== undefined
+    ? new URLSearchParams(lab)
+    : referer && URL.canParse(referer) ? new URL(referer).searchParams : null;
+  const direction = query && readDirection(query);
+  if (!direction) return null;
 
-  try {
-    const url = new URL(referer);
-    const scene = experienceScenes.find((item) => item.id === url.searchParams.get("scene"));
-    const palette = experiencePalettes.find(
-      (item) => item.id === url.searchParams.get("palette")
-    );
-    const button = buttonEffects.find((item) => item.id === url.searchParams.get("button"));
-    const background = backgroundOptions.find(
-      (item) => item.id === url.searchParams.get("background")
-    );
-    const motion = motionOptions.find((item) => item.id === url.searchParams.get("motion"));
-
-    if (!scene || !palette || !button || !background || !motion) {
-      return null;
-    }
-
-    return [
-      `Direction: ${scene.label}`,
-      `Palette: ${palette.label}`,
-      `Button: ${button.label}`,
-      `Background: ${background.label}`,
-      `Motion: ${motion.label}`
-    ].join("\n");
-  } catch {
-    return null;
-  }
+  return `Design Lab
+${describeDirection(direction)}
+${getSiteUrl()}/work?${directionParams(direction)}`;
 }
 
 function packageLabel(packageId?: string | null) {
@@ -176,7 +151,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const experienceSelection = getExperienceSelection(request);
+    const experienceSelection = getExperienceSelection(request, lead.lab);
     const projectIntakeDetails = buildProjectIntakeDetails(lead);
     const messageBlocks = [lead.message];
 
@@ -185,7 +160,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (experienceSelection) {
-      messageBlocks.push(`Experience Lab selection:\n${experienceSelection}`);
+      messageBlocks.push(experienceSelection);
     }
 
     const messageForStorage = messageBlocks.join("\n\n");
@@ -327,7 +302,7 @@ export async function POST(request: NextRequest) {
             timeline: lead.timeline || lead.pricingTimeline,
             servicesNeeded: lead.servicesNeeded,
             addOns: lead.addOns,
-            message: lead.message,
+            message: experienceSelection ? `${lead.message}\n\n${experienceSelection}` : lead.message,
             adminUrl: `${siteUrl}/admin/leads`
           }),
           replyTo: lead.email,

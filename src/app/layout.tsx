@@ -1,3 +1,4 @@
+import { PageTransition } from "@/components/animate-ui/components/page-transition";
 import type { Metadata, Viewport } from "next";
 import "@/app/globals.css";
 
@@ -122,7 +123,7 @@ export default function RootLayout({
       </head>
       <body>
         <TinyPhoneNav accountHref="/login" accountLabel="Client login" />
-        {children}
+        <PageTransition effect="bands">{children}</PageTransition>
         <GoogleAnalytics />
       </body>
     </html>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
@@ -92,13 +93,13 @@ export function SmallPhonePricingFallback() {
                   ))}
                 </ul>
 
-                <a
+                <Link prefetch={false}
                   href={startProjectHref(item, high)}
                   className="mt-7 flex min-h-12 items-center justify-between border-t border-[#8be9ff]/35 pt-5 text-sm font-semibold text-white"
                 >
                   Start with {item.name}
                   <ArrowUpRight className="h-4 w-4 text-[#8be9ff]" aria-hidden="true" />
-                </a>
+                </Link>
               </article>
             );
           })}
@@ -111,10 +112,10 @@ export function SmallPhonePricingFallback() {
           <p className="mt-4 text-sm leading-7 text-white/46">
             Send the business goal, budget range, and timeline. GridSpell will recommend the right scope before anything is approved.
           </p>
-          <a href="/start-project" className="mt-6 flex min-h-12 items-center justify-between border-t border-white/[0.1] pt-5 text-sm font-semibold text-white">
+          <Link prefetch={false} href="/start-project" className="mt-6 flex min-h-12 items-center justify-between border-t border-white/[0.1] pt-5 text-sm font-semibold text-white">
             Request a recommendation
             <ArrowUpRight className="h-4 w-4 text-[#8be9ff]" aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </Container>
     </main>

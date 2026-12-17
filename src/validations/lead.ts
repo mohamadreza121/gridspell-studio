@@ -38,6 +38,7 @@ export const leadSchema = z.object({
 });
 
 export const leadSubmissionSchema = leadSchema.extend({
+  lab: z.string().max(1900).optional(),
   workspace: z.object({
     organizationId: z.uuid(),
     requestKey: z.uuid()

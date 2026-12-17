@@ -1,0 +1,248 @@
+.caption,
+.nudge,
+.row,
+.range,
+.gradient,
+.switcher,
+.strip,
+.restore {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.position {
+  margin-bottom: 18px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.caption {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.caption span,
+.range span {
+  margin-left: auto;
+  color: var(--active);
+  font-size: 12px;
+}
+.menu,
+.fields,
+.switcher {
+  width: 100%;
+  background: #0c0e17a1;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.menu {
+  font-weight: 550;
+  font-size: 14px;
+  padding: 10px 9px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  color: #f7f7ff;
+}
+.menu option {
+  background: #1b1d29;
+}
+.nudge button,
+.switcher button,
+.row button {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  height: 34px;
+  border-radius: 7px;
+  color: #e6e8fc;
+  background: #ffffff0c;
+}
+.sizeRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sizeRow input {
+  min-width: 40px;
+  width: 100%;
+  flex: 1;
+  accent-color: var(--active);
+  cursor: pointer;
+}
+.sizeRow output {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch;
+  text-align: right;
+}
+.sizeRow button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 34px;
+  border-radius: 8px;
+  background: #ffffff0d;
+  color: #e6e8fc;
+}
+.sizeRow button:enabled:hover {
+  background: #ffffff20;
+}
+.sizeRow button:disabled {
+  opacity: 0.4;
+}
+.fitNote {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.sizeRow button svg,
+.nudge button svg {
+  width: 16px;
+}
+.readout {
+  font-size: 12px;
+  margin-top: 9px;
+  white-space: pre;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.switcher {
+  padding: 4px;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.switcher button {
+  height: 31px;
+  font-size: 12px;
+  background: none;
+  color: var(--muted);
+  font-weight: 650;
+}
+.switcher button[aria-pressed="true"] {
+  background: #3a4055;
+  box-shadow:
+    inset 0 1px 1px #fff2,
+    0 2px 4px #0004;
+  color: white;
+}
+.fields {
+  padding: 0 12px;
+  margin-bottom: 16px;
+}
+.fields > * + * {
+  border-top: 1px solid var(--line);
+}
+.row {
+  min-height: 53px;
+}
+.row input[type="color"] {
+  border: none;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  width: 29px;
+  height: 29px;
+}
+.row input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.row input[type="color"]::-webkit-color-swatch {
+  border: 1px solid #ffffff5c;
+  border-radius: 8px;
+}
+.row input[type="text"] {
+  width: 70px;
+  background: #ffffff0b;
+  border-radius: 5px;
+  padding: 6px 1px;
+  font:
+    12px ui-monospace,
+    monospace;
+  text-align: center;
+  margin-left: auto;
+  color: #eeeffa;
+}
+.row button {
+  flex: none;
+  width: 20px;
+  background: none;
+}
+.row button svg {
+  width: 14px;
+}
+.range {
+  flex-wrap: wrap;
+  padding: 12px 0 15px;
+}
+.range input {
+  width: 100%;
+  cursor: pointer;
+  accent-color: var(--active);
+  height: 17px;
+}
+.gradient {
+  cursor: pointer;
+  min-height: 47px;
+}
+.gradient input {
+  accent-color: var(--active);
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+}
+.restore {
+  margin-bottom: 22px;
+  min-height: 34px;
+  color: #cfdefc;
+}
+.strip {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.row button.target {
+  width: auto;
+  font: inherit;
+  color: inherit;
+}
+.row .target[aria-pressed="true"] {
+  color: var(--active);
+}
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  margin: -4px 0 8px;
+}
+.strip button:hover {
+  outline: 1px solid var(--active);
+  outline-offset: 2px;
+}
+.strip button {
+  width: 29px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffffff40;
+}
+@media (hover: hover) {
+  .nudge button:enabled:hover,
+  .switcher button:hover,
+  .row button:hover {
+    background-color: #ffffff20;
+  }
+}
+@media (max-width: 1000px) {
+  .row {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .fields {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .menu,
+  .row input[type="text"] {
+    font-size: 16px;
+  }
+  .row input[type="text"] {
+    width: 88px;
+  }
+}
