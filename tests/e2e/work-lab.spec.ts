@@ -266,3 +266,41 @@ test("work-lab saves per-element colors, gradients, and photo tint", async ({ pa
   await expect(layer("headline")).toHaveCSS("background-image", "none");
   await expect(layer("pages")).toHaveCSS("color", "rgb(255, 119, 170)");
 });
+
+test("work-lab text and controls stay reachable in every layout", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/work");
+  const lab = page.locator("#lab");
+  const device = (page.viewportSize()?.width ?? 0) < 1100 ? "Phone" : "Desktop";
+  await expect(
+    lab.getByRole("button", { name: device + " preview", exact: true })
+  ).toHaveAttribute("aria-pressed", "true");
+  await lab.getByRole("button", { name: "Layout", exact: true }).click();
+  const layouts = lab.locator("#design-tools button[aria-pressed]");
+  await expect(layouts).toHaveCount(12);
+  const preview = lab.locator('[aria-label="Design preview"] [data-layout]');
+  for (const layout of await layouts.all()) {
+    await layout.click();
+    await preview.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" })
+    );
+    await expect
+      .poll(() =>
+        preview.evaluate((el) => {
+          const missed: string[] = [];
+          for (const part of el.querySelectorAll<HTMLElement>("[data-part]")) {
+            if (!part.offsetWidth) continue;
+            const r = part.getBoundingClientRect();
+            const hit = document.elementFromPoint(
+              r.left + r.width / 2,
+              r.top + r.height / 2
+            );
+            if (hit?.closest("[data-part]") !== part)
+              missed.push(el.getAttribute("data-layout") + " " + part.dataset.part);
+          }
+          return missed;
+        })
+      )
+      .toEqual([]);
+  }
+});

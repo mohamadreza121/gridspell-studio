@@ -1077,6 +1077,18 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
+/* Large glyphs can intercept clicks outside the headline's line box.
+   Confine the drag surface to the selection rectangle without clipping the text. */
+.hero [data-part="headline"][role="button"]:not([data-moving]) {
+  pointer-events: none;
+}
+.hero [data-part="headline"][role="button"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+}
 .hero [data-part][role="button"]:focus-visible,
 .hero[data-active="headline"] [data-part="headline"],
 .hero[data-active="brand"] [data-part="brand"],
