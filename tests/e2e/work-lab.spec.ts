@@ -8,6 +8,9 @@ test("work-lab edits, restores and passes the same design into the brief", async
   const lab = page.getByRole("region", { name: "Design Lab" });
   const button = (name: string) => lab.getByRole("button", { name, exact: true });
   const preview = lab.getByRole("region", { name: "Design preview" });
+  await expect(
+    button((page.viewportSize()?.width ?? 0) < 1100 ? "Phone preview" : "Desktop preview")
+  ).toHaveAttribute("aria-pressed", "true");
   await expect(lab.locator("#design-tools button")).toHaveCount(12);
   await button("Restaurant").click();
   await expect(preview).toContainText("Double down.");
@@ -23,7 +26,7 @@ test("work-lab edits, restores and passes the same design into the brief", async
   await button("Layout").click();
   await button("Panorama").click();
   await button("Colors").click();
-  await expect(lab.locator("#design-tools button")).toHaveCount(24);
+  await expect(lab.locator("#design-tools [data-colors] button")).toHaveCount(24);
   await button("Blue ice").click();
   await lab.getByLabel("Base", { exact: true }).fill("#031234");
   await lab.getByLabel("Accent", { exact: true }).fill("#c71585");
@@ -39,6 +42,10 @@ test("work-lab edits, restores and passes the same design into the brief", async
   await button("Glow").click();
   await button("Pages").click();
   await button("Booking").click();
+  await preview.locator('[data-part="headline"]').press("Shift+ArrowDown");
+  await button("Colors").click();
+  await button("Elements").click();
+  await lab.getByLabel("Text hex", { exact: true }).fill("#602569");
   await button("Expand preview").click();
   const expanded = page.getByRole("dialog", { name: "Expanded preview" });
   await expect(expanded).toContainText("Café Montréal & Co.");
@@ -50,6 +57,8 @@ test("work-lab edits, restores and passes the same design into the brief", async
   await expect(dialog).toContainText("Café Montréal & Co.");
   const shareLink = await dialog.getByLabel("Design link").inputValue();
   const params = new URL(shareLink).searchParams;
+  expect(params.get("phone") || params.get("desktop")).toContain("headline.");
+  expect(params.get("paint")).toContain("headline.602569");
   expect(Object.fromEntries(params)).toMatchObject({
     scene: "food",
     layout: "vista",
@@ -121,4 +130,139 @@ test("work-lab can open old links and ignore invalid options", async ({ page }) 
     "href",
     /palette=tomato/
   );
+});
+
+test("work-lab drags individual layers, preserves clicks and restores both devices", async ({
+  page,
+  hasTouch
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/work");
+  const lab = page.locator("#lab");
+  const canvas = lab.getByRole("region", { name: "Design preview" });
+  const layer = (name: string) => canvas.locator(`[data-part="${name}"]`);
+  const button = (name: string) => lab.getByRole("button", { name, exact: true });
+  const device = (page.viewportSize()?.width ?? 0) < 1100 ? "phone" : "desktop";
+  await expect(
+    button(device === "phone" ? "Phone preview" : "Desktop preview")
+  ).toHaveAttribute("aria-pressed", "true");
+  // Device changes resize the preview. Allow its ResizeObserver to fit the title first.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise<void>((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => done()))
+    );
+  });
+  const session = hasTouch ? await page.context().newCDPSession(page) : null;
+
+  async function drag(key: string, dx: number, dy: number) {
+    const box = (await layer(key).boundingBox())!;
+    const x = box.x + box.width / 2,
+      y = box.y + box.height / 2;
+    if (session) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x, y }]
+      });
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: x + dx, y: y + dy }]
+      });
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: []
+      });
+    } else {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx, y + dy, { steps: 5 });
+      await page.mouse.up();
+    }
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get(device))
+      .toContain(key + ".");
+    return box;
+  }
+
+  const headlineTop = async () =>
+    (await layer("headline").boundingBox())!.y - (await canvas.boundingBox())!.y;
+  const originalTop = await headlineTop();
+  const start = await drag("headline", 0, 65);
+  const moved = (await layer("headline").boundingBox())!;
+  expect(moved.y - start.y).toBeCloseTo(65, 0);
+  await expect(button("Designs")).toHaveAttribute("aria-pressed", "true");
+  await button("Undo").click();
+  await expect.poll(headlineTop).toBeCloseTo(originalTop, 0);
+  await button("Redo").click();
+  await expect.poll(headlineTop).toBeCloseTo(originalTop + 65, 0);
+  await drag("brand", 15, 22);
+  await drag("pages", -24, 16);
+  await drag("body", 0, -20);
+  await drag("action", 22, 0);
+  await drag("detail", 0, -26);
+  const saved = new URL(page.url()).searchParams.get(device);
+  await button(device === "phone" ? "Desktop preview" : "Phone preview").click();
+  await layer("headline").press("Shift+ArrowDown");
+  const other = device === "phone" ? "desktop" : "phone";
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get(other))
+    .toContain("headline.");
+  expect(new URL(page.url()).searchParams.get(device)).toBe(saved);
+  await page.reload();
+  await expect.poll(headlineTop).toBeCloseTo(originalTop + 65, 0);
+  await button("Layout").click();
+  await button("Reset position").click();
+  await expect.poll(headlineTop).toBeCloseTo(originalTop, 0);
+  await button("Designs").click();
+  await layer("headline").click();
+  await expect(lab.getByLabel("Headline", { exact: true })).toBeVisible();
+});
+
+test("work-lab saves per-element colors, gradients, and photo tint", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/work");
+  const lab = page.locator("#lab");
+  const button = (name: string) => lab.getByRole("button", { name, exact: true });
+  const layer = (name: string) =>
+    lab.locator(`[aria-label="Design preview"] [data-part="${name}"]`);
+  await expect(
+    button((page.viewportSize()?.width ?? 0) < 1100 ? "Phone preview" : "Desktop preview")
+  ).toHaveAttribute("aria-pressed", "true");
+  await button("Colors").click();
+  await expect(button("Colors")).toHaveAttribute("aria-pressed", "true");
+  await layer("headline").click();
+  await lab.getByLabel("Text hex", { exact: true }).fill("#badfff");
+  await lab.getByLabel("Gradient text").check();
+  await lab.getByLabel("End color hex").fill("ff6099");
+  await lab.getByLabel("Angle", { exact: true }).press("Home");
+  await lab.getByLabel("Angle", { exact: true }).blur();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await layer("pages").click();
+  await button("Apply #badfff to navigation links").click();
+  await expect(layer("pages")).toHaveCSS("color", "rgb(186, 223, 255)");
+  await lab.getByLabel("Links hex").fill("#ff77aa");
+  await lab.getByLabel("Fill hex", { exact: true }).fill("#290921");
+  await lab.getByLabel("Fill opacity", { exact: true }).press("End");
+  await button("Photo").click();
+  await lab.getByLabel("Tint hex").fill("#114455");
+  await button("Share design").click();
+  const dialog = page.getByRole("dialog", { name: "Share design" });
+  await expect(dialog).toContainText("Headline gradient end: #ff6099");
+  await expect(dialog).toContainText("Photo tint strength: 35%");
+  const shared = await dialog.getByLabel("Design link").inputValue();
+  await page.goto(shared);
+  await expect(layer("pages")).toHaveCSS("color", "rgb(255, 119, 170)");
+  await expect(layer("headline")).toHaveCSS(
+    "background-image",
+    /linear-gradient.*186, 223, 255.*255, 96, 153/
+  );
+  await expect(
+    button((page.viewportSize()?.width ?? 0) < 1100 ? "Phone preview" : "Desktop preview")
+  ).toHaveAttribute("aria-pressed", "true");
+  await button("Colors").click();
+  await expect(button("Colors")).toHaveAttribute("aria-pressed", "true");
+  await layer("headline").click();
+  await button("Reset headline colors").click();
+  await expect(layer("headline")).toHaveCSS("background-image", "none");
+  await expect(layer("pages")).toHaveCSS("color", "rgb(255, 119, 170)");
 });

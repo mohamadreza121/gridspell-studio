@@ -82,8 +82,7 @@
 .dialog button,
 .dialog a,
 .browse,
-.lights,
-.custom {
+.lights {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -396,31 +395,6 @@
 .swatch i {
   flex: 1;
 }
-.custom {
-  padding: 8px 10px;
-  gap: 6px;
-  background: #ffffff0a;
-  border-radius: 10px;
-  margin: 0 0 20px;
-  font-size: 13px;
-  border: 1px solid var(--line);
-  cursor: pointer;
-}
-.custom:has(+ .custom) {
-  margin-bottom: 8px;
-}
-.custom span {
-  margin-left: auto;
-  color: #deddea;
-  font: 12px monospace;
-}
-.custom input {
-  width: 32px;
-  height: 30px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-}
 .sample {
   display: grid;
   place-items: center;
@@ -647,6 +621,8 @@
   min-height: 18px;
 }
 .summary {
+  max-height: min(40dvh, 320px);
+  overflow: auto;
   color: #cccdd7;
   font-size: 13px;
   line-height: 1.7;

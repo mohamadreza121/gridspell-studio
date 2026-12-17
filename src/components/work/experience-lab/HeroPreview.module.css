@@ -133,9 +133,7 @@
     0 100%
   );
 }
-.hero[data-shape="skew"] .action {
-  transform: skew(-10deg);
-}
+
 .art,
 .photo,
 .texture,
@@ -293,7 +291,8 @@
   height: 1.7em;
 }
 .hero[data-button="glow"] .action {
-  box-shadow: 0 0 2.1em color-mix(in srgb, var(--pop) 56%, transparent);
+  box-shadow: 0 0 2.1em
+    color-mix(in srgb, var(--button-glow, var(--pop)) 56%, transparent);
 }
 .hero[data-button="arrow"] .action svg {
   transition: translate 0.3s;
@@ -1039,4 +1038,131 @@
   .hero .action svg {
     transition-property: none;
   }
+}
+
+/* Keep every layer in its original layout flow while moving its visible box. */
+.hero [data-part] {
+  position: relative;
+  transform: translate(var(--move-x, 0px), var(--move-y, 0px));
+  transition-property: none;
+  z-index: 2;
+}
+.hero .brand,
+.hero .nav,
+.hero .detail {
+  position: absolute;
+}
+/* Keep the navigation above the headline's font overhang on touch screens. */
+.hero [data-part="brand"],
+.hero [data-part="pages"] {
+  z-index: 4;
+}
+@container (aspect-ratio < 6/5) {
+  .hero[data-layout="vista"] .headline {
+    top: 15%;
+  }
+}
+.hero[data-shape="skew"] .action {
+  transform: translate(var(--move-x, 0px), var(--move-y, 0px)) skew(-10deg);
+}
+.hero .copy,
+.hero .headline {
+  pointer-events: none;
+}
+.hero [data-part][role="button"] {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.hero [data-part][role="button"]:focus-visible,
+.hero[data-active="headline"] [data-part="headline"],
+.hero[data-active="brand"] [data-part="brand"],
+.hero[data-active="pages"] [data-part="pages"],
+.hero[data-active="detail"] [data-part="detail"],
+.hero[data-active="body"] [data-part="body"],
+.hero[data-active="action"] [data-part="action"] {
+  outline: 1px dashed #91e9ff;
+  outline-offset: 3px;
+  z-index: 3;
+}
+.hero [data-part][data-moving="true"][role="button"] {
+  cursor: grabbing;
+  outline: 1px solid #9ceaff;
+  outline-offset: 3px;
+  z-index: 5;
+  translate: 0;
+}
+.hero [data-part="action"] {
+  transition-property: translate, box-shadow;
+}
+.hero .nav[data-moving="true"][role="button"] {
+  translate: -50% 0;
+}
+.hero[data-layout="vista"] .nav[data-moving="true"][role="button"] {
+  translate: 0;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  background:
+    linear-gradient(#80ebff, #80ebff) var(--guide-x, -10px) top / 1px 100% no-repeat,
+    linear-gradient(#80ebff, #80ebff) left var(--guide-y, -10px) / 100% 1px no-repeat;
+}
+
+.hero .brand {
+  color: var(--brand-ink, inherit);
+}
+.hero .nav {
+  color: var(--nav-ink, inherit);
+}
+.hero[data-layout="vista"] .nav {
+  color: var(--nav-ink, white);
+  background: var(--nav-fill, #10142096);
+}
+.hero[data-layout="vista"] .brand {
+  color: var(--brand-ink, white);
+  background: var(--brand-fill, #0b121ce6);
+}
+.hero:not([data-layout="vista"]) :is(.brand, .nav)::before {
+  position: absolute;
+  inset: -0.42em -0.6em;
+  content: "";
+  z-index: -1;
+  border-radius: 0.6em;
+  background: var(--brand-fill, transparent);
+}
+.hero:not([data-layout="vista"]) .nav::before {
+  background: var(--nav-fill, transparent);
+}
+.hero .headline span {
+  color: var(--heading-ink, inherit);
+}
+.hero[data-gradient="true"] .headline span {
+  background-image: var(--heading-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero .copy p {
+  color: var(--body-ink, inherit);
+}
+.hero .detail {
+  color: var(--detail-ink, inherit);
+}
+.hero .action {
+  background: var(--button-fill, var(--pop));
+  color: var(--button-ink, var(--on-pop));
+}
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tint);
+  opacity: var(--tint-opacity);
 }

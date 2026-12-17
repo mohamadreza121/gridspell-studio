@@ -355,3 +355,34 @@ export const presets = {
     detail: "West End  /  7 am – 5 pm"
   }
 } satisfies Record<string, Preset>;
+
+export const layers = {
+  brand: "Brand",
+  pages: "Navigation",
+  headline: "Headline",
+  body: "Description",
+  action: "Button",
+  detail: "Featured detail"
+};
+
+export const paintNames = {
+  brand: "Brand text",
+  brandFill: "Brand background",
+  pages: "Navigation links",
+  pagesFill: "Navigation background",
+  headline: "Headline",
+  headlineEnd: "Headline gradient end",
+  body: "Description",
+  action: "Button text",
+  actionFill: "Button background",
+  actionEnd: "Button gradient end",
+  detail: "Featured detail",
+  tint: "Photo tint"
+};
+export const paintNumbers = {
+  brandOpacity: ["Brand opacity", 100],
+  pagesOpacity: ["Navigation opacity", 100],
+  headlineAngle: ["Headline angle", 360],
+  actionAngle: ["Button angle", 360],
+  tintOpacity: ["Photo tint strength", 100]
+} as const;

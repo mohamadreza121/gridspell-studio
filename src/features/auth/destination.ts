@@ -3,7 +3,7 @@ const portalOrigin = "https://gridspell.local";
 export function portalDestination(value: unknown) {
   if (
     typeof value !== "string" ||
-    value.length > 1300 ||
+    value.length > (value.startsWith("/portal/requests/new?scene=") ? 1950 : 1300) ||
     !/^\/portal(?:[/?#]|$)/.test(value) ||
     /[\\\u0000-\u001f]/.test(value)
   )

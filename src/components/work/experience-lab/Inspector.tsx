@@ -1,4 +1,4 @@
-import { ChevronDown, SwatchBook } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import {
   backgrounds,
   buttons,
@@ -15,15 +15,16 @@ import {
   shapes,
   typefaces
 } from "@/config/experience-lab";
-import { colorsFor, directionFor, fields } from "@/lib/experience-lab";
+import { ColorTools, PlacementTools, type CanvasControls } from "./CanvasTools";
+import { directionFor, fields } from "@/lib/experience-lab";
 import type { Direction } from "@/types/experience-lab";
 import { HeroPreview, photoUrl } from "./HeroPreview";
 import s from "./ExperienceLab.module.css";
 
 export const tools = {
-  Designs: "Pick a design, then tap the preview to edit it.",
-  Layout: "Rearrange the hero with your current content.",
-  Colors: "Start with a palette or use your brand colors.",
+  Designs: "Pick a design. Drag items to move them, or tap to edit.",
+  Layout: "Drag on the preview or nudge with arrow keys. Shift moves faster.",
+  Colors: "Use a palette or tap an item to color it.",
   Images: "Change the photograph and its frame.",
   Type: "Choose a headline font and button shape.",
   Effects: "Set the background, movement and hover.",
@@ -67,13 +68,14 @@ function Choices<K extends string>({
 export function Inspector({
   tool,
   direction: d,
+  controls,
   update
 }: {
   tool: Tool;
   direction: Direction;
   update: Update;
+  controls: CanvasControls;
 }) {
-  const colors = colorsFor(d);
   return (
     <div className={s.inspector} id="design-tools" aria-label={tool} role="region">
       <div className={s.intro}>
@@ -109,6 +111,7 @@ export function Inspector({
           })}
         </div>
       )}
+      {tool === "Layout" && <PlacementTools controls={controls} direction={d} />}
       {tool === "Layout" && (
         <div className={s.tiles}>
           {keys(layouts).map((key) => (
@@ -118,7 +121,10 @@ export function Inspector({
               onClick={() => update({ layout: key })}
             >
               <span className={s.thumb}>
-                <HeroPreview direction={{ ...d, layout: key }} miniature />
+                <HeroPreview
+                  direction={{ ...d, layout: key, positions: { desktop: {}, phone: {} } }}
+                  miniature
+                />
               </span>
               <span>{layouts[key]}</span>
             </button>
@@ -126,22 +132,7 @@ export function Inspector({
         </div>
       )}
       {tool === "Colors" && (
-        <>
-          {(["base", "accent"] as const).map((key) => {
-            const color = key === "base" ? colors.surface : colors.accent;
-            const label = key === "base" ? "Base" : "Accent";
-            return (
-              <label key={key} className={s.custom}>
-                <SwatchBook size={16} /> {label} <span>{color.toUpperCase()}</span>
-                <input
-                  type="color"
-                  aria-label={label}
-                  value={color}
-                  onChange={(e) => update({ [key]: e.target.value }, key)}
-                />
-              </label>
-            );
-          })}
+        <ColorTools controls={controls} direction={d} update={update}>
           <div className={s.tiles} data-colors="">
             {keys(palettes).map((key) => {
               const p = palettes[key];
@@ -149,7 +140,9 @@ export function Inspector({
                 <button
                   key={key}
                   aria-pressed={d.palette === key}
-                  onClick={() => update({ palette: key, accent: "", base: "" })}
+                  onClick={() =>
+                    update({ palette: key, accent: "", base: "", paint: {} })
+                  }
                 >
                   <span className={s.swatch}>
                     <i style={{ background: p.surface }} />
@@ -161,7 +154,7 @@ export function Inspector({
               );
             })}
           </div>
-        </>
+        </ColorTools>
       )}
       {tool === "Images" && (
         <>

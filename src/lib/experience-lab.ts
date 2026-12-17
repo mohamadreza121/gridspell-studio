@@ -4,6 +4,9 @@ import {
   copyFields,
   goals,
   layouts,
+  layers,
+  paintNames,
+  paintNumbers,
   masks,
   motions,
   pages,
@@ -13,7 +16,7 @@ import {
   shapes,
   typefaces
 } from "@/config/experience-lab";
-import type { CopyField, Direction, Scene } from "@/types/experience-lab";
+import type { CopyField, Direction, Scene, Layer, Paint } from "@/types/experience-lab";
 
 const choices = {
   layout: layouts,
@@ -45,6 +48,8 @@ export function directionFor(scene: Scene): Direction {
   } = presets[scene];
   return {
     pages: presets[scene].pages,
+    positions: { desktop: {}, phone: {} },
+    paint: {},
     scene,
     layout,
     photo,
@@ -74,6 +79,59 @@ function encodeCopy(words: string[]) {
     .replace(/=+$/, "");
 }
 
+const devices = ["desktop", "phone"] as const;
+const hexKeys = Object.keys(paintNames) as (keyof typeof paintNames)[];
+const numericKeys = Object.keys(paintNumbers) as (keyof typeof paintNumbers)[];
+const layerKeys = Object.keys(layers) as Layer[];
+
+function saveStyles(d: Direction, params: URLSearchParams) {
+  for (const device of devices) {
+    const entries = Object.entries(d.positions[device]).map(
+      ([name, point]) => name + "." + point.x + "." + point.y
+    );
+    if (entries.length) params.set(device, entries.join("~"));
+  }
+  const paint = [...hexKeys, ...numericKeys]
+    .filter((key) => d.paint[key] !== undefined)
+    .map((key) => key + "." + String(d.paint[key]).replace("#", ""));
+  if (paint.length) params.set("paint", paint.join("~"));
+}
+
+function restoreStyles(d: Direction, params: Pick<URLSearchParams, "get">) {
+  for (const device of devices) {
+    for (const token of params.get(device)?.split("~", layerKeys.length) ?? []) {
+      const match = /^([a-z]+)\.(\d{1,4})\.(\d{1,4})$/.exec(token);
+      if (!match || !Object.hasOwn(layers, match[1])) continue;
+      const x = Number(match[2]),
+        y = Number(match[3]);
+      if (x <= 1000 && y <= 1000) d.positions[device][match[1] as Layer] = { x, y };
+    }
+  }
+  const values = new Map(
+    (params.get("paint") ?? "")
+      .split("~", hexKeys.length + numericKeys.length)
+      .map((entry) => {
+        const [key, value] = entry.split(".");
+        return [key, value] as const;
+      })
+  );
+  for (const key of hexKeys) {
+    const value = values.get(key);
+    if (value && /^[0-9a-f]{6}$/i.test(value)) d.paint[key] = "#" + value;
+  }
+  for (const key of numericKeys) {
+    const value = values.get(key);
+    if (value && /^\d{1,3}$/.test(value) && Number(value) <= paintNumbers[key][1])
+      d.paint[key] = Number(value);
+  }
+}
+
+export function patchPaint(paint: Paint, changes: Paint): Paint {
+  return Object.fromEntries(
+    Object.entries({ ...paint, ...changes }).filter(([, value]) => value !== undefined)
+  );
+}
+
 export function directionParams(d: Direction) {
   const params = new URLSearchParams({ scene: d.scene });
   for (const key of Object.keys(choices) as (keyof typeof choices)[])
@@ -84,6 +142,7 @@ export function directionParams(d: Direction) {
   const words = fields.map((key) => d[key]);
   if (fields.some((key) => d[key] !== presets[d.scene][key]))
     params.set("copy", encodeCopy(words));
+  saveStyles(d, params);
   return params;
 }
 
@@ -128,6 +187,7 @@ export function readDirection(params: Pick<URLSearchParams, "get">): Direction |
       // A truncated link can still restore the visual settings.
     }
   }
+  restoreStyles(d, params);
   return d;
 }
 
@@ -156,6 +216,21 @@ export function describeDirection(d: Direction) {
     `Goal: ${goals[d.goal]}`,
     `Pages: ${["Home", ...d.pages.map((key) => pages[key])].join(", ")}`,
     `Palette: ${p.label} · base ${p.surface}, text ${p.ink}, accent ${p.accent}`,
+    ...hexKeys.filter((k) => d.paint[k]).map((k) => `${paintNames[k]}: ${d.paint[k]}`),
+    ...numericKeys
+      .filter((k) => d.paint[k] !== undefined)
+      .map(
+        (k) =>
+          `${paintNumbers[k][0]}: ${d.paint[k]}${paintNumbers[k][1] === 360 ? "°" : "%"}`
+      ),
+    ...devices.flatMap((device) =>
+      layerKeys
+        .filter((k) => d.positions[device][k])
+        .map((k) => {
+          const { x, y } = d.positions[device][k]!;
+          return `${device === "phone" ? "Phone" : "Desktop"} · ${layers[k]} center: ${x / 10}% across, ${y / 10}% down`;
+        })
+    ),
     `Type: ${typefaces[d.font]}`,
     `Photo: ${photos[d.photo]} · ${masks[d.mask]} frame`,
     `Button: ${shapes[d.shape]} · ${buttons[d.button]}`,

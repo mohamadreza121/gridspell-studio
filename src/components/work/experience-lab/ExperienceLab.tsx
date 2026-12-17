@@ -36,7 +36,9 @@ import {
   directionParams,
   readDirection
 } from "@/lib/experience-lab";
-import type { CopyField, Direction } from "@/types/experience-lab";
+import type { PositionControl } from "./usePlacement";
+import type { ColorView } from "./CanvasTools";
+import type { CopyField, Direction, Layer, Point } from "@/types/experience-lab";
 import { HeroPreview } from "./HeroPreview";
 import { Inspector, keys, tools, type Tool } from "./Inspector";
 import s from "./ExperienceLab.module.css";
@@ -85,7 +87,8 @@ function useDesign() {
     function syncLink() {
       const url = new URL(window.location.href);
       if (url.pathname !== "/work") return;
-      for (const key of ["base", "accent", "copy"]) url.searchParams.delete(key);
+      for (const key of ["base", "accent", "copy", "paint", "desktop", "phone"])
+        url.searchParams.delete(key);
       directionParams(next.present).forEach((value, key) =>
         url.searchParams.set(key, value)
       );
@@ -101,7 +104,13 @@ function useDesign() {
     commit(
       {
         past: group && last.current === group ? past : [...past.slice(-49), present],
-        present: { ...present, ...patch },
+        present: {
+          ...present,
+          ...(patch.layout && present.layout !== patch.layout
+            ? { positions: { desktop: {}, phone: {} } }
+            : {}),
+          ...patch
+        },
         future: []
       },
       group
@@ -170,6 +179,15 @@ export function ExperienceLab() {
   );
   const [mobileView, setMobileView] = useState<boolean | null>(null);
   const phone = mobileView ?? narrow;
+  const device = phone ? "phone" : "desktop";
+  const positionControl = useRef<PositionControl>(null);
+  const [colorView, setColorView] = useState<ColorView>("Palette");
+  const [chosen, choose] = useState<Layer>("headline");
+  const selected =
+    chosen === "pages" &&
+    (!d.pages.length || d.layout === "bento" || (phone && d.layout !== "vista"))
+      ? "headline"
+      : chosen;
   const [tool, setTool] = useState<Tool>("Designs");
   const [shareLink, setShareLink] = useState("");
   const [copied, setCopied] = useState("");
@@ -201,12 +219,27 @@ export function ExperienceLab() {
       font,
       palette: available[Math.floor(Math.random() * available.length)],
       base: "",
-      accent: ""
+      accent: "",
+      paint: {}
     });
     trackAnalyticsEvent("experience_lab_randomized", { experience_scene: d.scene });
   }
 
+  function place(key: Layer, point?: Point) {
+    if (!point && !d.positions[device][key]) return;
+    const placements = { ...d.positions[device] };
+    if (point) placements[key] = point;
+    else delete placements[key];
+    update({ positions: { ...d.positions, [device]: placements } });
+  }
+
   function edit(field: CopyField | "pages" | "photo") {
+    if (field !== "photo") choose(field);
+    if (tool === "Colors" || (tool === "Layout" && field !== "photo")) {
+      if (tool === "Colors") setColorView(field === "photo" ? "Photo" : "Elements");
+      document.getElementById("design-tools")?.scrollTo({ top: 0 });
+      return;
+    }
     setTool(field === "pages" ? "Pages" : field === "photo" ? "Images" : "Content");
     requestAnimationFrame(() => {
       const panel = document.getElementById("design-tools");
@@ -305,7 +338,20 @@ export function ExperienceLab() {
             aria-label="Design preview"
           >
             <div className={s.screen}>
-              <HeroPreview direction={d} edit={edit} />
+              <HeroPreview
+                direction={d}
+                edit={edit}
+                device={device}
+                editor={{
+                  control: positionControl,
+                  move: place,
+                  select: choose,
+                  highlight:
+                    tool === "Layout" || (tool === "Colors" && colorView === "Elements")
+                      ? selected
+                      : undefined
+                }}
+              />
             </div>
           </div>
           <div className={s.dock} role="group" aria-label="Design tools">
@@ -327,7 +373,21 @@ export function ExperienceLab() {
               );
             })}
           </div>
-          <Inspector key={tool} tool={tool} direction={d} update={update} />
+          <Inspector
+            key={tool}
+            tool={tool}
+            direction={d}
+            update={update}
+            controls={{
+              selected,
+              select: choose,
+              device,
+              view: colorView,
+              setView: setColorView,
+              nudge: (...args) => positionControl.current?.nudge(...args),
+              reset: () => place(selected)
+            }}
+          />
         </div>
       </div>
       <a className={s.browse} href="#projects">
@@ -340,7 +400,9 @@ export function ExperienceLab() {
         onClose={() => setExpanded(false)}
       >
         <div className={s.stage} data-phone={phone}>
-          <div className={s.screen}>{expanded && <HeroPreview direction={d} />}</div>
+          <div className={s.screen}>
+            {expanded && <HeroPreview direction={d} device={device} />}
+          </div>
         </div>
         <div className={s.controls}>
           <DevicePicker phone={phone} setPhone={setMobileView} />
