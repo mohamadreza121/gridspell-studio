@@ -356,6 +356,8 @@ export const presets = {
   }
 } satisfies Record<string, Preset>;
 
+export const textSize = { min: 50, max: 175, step: 5 } as const;
+
 export const layers = {
   brand: "Brand",
   pages: "Navigation",

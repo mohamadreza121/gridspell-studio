@@ -28,7 +28,10 @@ export type Paint = Partial<
   Record<keyof typeof paintNames, string> & Record<keyof typeof paintNumbers, number>
 >;
 
+export type Sizes = Partial<Record<Layer, number>>;
+
 export type Direction = {
+  sizes: Record<Device, Sizes>;
   positions: Record<Device, Placements>;
   paint: Paint;
   scene: Scene;

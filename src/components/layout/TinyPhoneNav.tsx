@@ -1,3 +1,4 @@
+import { TinyNavLink } from "./TinyNavLink";
 import { ArrowUpRight, LockKeyhole, Mail } from "lucide-react";
 
 import { marketingNavigation } from "@/config/navigation";
@@ -54,24 +55,24 @@ export function TinyPhoneNav({
           <nav className="tiny-phone-nav__links" aria-label="Primary navigation">
             {[{ label: "Home", href: "/" }, ...marketingNavigation].map(
               (item, index) => (
-                <a key={item.href} href={item.href} className="tiny-phone-nav__link">
+                <TinyNavLink key={item.href} href={item.href} className="tiny-phone-nav__link">
                   <span>{String(index + 1).padStart(2, "0")}</span>
                   <strong>{item.label}</strong>
-                </a>
+                </TinyNavLink>
               )
             )}
           </nav>
 
           <div className="tiny-phone-nav__actions">
-            <a href="/start-project" className="tiny-phone-nav__cta">
+            <TinyNavLink href="/start-project" className="tiny-phone-nav__cta">
               Start a project
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            </TinyNavLink>
 
-            <a href={accountHref} className="tiny-phone-nav__secondary">
+            <TinyNavLink href={accountHref} className="tiny-phone-nav__secondary">
               <LockKeyhole className="h-4 w-4" aria-hidden="true" />
               {accountLabel}
-            </a>
+            </TinyNavLink>
 
             <a href={`mailto:${contactEmail}`} className="tiny-phone-nav__email">
               <Mail className="h-4 w-4" aria-hidden="true" />

@@ -7,7 +7,7 @@ import {
   type PointerEvent,
   type Ref
 } from "react";
-import type { Layer, Placements, Point } from "@/types/experience-lab";
+import type { Layer, Placements, Point, Sizes } from "@/types/experience-lab";
 
 type Bounds = ReturnType<typeof bounds>;
 type Drag = {
@@ -83,7 +83,11 @@ function align(
   };
 }
 
-export function usePlacement(positions: Placements, editor?: PlacementEditor) {
+export function usePlacement(
+  positions: Placements,
+  sizes: Sizes,
+  editor?: PlacementEditor
+) {
   const canvas = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
@@ -91,19 +95,31 @@ export function usePlacement(positions: Placements, editor?: PlacementEditor) {
   // Re-clamp saved centers to the actual text bounds when a font, device or viewport changes.
   useLayoutEffect(() => {
     const root = canvas.current!;
+    const resized = Object.keys(sizes).length > 0;
     root.querySelectorAll<HTMLElement>("[data-part][style]").forEach((node) => {
       if (drag.current?.node !== node && !positions[node.dataset.part as Layer]) {
         node.style.removeProperty("--move-x");
         node.style.removeProperty("--move-y");
       }
     });
-    if (!Object.keys(positions).length) return;
+    if (!resized && !Object.keys(positions).length) return;
     const observer = new ResizeObserver(fit);
     function fit() {
       for (const node of root.querySelectorAll<HTMLElement>("[data-part]")) {
         if (drag.current?.node === node) continue;
         const point = positions[node.dataset.part as Layer];
-        if (point) place(node, bounds(root, node), point);
+        if (!point && !resized) continue;
+        const rect = bounds(root, node);
+        if (!rect.width || !rect.height || !rect.w) continue;
+        // Resizing can shift adjacent text. Clamp the natural position too.
+        place(
+          node,
+          rect,
+          point ?? {
+            x: (rect.originX / rect.width) * 1000,
+            y: (rect.originY / rect.height) * 1000
+          }
+        );
       }
     }
     fit();

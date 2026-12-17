@@ -1,4 +1,6 @@
 import {
+  Minus,
+  Plus,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
@@ -7,7 +9,7 @@ import {
   SlidersHorizontal
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { layers, paintNames, paintNumbers } from "@/config/experience-lab";
+import { layers, paintNames, paintNumbers, textSize } from "@/config/experience-lab";
 import { colorsFor, contrast, patchPaint } from "@/lib/experience-lab";
 import type { Device, Direction, Layer, Paint } from "@/types/experience-lab";
 import type { PositionControl } from "./usePlacement";
@@ -29,17 +31,17 @@ const parts = Object.keys(layers) as Layer[];
 function LayerMenu({
   controls,
   direction: d,
-  colors = false
+  label = "Position element"
 }: {
   controls: CanvasControls;
   direction: Direction;
-  colors?: boolean;
+  label?: string;
 }) {
   const { selected, select, device } = controls;
   return (
     <select
       className={s.menu}
-      aria-label={colors ? "Color element" : "Position element"}
+      aria-label={label}
       value={selected}
       onChange={(e) => select(e.target.value as Layer)}
     >
@@ -57,6 +59,71 @@ function LayerMenu({
         );
       })}
     </select>
+  );
+}
+
+export function SizeTools({
+  controls,
+  direction,
+  update
+}: {
+  controls: CanvasControls;
+  direction: Direction;
+  update: (patch: Partial<Direction>, group?: string) => void;
+}) {
+  const { device, selected } = controls;
+  const size = direction.sizes[device][selected] ?? 100;
+  const { min, max, step } = textSize;
+  function resize(value: number, group?: string) {
+    const next = { ...direction.sizes[device] };
+    if (value === 100) delete next[selected];
+    else next[selected] = Math.max(min, Math.min(max, value));
+    update({ sizes: { ...direction.sizes, [device]: next } }, group);
+  }
+  return (
+    <div className={s.position}>
+      <div className={s.caption}>
+        Text size <span>{device === "phone" ? "Phone" : "Desktop"}</span>
+      </div>
+      <LayerMenu controls={controls} direction={direction} label="Text element" />
+      <div className={s.sizeRow}>
+        <button
+          aria-label="Decrease text size"
+          disabled={size <= min}
+          onClick={() => resize(size - step)}
+        >
+          <Minus />
+        </button>
+        <input
+          type="range"
+          aria-label="Text size"
+          aria-valuetext={size + "%"}
+          min={min}
+          max={max}
+          value={size}
+          onChange={(e) => resize(Number(e.target.value), device + selected + "-size")}
+        />
+        <button
+          aria-label="Increase text size"
+          disabled={size >= max}
+          onClick={() => resize(size + step)}
+        >
+          <Plus />
+        </button>
+        <output>{size}%</output>
+        <button
+          title="Reset text size"
+          aria-label="Reset text size"
+          disabled={size === 100}
+          onClick={() => resize(100)}
+        >
+          <RotateCcw />
+        </button>
+      </div>
+      {selected === "headline" && size > 100 && (
+        <p className={s.fitNote}>Long words stay within the canvas.</p>
+      )}
+    </div>
   );
 }
 
@@ -324,7 +391,9 @@ export function ColorTools({
         </>
       ) : (
         <>
-          {view === "Elements" && <LayerMenu controls={controls} direction={d} colors />}
+          {view === "Elements" && (
+            <LayerMenu controls={controls} direction={d} label="Color element" />
+          )}
           <div key={part} className={s.fields}>
             {part === "photo" && (
               <>

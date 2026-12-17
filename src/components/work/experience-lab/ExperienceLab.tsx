@@ -87,7 +87,7 @@ function useDesign() {
     function syncLink() {
       const url = new URL(window.location.href);
       if (url.pathname !== "/work") return;
-      for (const key of ["base", "accent", "copy", "paint", "desktop", "phone"])
+      for (const key of ["base", "accent", "copy", "paint", "desktop", "phone", "sizes"])
         url.searchParams.delete(key);
       directionParams(next.present).forEach((value, key) =>
         url.searchParams.set(key, value)
@@ -235,7 +235,10 @@ export function ExperienceLab() {
 
   function edit(field: CopyField | "pages" | "photo") {
     if (field !== "photo") choose(field);
-    if (tool === "Colors" || (tool === "Layout" && field !== "photo")) {
+    if (
+      tool === "Colors" ||
+      ((tool === "Layout" || tool === "Type") && field !== "photo")
+    ) {
       if (tool === "Colors") setColorView(field === "photo" ? "Photo" : "Elements");
       document.getElementById("design-tools")?.scrollTo({ top: 0 });
       return;
@@ -347,7 +350,9 @@ export function ExperienceLab() {
                   move: place,
                   select: choose,
                   highlight:
-                    tool === "Layout" || (tool === "Colors" && colorView === "Elements")
+                    tool === "Layout" ||
+                    tool === "Type" ||
+                    (tool === "Colors" && colorView === "Elements")
                       ? selected
                       : undefined
                 }}

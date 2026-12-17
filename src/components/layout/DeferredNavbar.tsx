@@ -1,5 +1,6 @@
 "use client";
 
+import { TinyNavLink } from "./TinyNavLink";
 import {
   useCallback,
   useEffect,
@@ -120,17 +121,17 @@ export function DeferredNavbar({
 
               <nav className="tiny-nav__links" aria-label="Small phone navigation">
                 {navigation.map((item, index) => (
-                  <a key={item.href} href={item.href} className="tiny-nav__link">
+                  <TinyNavLink key={item.href} href={item.href} className="tiny-nav__link">
                     <span>{String(index + 1).padStart(2, "0")}</span>
                     <strong>{item.label}</strong>
-                  </a>
+                  </TinyNavLink>
                 ))}
               </nav>
 
-              <a href="/start-project" className="tiny-nav__cta">
+              <TinyNavLink href="/start-project" className="tiny-nav__cta">
                 Start a project
                 <span aria-hidden="true">↗</span>
-              </a>
+              </TinyNavLink>
             </div>
           </div>
         </div>

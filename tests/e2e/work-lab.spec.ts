@@ -304,3 +304,52 @@ test("work-lab text and controls stay reachable in every layout", async ({ page 
       .toEqual([]);
   }
 });
+
+test("work-lab adjusts text per element and device, including shared designs", async ({
+  page
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/work?scene=launch");
+  const lab = page.locator("#lab");
+  const button = (name: string) => lab.getByRole("button", { name, exact: true });
+  const preview = lab.getByRole("region", { name: "Design preview" });
+  const part = (key: string) => preview.locator(`[data-part="${key}"]`);
+  const px = (key: string) =>
+    part(key).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const phone = (page.viewportSize()?.width ?? 0) < 1100;
+  await expect(part("headline")).toContainText(/nightshift/i);
+  await expect(button(phone ? "Phone preview" : "Desktop preview")).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await button("Type").click();
+  const slider = lab.getByRole("slider", { name: "Text size" });
+  await page.evaluate(() => document.fonts.ready);
+  const start = await px("headline");
+  await button("Decrease text size").click();
+  await expect.poll(() => px("headline")).toBeLessThan(start);
+  await slider.press("Home");
+  await expect.poll(() => px("headline")).toBeCloseTo(start * 0.5, 0);
+  await button("Undo").click();
+  await expect(slider).toHaveValue("95");
+  await button("Redo").click();
+  await expect(slider).toHaveValue("50");
+  await part("body").click();
+  await expect(lab.getByLabel("Text element")).toHaveValue("body");
+  const body = await px("body");
+  await button("Increase text size").click();
+  await expect.poll(() => px("body")).toBeGreaterThan(body);
+  await button(phone ? "Desktop preview" : "Phone preview").click();
+  await expect(slider).toHaveValue("100");
+  await button("Share design").click();
+  const dialog = page.getByRole("dialog", { name: "Share design" });
+  await expect(dialog).toContainText("Headline size: 50%");
+  const url = await dialog.getByLabel("Design link").inputValue();
+  await page.goto(url);
+  await expect(part("headline")).toContainText(/nightshift/i);
+  await expect.poll(() => px("headline")).toBeCloseTo(start * 0.5, 0);
+  await button("Type").click();
+  await button("Reset text size").click();
+  await expect(slider).toHaveValue("100");
+  await expect.poll(() => px("headline")).toBeCloseTo(start, 0);
+});

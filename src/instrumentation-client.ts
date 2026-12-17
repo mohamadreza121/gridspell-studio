@@ -10,4 +10,7 @@ Sentry.init({
   sendDefaultPii: false
 });
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+export function onRouterTransitionStart(href: string, type: string) {
+  Sentry.captureRouterTransitionStart(href, type);
+  window.dispatchEvent(new CustomEvent("gridspell:navigate", { detail: { href, type } }));
+}

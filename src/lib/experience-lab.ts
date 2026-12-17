@@ -1,4 +1,5 @@
 import {
+  textSize,
   backgrounds,
   buttons,
   copyFields,
@@ -48,6 +49,7 @@ export function directionFor(scene: Scene): Direction {
   } = presets[scene];
   return {
     pages: presets[scene].pages,
+    sizes: { desktop: {}, phone: {} },
     positions: { desktop: {}, phone: {} },
     paint: {},
     scene,
@@ -91,6 +93,11 @@ function saveStyles(d: Direction, params: URLSearchParams) {
     );
     if (entries.length) params.set(device, entries.join("~"));
   }
+  // Stable slots keep two full sets of sizes compact in account redirects.
+  const sizes = devices.flatMap((device) =>
+    layerKeys.map((key) => d.sizes[device][key] ?? 100)
+  );
+  if (sizes.some((value) => value !== 100)) params.set("sizes", sizes.join("."));
   const paint = [...hexKeys, ...numericKeys]
     .filter((key) => d.paint[key] !== undefined)
     .map((key) => key + "." + String(d.paint[key]).replace("#", ""));
@@ -107,6 +114,21 @@ function restoreStyles(d: Direction, params: Pick<URLSearchParams, "get">) {
       if (x <= 1000 && y <= 1000) d.positions[device][match[1] as Layer] = { x, y };
     }
   }
+  const sizes = params.get("sizes")?.split(".", layerKeys.length * devices.length);
+  if (sizes)
+    devices.forEach((device, i) =>
+      layerKeys.forEach((key, j) => {
+        const raw = sizes[i * layerKeys.length + j];
+        const value = Number(raw);
+        if (
+          /^\d{2,3}$/.test(raw) &&
+          value !== 100 &&
+          value >= textSize.min &&
+          value <= textSize.max
+        )
+          d.sizes[device][key] = value;
+      })
+    );
   const values = new Map(
     (params.get("paint") ?? "")
       .split("~", hexKeys.length + numericKeys.length)
@@ -223,6 +245,14 @@ export function describeDirection(d: Direction) {
         (k) =>
           `${paintNumbers[k][0]}: ${d.paint[k]}${paintNumbers[k][1] === 360 ? "°" : "%"}`
       ),
+    ...devices.flatMap((device) =>
+      layerKeys
+        .filter((key) => d.sizes[device][key])
+        .map(
+          (key) =>
+            `${device === "phone" ? "Phone" : "Desktop"} · ${layers[key]} size: ${d.sizes[device][key]}%`
+        )
+    ),
     ...devices.flatMap((device) =>
       layerKeys
         .filter((k) => d.positions[device][k])

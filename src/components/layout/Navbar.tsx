@@ -1,5 +1,6 @@
 "use client";
 
+import { TinyNavLink } from "./TinyNavLink";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -317,24 +318,24 @@ export function Navbar({
                   aria-label="Small phone navigation"
                 >
                   {marketingNavigation.map((item, index) => (
-                    <Link
+                    <TinyNavLink
                       key={item.href}
                       href={item.href}
                       className="tiny-nav__link"
                     >
                       <span>{String(index + 1).padStart(2, "0")}</span>
                       <strong>{item.label}</strong>
-                    </Link>
+                    </TinyNavLink>
                   ))}
                 </nav>
 
-                <Link
+                <TinyNavLink
                   href="/start-project"
                   className="tiny-nav__cta"
                 >
                   Start a project
                   <ArrowUpRight className="h-4 w-4" />
-                </Link>
+                </TinyNavLink>
               </div>
             </div>
           </div>

@@ -76,11 +76,13 @@ function Headline({
   text,
   font,
   layout,
+  size,
   edit
 }: {
   text: string;
   font: Direction["font"];
   layout: Direction["layout"];
+  size: number;
   edit?: Edit;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -99,7 +101,27 @@ function Headline({
         if (size.width <= width && size.height <= height) low = mid;
         else high = mid;
       }
-      title.style.fontSize = low + "px";
+      // 100% is the layout's fitted size. Enlarged headings can wrap beyond
+      // the preset title box, but a single word must still fit the screen.
+      const desired = (low * size) / 100;
+      title.style.fontSize = desired + "px";
+      if (size > 100) {
+        const canvas = box.parentElement!.getBoundingClientRect();
+        const fits = () => {
+          const r = title.getBoundingClientRect();
+          return r.width <= canvas.width - 4 && r.height <= canvas.height - 4;
+        };
+        if (!fits()) {
+          high = desired;
+          for (let i = 0; i < 9; i++) {
+            const mid = (low + high) / 2;
+            title.style.fontSize = mid + "px";
+            if (fits()) low = mid;
+            else high = mid;
+          }
+          title.style.fontSize = low + "px";
+        }
+      }
     };
     const observer = new ResizeObserver(fit);
     observer.observe(box);
@@ -109,7 +131,7 @@ function Headline({
       observer.disconnect();
       document.fonts.removeEventListener("loadingdone", fit);
     };
-  }, [text, font, layout]);
+  }, [text, font, layout, size]);
   return (
     <div className={styles.headline} ref={ref}>
       <span {...editable(edit, "headline")}>{text}</span>
@@ -162,7 +184,8 @@ export function HeroPreview({
   const Mark = marks[d.scene];
   const sample = presets[d.scene];
 
-  const placement = usePlacement(d.positions[device], editor);
+  const sizes = d.sizes[device];
+  const placement = usePlacement(d.positions[device], sizes, editor);
   const paint = d.paint;
   const panelStyle = (part: "brand" | "pages") => {
     const fill = paint[`${part}Fill`];
@@ -178,6 +201,9 @@ export function HeroPreview({
     return end ? `linear-gradient(${angle ?? 100}deg,${start},${end})` : undefined;
   };
   const vars = {
+    ...Object.fromEntries(
+      Object.entries(sizes).map(([key, size]) => ["--size-" + key, size / 100])
+    ),
     "--base": surface,
     "--ink": ink,
     "--pop": accent,
@@ -253,6 +279,7 @@ export function HeroPreview({
           text={d.headline || sample.headline}
           font={d.font}
           layout={d.layout}
+          size={sizes.headline ?? 100}
         />
         <div className={styles.copy}>
           <p {...editable(edit, "body")}>{d.body || sample.body}</p>

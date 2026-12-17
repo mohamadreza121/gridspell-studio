@@ -56,6 +56,45 @@
   color: #e6e8fc;
   background: #ffffff0c;
 }
+.sizeRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sizeRow input {
+  min-width: 40px;
+  width: 100%;
+  flex: 1;
+  accent-color: var(--active);
+  cursor: pointer;
+}
+.sizeRow output {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch;
+  text-align: right;
+}
+.sizeRow button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 34px;
+  border-radius: 8px;
+  background: #ffffff0d;
+  color: #e6e8fc;
+}
+.sizeRow button:enabled:hover {
+  background: #ffffff20;
+}
+.sizeRow button:disabled {
+  opacity: 0.4;
+}
+.fitNote {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.sizeRow button svg,
 .nudge button svg {
   width: 16px;
 }

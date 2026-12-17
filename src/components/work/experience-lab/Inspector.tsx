@@ -15,18 +15,23 @@ import {
   shapes,
   typefaces
 } from "@/config/experience-lab";
-import { ColorTools, PlacementTools, type CanvasControls } from "./CanvasTools";
+import {
+  ColorTools,
+  PlacementTools,
+  SizeTools,
+  type CanvasControls
+} from "./CanvasTools";
 import { directionFor, fields } from "@/lib/experience-lab";
 import type { Direction } from "@/types/experience-lab";
 import { HeroPreview, photoUrl } from "./HeroPreview";
 import s from "./ExperienceLab.module.css";
 
 export const tools = {
-  Designs: "Pick a design. Drag items to move them, or tap to edit.",
+  Designs: "Pick a design. Drag to move, tap to edit, or use Type to resize.",
   Layout: "Drag on the preview or nudge with arrow keys. Shift moves faster.",
   Colors: "Use a palette or tap an item to color it.",
   Images: "Change the photograph and its frame.",
-  Type: "Choose a headline font and button shape.",
+  Type: "Tap text to resize it, or choose an element below.",
   Effects: "Set the background, movement and hover.",
   Content: "Add your words and choose a goal. Shared links include this text.",
   Pages:
@@ -184,6 +189,7 @@ export function Inspector({
       )}
       {tool === "Type" && (
         <>
+          <SizeTools controls={controls} direction={d} update={update} />
           <div className={s.tiles} data-fonts="">
             {keys(typefaces).map((key) => (
               <button
