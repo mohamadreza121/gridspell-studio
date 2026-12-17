@@ -92,7 +92,7 @@ function ProductCan({ flavor, large = false }: { flavor: PulseFlavor; large?: bo
 
 export function EcommerceDropOptimizedExperience() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeFlavorKey, setActiveFlavorKey] = useState<PulseFlavorKey>("citrus");
+  const [activeFlavorKey, setActiveFlavorKey] = useState<PulseFlavorKey>(pulseFlavors[0].key);
   const [packSize, setPackSize] = useState<"4" | "12" | "24">("12");
 
   const activeFlavor =

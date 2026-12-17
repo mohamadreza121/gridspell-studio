@@ -35,7 +35,7 @@ const themes: Record<string, ConceptTheme> = {
   "law-firm-classic": { ink: "#2a1919", paper: "#f4eee4", accent: "#7d2634", accent2: "#b79658" },
   "beauty-booking": { ink: "#3d2620", paper: "#f7e9df", accent: "#c96f54", accent2: "#eab8ae" },
   "creator-brand": { ink: "#2e2419", paper: "#eee1c6", accent: "#d6a62f", accent2: "#7f2636" },
-  "ecommerce-drop": { ink: "#07090b", paper: "#111318", accent: "#c8ff2f", accent2: "#8f2cff" },
+  "ecommerce-drop": { ink: "#07090b", paper: "#111318", accent: "#ff3da9", accent2: "#7b2cff" },
   "event-launch": { ink: "#090717", paper: "#161127", accent: "#7c3cff", accent2: "#dfff34" }
 };
 
