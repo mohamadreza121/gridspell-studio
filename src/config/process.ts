@@ -1,8 +1,32 @@
-export const processSteps=[
- {number:"01",title:"Discovery",text:"We define the business goal, audience, offer, constraints, and success measures before choosing visuals."},
- {number:"02",title:"Strategy",text:"The sitemap, user journeys, content hierarchy, conversion paths, and technical plan are established."},
- {number:"03",title:"Design",text:"The interface becomes a distinct visual system with responsive layouts, prototypes, and motion direction."},
- {number:"04",title:"Development",text:"The approved experience is built in Next.js with clean components, accessibility, and performance in mind."},
- {number:"05",title:"Quality & Launch",text:"We test devices, forms, SEO, analytics, permissions, and production configuration before release."},
- {number:"06",title:"Growth",text:"Care plans keep the website secure, current, measured, and continuously improving."}
+export const processSteps = [
+  {
+    title: "Discovery",
+    studio: "We read your request and ask follow-up questions in the same thread.",
+    client: "Tell us who the project is for, what it needs to do and when you need it."
+  },
+  {
+    title: "Scope & proposal",
+    studio: "We outline the pages, features, budget and milestones in a proposal.",
+    client: "Review the proposal under To do. Ask for changes or approve the plan."
+  },
+  {
+    title: "Design",
+    studio: "We share the first layouts and explain how visitors will move through the site.",
+    client: "Gather feedback from your team. In Approvals, leave a note or sign off on the design."
+  },
+  {
+    title: "Development",
+    studio: "We build the approved pages and connect your forms, tools and accounts.",
+    client: "Check your project timeline and complete any open tasks, such as sharing photos or final copy."
+  },
+  {
+    title: "Testing & launch",
+    studio: "We check the site on phones and desktops, test forms and publish once you give the go-ahead.",
+    client: "Try the preview, confirm the details and agree on a launch date with us."
+  },
+  {
+    title: "Handover",
+    studio: "We share the final files, walk you through updates and agree on any ongoing support.",
+    client: "Check your access and save your files. Use Messages for questions about the project."
+  }
 ] as const;
