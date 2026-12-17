@@ -45,6 +45,9 @@ const VERTEX_SHADER = `
 const FRAGMENT_SHADER = `
   precision highp float;
   uniform sampler2D uTexture;
+  uniform sampler2D uLid;
+  uniform sampler2D uDew;
+  uniform vec2 uDewLayout;
   uniform float uMetal;
   varying vec3 vNormal;
   varying float vAcross;
@@ -56,6 +59,17 @@ const FRAGMENT_SHADER = `
 
   void main() {
     vec3 n = normalize(vNormal);
+    if (uMetal < 0.0) {
+      // Stamped aluminum and the raised pull tab occupy separate atlas halves.
+      bool tab = uMetal < -1.5;
+      vec2 uv = vec2(vUv.x, 1.0 - (vUv.y + (tab ? 1.0 : 0.0)) * 0.5);
+      vec4 surface = texture2D(uLid, uv);
+      if (tab && surface.a < 0.48) discard;
+      float gleam = softbox((vAcross + 0.36) * 6.0);
+      vec3 metal = surface.rgb * (0.89 + 0.17 * gleam);
+      gl_FragColor = vec4(metal + vec3(0.10 * gleam), 1.0);
+      return;
+    }
     if (uMetal > 0.0) {
       // Alternating dark and light studio panels reflected in the rolled rims.
       float band = sin(n.x * 17.0 + n.y * 2.3) * 0.24 + sin(n.x * 32.0) * 0.13;
@@ -79,8 +93,23 @@ const FRAGMENT_SHADER = `
       + 0.053 * softbox((x + 0.24) * 5.0)
       + 0.34 * softbox((y - 141.0) / 34.0) * softbox((x + 0.47) * 2.0)
       + 0.34 * softbox((y - 2135.0) / 9.0) * softbox((x - 0.61) * 5.0);
-    vec3 ink = texture2D(uTexture, vUv).rgb;
-    gl_FragColor = vec4(mix(ink * light, vec3(1.0), reflection), 1.0);
+    // The beads turn with the print, while their highlights follow the lights.
+    vec2 dewUv = vec2(0.75 + uDewLayout.x*(vUv.x-0.75),vUv.y-uDewLayout.y);
+    vec3 wet = (texture2D(uDew, dewUv).rgb * 255.0 - 128.0) / 127.0;
+    wet.x *= uDewLayout.x;
+    vec2 refraction = vec2(-wet.x, wet.y) * vec2(3.0/2816.0, 3.0/2250.0);
+    vec3 ink = texture2D(uTexture, vUv + refraction).rgb;
+    vec3 color = mix(ink * light, vec3(1.0), reflection);
+    float coverage = max(wet.b, 0.0);
+    float edge = softbox((length(wet.xy) - 0.87) * 6.0);
+    color *= 1.0 + min(wet.b, 0.0) - coverage * (0.06 + 0.22 * edge
+      + 0.24 * max(0.0, -wet.y - 0.3 * wet.x));
+    vec2 key = wet.xy - vec2(-0.3 - 0.48*x, -0.46);
+    vec2 focus = wet.xy - vec2(0.21, 0.64);
+    vec2 rim = wet.xy - vec2(0.56 - 0.37*x, -0.17);
+    float shine = 1.35 * exp(-23.04*dot(key,key)) + 0.72 * exp(-10.89*dot(focus,focus))
+      + 0.45 * exp(-64.0*dot(rim,rim)) + 0.32 * edge * max(0.0, wet.y + 0.4*wet.x);
+    gl_FragColor = vec4(mix(color, vec3(1.0), coverage * min(shine, 1.0)), 1.0);
   }
 `;
 
@@ -415,6 +444,7 @@ function uploadMesh(gl: WebGLRenderingContext, mesh: MeshData): GpuMesh {
 }
 
 function createCan(gl: WebGLRenderingContext, compact: boolean) {
+  let materialsReady = false;
   let scale = 0.27;
   let aspect = 1;
   const program = createProgram(gl);
@@ -425,8 +455,6 @@ function createCan(gl: WebGLRenderingContext, compact: boolean) {
   const bottomDisc = uploadMesh(gl, createDisc(0.85, segments, false));
   const rim = uploadMesh(gl, createTorus(0.86, 0.036, segments, 14));
   const bead = uploadMesh(gl, createTorus(0.85, 0.012, segments, 8));
-  const score = uploadMesh(gl, createTorus(0.27, 0.013, 60, 8));
-  const tab = uploadMesh(gl, createTorus(0.19, 0.055, 60, 12));
 
   const position = gl.getAttribLocation(program, "aPosition");
   const normal = gl.getAttribLocation(program, "aNormal");
@@ -435,14 +463,38 @@ function createCan(gl: WebGLRenderingContext, compact: boolean) {
   const projection = gl.getUniformLocation(program, "uProjection");
   const metal = gl.getUniformLocation(program, "uMetal");
 
-  const texture = gl.createTexture();
-  if (!texture) throw new Error("Could not allocate Pulse Drip texture");
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  const layout = gl.getUniformLocation(program, "uDewLayout");
+  const anisotropy = gl.getExtension("EXT_texture_filter_anisotropic");
+  const textures = ["uTexture", "uLid", "uDew"].map((name, unit) => {
+    const texture = gl.createTexture();
+    if (!texture) throw new Error("Could not allocate Pulse Drip texture");
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.uniform1i(gl.getUniformLocation(program, name), unit);
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_WRAP_S,
+      unit === 1 ? gl.CLAMP_TO_EDGE : gl.REPEAT
+    );
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    // Preserve lid detail when the disk is viewed at a shallow angle.
+    if (anisotropy && unit === 1) {
+      const max = gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
+      gl.texParameterf(
+        gl.TEXTURE_2D,
+        anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,
+        Math.min(max, 4)
+      );
+    }
+    return texture;
+  });
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
-  gl.uniform1i(gl.getUniformLocation(program, "uTexture"), 0);
+  function upload(unit: number, image: HTMLImageElement) {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
   gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.CULL_FACE);
 
@@ -464,14 +516,12 @@ function createCan(gl: WebGLRenderingContext, compact: boolean) {
   part(bottomDisc, 0.75, { y: -halfHeight });
   part(rim, 1, { y: -halfHeight + 0.002, scaleX: 0.98, scaleZ: 0.98 });
   part(bead, 1.18, { y: -halfHeight - 0.029 });
-  part(disc, 0.37, { y: lid, scaleX: 0.86, scaleZ: 0.86 });
-  part(disc, 0.9, { y: lid + 0.003, scaleX: 0.8, scaleZ: 0.8 });
+  // Negative material values select the lid and pull-tab artwork.
+  const plate = { scaleX: 0.85, scaleZ: 0.85 };
+  part(disc, -1, { ...plate, y: lid });
   part(rim, 1, { y: lid });
   part(bead, 1.13, { y: lid + 0.034 });
-  part(score, 0.48, { x: 0.31, y: lid + 0.011, scaleZ: 1.16 });
-  part(disc, 0.4, { x: -0.16, y: lid + 0.016, scaleX: 0.27, scaleZ: 0.16 });
-  part(tab, 1.16, { x: -0.16, y: lid + 0.043, scaleX: 1.21, scaleZ: 0.78, scaleY: 0.45 });
-  part(disc, 1.3, { y: lid + 0.064, scaleX: 0.058, scaleZ: 0.058 });
+  part(disc, -2, { ...plate, y: lid + 0.032 });
 
   return {
     resize(width: number, height: number) {
@@ -479,15 +529,25 @@ function createCan(gl: WebGLRenderingContext, compact: boolean) {
       aspect = width / Math.max(1, height);
       scale = Math.min(aspect * 0.69, width < 600 ? 0.27 : 0.31);
     },
-    apply(image: HTMLImageElement) {
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-      gl.generateMipmap(gl.TEXTURE_2D);
+    apply(
+      image: HTMLImageElement,
+      lid: HTMLImageElement,
+      dew: HTMLImageElement,
+      number: number
+    ) {
+      gl.uniform2f(layout, number % 2 ? 1 : -1, (number > 2 ? 22 : -22) / 2048);
+      upload(0, image);
+      if (!materialsReady) {
+        upload(1, lid);
+        upload(2, dew);
+        materialsReady = true;
+      }
     },
     draw(elapsed: number, x: number, y: number) {
       // Match the long-lens card view. Tilt the camera independently of the
       // 36-second axial spin so the lid stays visible the whole way round.
 
-      const tilt = 0.125 + Math.sin(elapsed * 0.62) * 0.008 + y * 0.05;
+      const tilt = 0.225 + Math.sin(elapsed * 0.62) * 0.008 + y * 0.05;
       const lean = -0.093 + Math.sin(elapsed * 0.48) * 0.012 + x * 0.025;
       const camera = composeModel({
         y: Math.sin(elapsed * 0.88) * 0.055,
@@ -512,7 +572,7 @@ function createCan(gl: WebGLRenderingContext, compact: boolean) {
       }
     },
     dispose() {
-      gl.deleteTexture(texture);
+      textures.forEach((texture) => gl.deleteTexture(texture));
       gl.deleteProgram(program);
       for (const mesh of new Set(parts.map((part) => part.mesh))) {
         gl.deleteBuffer(mesh.position);
@@ -532,7 +592,7 @@ export function PulseCan3DRealistic({
   className?: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const loadFlavor = useRef<((key: PulseFlavor["key"]) => void) | null>(null);
+  const loadFlavor = useRef<((flavor: PulseFlavor) => void) | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -552,7 +612,14 @@ export function PulseCan3DRealistic({
     let visible = false;
     let elapsed = 0;
     let lastTime = 0;
-    let current: HTMLImageElement | undefined;
+    let current: Promise<HTMLImageElement> | undefined;
+    const loadMap = (name: string) => {
+      const image = new Image();
+      image.src = `/images/pulse-drip/${name}.webp`;
+      return image.decode().then(() => image);
+    };
+    const lid = loadMap("lid");
+    const dew = loadMap("dew");
     let ready = false;
     const target = { x: 0, y: 0 };
     const pointer = { x: 0, y: 0 };
@@ -611,21 +678,24 @@ export function PulseCan3DRealistic({
     canvas.addEventListener("pointerleave", leave);
     reduced.addEventListener("change", resume);
     document.addEventListener("visibilitychange", resume);
-    loadFlavor.current = (key) => {
+    loadFlavor.current = ({ key, number }) => {
       fallback();
       if (gl.isContextLost()) return;
-      const image = new Image();
-      current = image;
-      image.onload = () => {
-        if (current !== image) return;
-        can.apply(image);
-        elapsed = 0;
-        can.draw(0, 0, 0);
-        ready = true;
-        canvas.dataset.ready = key;
-        resume();
-      };
-      image.src = `/images/pulse-drip/${key}-wrap.webp`;
+      const wrap = loadMap(key + "-wrap");
+      current = wrap;
+      Promise.all([wrap, lid, dew])
+        .then(([image, plate, drops]) => {
+          if (current !== wrap) return;
+          can.apply(image, plate, drops, Number(number));
+          elapsed = 0;
+          can.draw(0, 0, 0);
+          ready = true;
+          canvas.dataset.ready = key;
+          resume();
+        })
+        .catch(() => {
+          if (current === wrap) fallback();
+        });
     };
     return () => {
       fallback();
@@ -642,8 +712,8 @@ export function PulseCan3DRealistic({
   }, []);
 
   useEffect(() => {
-    loadFlavor.current?.(flavor.key);
-  }, [flavor.key]);
+    loadFlavor.current?.(flavor);
+  }, [flavor]);
 
   return (
     <div className={`pulse-can-realistic-root h-full w-full ${className}`}>

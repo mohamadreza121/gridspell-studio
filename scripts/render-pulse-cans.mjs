@@ -1,6 +1,8 @@
 // Offline artwork export. Run with Node 24, sharp and DejaVu Sans Bold installed.
 import sharp from "sharp";
 import { pulseFlavors } from "../src/components/landing-pages/PulseFlavorData.ts";
+import { materials, water } from "./pulse-materials.mjs";
+const { dew, layers } = await materials();
 const width = 900,
   height = 2250,
   R = 448,
@@ -64,22 +66,29 @@ ${svgText("12 FL OZ / 355 ML", 1910, 28)}
     .raw()
     .toBuffer();
   await renderWrap(f, label);
+  // Mirror and offset the shared map for a distinct pattern on each flavor.
+  const direction = Number(f.number) % 2 ? 1 : -1;
+  const offset = Number(f.number) > 2 ? 22 : -22;
   const rgba = Buffer.alloc(width * height * 4);
   const profile = (y) =>
     0.856 + 0.144 * smooth((y - 84) / 143) - 0.132 * smooth((y - 2108) / 75);
   for (let y = 28; y < 2249; y++) {
     for (let x = 1; x < width; x++) {
       const u = (x - cx) / R;
-      let v = y - 55 * Math.sqrt(Math.max(0, 1 - u * u));
+      let v = y;
       for (let i = 0; i < 2; i++)
-        v = y - 55 * Math.sqrt(Math.max(0, profile(v) ** 2 - u * u));
+        v = 58 + (y - 90 - 98 * Math.sqrt(Math.max(0, profile(v) ** 2 - u * u))) / 0.967;
       const p = profile(v),
         a = u / p;
       if (Math.abs(a) >= 1 || v < 55 || v > 2186) continue;
       const phi = Math.asin(a),
         z = Math.cos(phi);
       const k = (y * width + x) * 4;
-      const j = (Math.floor(v) * tx + Math.round(tx / 2 + phi * R)) * 3;
+      const col = Math.floor(2048 * (0.75 + (direction * phi) / (2 * Math.PI)));
+      const row = Math.floor((2048 * v) / height) + offset;
+      const wet = water(dew, 3 * (row * 2048 + col), a, direction);
+      const j =
+        3 * (Math.floor(v + wet.shiftY) * tx + Math.round(tx / 2 + phi * R + wet.shiftX));
       const neck = (profile(v + 1) - profile(v - 1)) * R * 0.5;
       const light =
         0.61 +
@@ -101,7 +110,10 @@ ${svgText("12 FL OZ / 355 ML", 1910, 28)}
       const grain = (rand() - 0.5) * 9;
       for (let c = 0; c < 3; c++) {
         const val = label[j + c] * light;
-        rgba[k + c] = Math.min(255, Math.max(0, val + (255 - val) * reflection + grain));
+        const surface = (val + (255 - val) * reflection) * wet.light;
+        rgba[k + c] = Math.round(
+          255 * clamp((surface + (255 - surface) * wet.shine + grain) / 255)
+        );
       }
       rgba[k + 3] = 255;
     }
@@ -121,36 +133,34 @@ ${svgText("12 FL OZ / 355 ML", 1910, 28)}
   ]
     .map((color, i) => `<stop offset="${i / 10}" stop-color="${color}"/>`)
     .join("");
-  let dew = "";
-  for (let n = 0; n < 740; n++) {
-    const x = rand() * 878 + 10,
-      y = rand() * 1840 + 245,
-      r = 1.8 + 12 * rand() ** 5;
-    if (
-      (x > 84 && x < 816 && y > 455 && y < 1365) ||
-      (x > 310 && x < 590 && y > 1410 && y < 1940)
-    )
-      continue;
-    dew += `<g transform="translate(${x},${y}) scale(${r * Math.sqrt(1 - ((x - cx) / R) ** 2)},${r * 1.18})"><circle r="1" cy=".16" fill="#000" opacity=".17"/><circle r="1" fill="url(#drop)"/><ellipse cx="-.28" cy="-.54" rx=".31" ry=".16" transform="rotate(-23)" fill="#fff" opacity=".92"/></g>`;
-  }
-  const metal = layer(`<defs><linearGradient id="metal">${gradient}</linearGradient>
-<linearGradient id="drop" x2=".3" y2="1"><stop stop-color="#fff" stop-opacity=".7"/><stop offset=".18" stop-color="#12141e" stop-opacity=".23"/><stop offset=".56" stop-color="#fff" stop-opacity=".03"/><stop offset=".94" stop-color="#fff" stop-opacity=".84"/><stop offset="1" stop-color="#000" stop-opacity=".52"/></linearGradient></defs>
-${dew}
+  const metal =
+    layer(`<defs><linearGradient id="metal">${gradient}</linearGradient></defs>
 <path d="M58 2170 Q65 2199 96 2211 C240 2260 660 2260 804 2211 Q835 2199 842 2170 C754 2239 146 2239 58 2170Z" fill="url(#metal)" stroke="#525560" stroke-width="2"/>
 <path d="M69 2189 C185 2257 715 2257 831 2189" fill="none" stroke="white" stroke-width="5"/>
-<path d="M49 57V81 C49 158 851 158 851 81V57Z" fill="url(#metal)" stroke="#404146" stroke-width="3"/>
-<ellipse cx="450" cy="58" rx="401" ry="57" fill="url(#metal)" stroke="#72787a" stroke-width="2"/>
-<ellipse cx="450" cy="58" rx="392" ry="52" fill="none" stroke="#fff" stroke-width="5"/>
-<ellipse cx="450" cy="62" rx="377" ry="46" fill="#50545c"/>
-<ellipse cx="450" cy="66" rx="365" ry="39" fill="url(#metal)"/>
-<ellipse cx="450" cy="66" rx="358" ry="37" fill="#a0a3a4" opacity=".74"/>
-<ellipse cx="576" cy="70" rx="121" ry="20" fill="none" stroke="#5b5d5e" stroke-width="6"/>
-<ellipse cx="388" cy="60" rx="128" ry="23" fill="url(#metal)" stroke="#45474c" stroke-width="4"/>
-<ellipse cx="346" cy="59" rx="53" ry="11" fill="#53555c"/>
-<ellipse cx="446" cy="58" rx="24" ry="7" fill="#eee"/>
+<path d="M49 90V109 A401 88 0 0 0 851 109V90Z" fill="url(#metal)" stroke="#404146" stroke-width="2"/>
+<ellipse cx="450" cy="90" rx="401" ry="88" fill="url(#metal)" stroke="#72787a" stroke-width="2"/>
+<ellipse cx="450" cy="90" rx="396" ry="85" fill="none" stroke="#fff" stroke-width="5"/>
+<ellipse cx="450" cy="91" rx="386" ry="81" fill="#505565" stroke="#bfc7d7" stroke-width="3"/>
 `);
+  // The tab sits above the recessed lid. Project the two layers separately.
+  const cap = await Promise.all(
+    layers.map(async (pixels, i) => ({
+      input: await sharp(pixels, { raw: { width: 1024, height: 1024, channels: 4 } })
+        .composite([
+          {
+            input: layer('<circle cx="512" cy="512" r="512"/>', 1024, 1024),
+            blend: "dest-in"
+          }
+        ])
+        .png()
+        .toBuffer()
+        .then((image) => sharp(image).resize(754, 158, { fit: "fill" }).png().toBuffer()),
+      top: i ? 2 : 14,
+      left: 73
+    }))
+  );
   await sharp(rgba, { raw: { width, height, channels: 4 } })
-    .composite([{ input: metal }])
+    .composite([{ input: metal }, ...cap])
     .png()
     .toBuffer()
     .then((buf) =>
@@ -216,31 +226,7 @@ async function renderWrap(f, front) {
     <text x="345" y="1957" text-anchor="middle" font-size="20">DEMO PRODUCT CONCEPT — NOT FOR RESALE</text>
   </g>`;
 
-  // Keep droplets attached to the print as the can turns. Leave the copy clear.
-  let seed = 410733;
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  let drops = "";
-  for (let i = 0; i < 1900; i++) {
-    const x = random() * (circumference - 28) + 14,
-      y = 245 + random() * 1840,
-      r = 1.8 + 12 * random() ** 5;
-    const dx = Math.abs(x - 3 * quarter);
-    if (
-      Math.abs(x - quarter) < 405 ||
-      (dx < 445 && y > 455 && y < 1365) ||
-      (dx < 155 && y > 1410 && y < 1940)
-    )
-      continue;
-    drops += `<g transform="translate(${x} ${y}) scale(${r} ${1.18 * r})"><use xlink:href="#bead"/></g>`;
-  }
-  const overlay = layer(
-    `<defs>
-    <linearGradient id="water" x2=".3" y2="1"><stop stop-color="#fff" stop-opacity=".7"/><stop offset=".18" stop-color="#12141e" stop-opacity=".23"/><stop offset=".56" stop-color="#fff" stop-opacity=".03"/><stop offset=".94" stop-color="#fff" stop-opacity=".84"/><stop offset="1" stop-color="#000" stop-opacity=".52"/></linearGradient>
-    <g id="bead"><circle r="1" cy=".16" fill="#000" opacity=".17"/><circle r="1" fill="url(#water)"/><ellipse cx="-.28" cy="-.54" rx=".31" ry=".16" transform="rotate(-23)" fill="#fff" opacity=".92"/></g>
-    </defs>${back}${drops}`,
-    circumference,
-    height
-  );
+  const overlay = layer(back, circumference, height);
   // Reflect the diagonal strokes into the back, then shift the seam off the artwork.
   const strip = await sharp(front, { raw: { width: tx, height, channels: 3 } })
     .extract({ left: tx / 2 - quarter, top: 0, width: 2 * quarter, height })
