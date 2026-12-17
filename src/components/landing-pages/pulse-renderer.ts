@@ -26,6 +26,7 @@ const VERTEX_SHADER = `
   uniform mat4 uModel;
   varying vec3 vNormal;
   varying float vAcross;
+  varying vec2 vShadowDir;
   varying vec2 vUv;
 
   void main() {
@@ -34,6 +35,7 @@ const VERTEX_SHADER = `
     vUv = aUv;
     vec4 point = uModel * vec4(aPosition, 1.0);
     vAcross = point.x;
+    vShadowDir = (vec3(0.57,0.0,0.68)*mat3(uModel)).xz;
     gl_Position = uProjection * point;
   }
 `;
@@ -45,6 +47,7 @@ const FRAGMENT_SHADER = `
   uniform float uMetal;
   varying vec3 vNormal;
   varying float vAcross;
+  varying vec2 vShadowDir;
   varying vec2 vUv;
 
   float softbox(float d) {
@@ -54,14 +57,41 @@ const FRAGMENT_SHADER = `
   void main() {
     vec3 n = normalize(vNormal);
     if (uMetal < 0.0) {
-      // Stamped aluminum and the raised pull tab occupy separate atlas halves.
+      vec2 p = (vUv - 0.5)*1.7;
+      float r = length(p);
+      float gleam = softbox((vAcross+0.36)*6.0);
+      float panel = 0.26*gleam + 0.23*softbox((vAcross-0.54)*10.0);
+      float band = 0.21*sin(n.x*13.0) + 0.12*sin(n.x*32.0) + 0.08*cos(n.x*51.0);
+      float flash = softbox((n.y-0.62)*6.0);
+      if (uMetal < -2.5 || (uMetal > -1.5 && r > 0.754)) {
+        // Reflections in the vertical walls of the groove, rim and rivet.
+        float silver = 0.51 + 0.26*n.y + band + panel + 0.36*flash;
+        // The inside wall receives less light below the rolled edge.
+        if (uMetal > -1.5 && r < 0.85) silver *= mix(0.68,1.0,smoothstep(0.81,0.845,r));
+        if (uMetal > -1.5) silver *= mix(0.39,1.0,smoothstep(0.78,0.838,r));
+        gl_FragColor = vec4(vec3(0.94,0.965,1.0)*silver,1.0);
+        return;
+      }
       bool tab = uMetal < -1.5;
       vec2 uv = vec2(vUv.x, 1.0 - (vUv.y + (tab ? 1.0 : 0.0)) * 0.5);
-      vec4 surface = texture2D(uLid, uv);
-      if (tab && surface.a < 0.48) discard;
-      float gleam = softbox((vAcross + 0.36) * 6.0);
-      vec3 metal = surface.rgb * (0.89 + 0.17 * gleam);
-      gl_FragColor = vec4(metal + vec3(0.10 * gleam), 1.0);
+      vec3 surface = texture2D(uLid, uv).rgb;
+      if (tab) {
+        float polish = max(0.0,0.52+0.48*n.y+band+panel);
+        float edge = flash * (0.34+panel+0.3*n.z);
+        gl_FragColor = vec4(surface*polish + vec3(0.54,0.74,1.0)*edge,1.0);
+        return;
+      }
+      // Soft, displaced shadow. The penumbra widens under the lifted handle.
+      float lift = max(0.0,(-p.x-0.08)/0.535);
+      float gap = 0.012 + 0.082*lift*(0.65+0.35*lift);
+      vec2 q = p - gap*vShadowDir;
+      vec2 side = (q+vec2(0.165,0.0))/vec2(0.45,0.377);
+      float outside = (pow(dot(side*side,side*side),0.25)-1.0)*0.4;
+      float hole = (1.0-length((q+vec2(0.299,0.0))/vec2(0.178,0.268)))*0.2;
+      float penumbra = 0.016+gap*0.65;
+      float shadow = smoothstep(-penumbra,penumbra,max(outside,hole));
+      vec3 metal = surface*(0.88+panel+0.22*flash)+vec3(0.08*gleam);
+      gl_FragColor = vec4(metal*mix(0.26+gap*1.5,1.0,shadow),1.0);
       return;
     }
     if (uMetal > 0.0) {
@@ -494,9 +524,131 @@ function createProfiledCanSide(radialSegments: number): MeshData {
   };
 }
 
-function createDisc(radius: number, segments: number, upward: boolean): MeshData {
+// Sweep a section through closed rings around the vertical axis. Ring order
+// goes from the center out across the top, then back along the underside.
+function sweepRings(
+  segments: number,
+  rows: number,
+  point: (row: number, c: number, s: number) => Vec3
+): MeshData {
+  const vertices: Vec3[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let i = 0; i < segments; i++) {
+      const angle = (i * Math.PI * 2) / segments;
+      const p = point(row, Math.cos(angle), Math.sin(angle));
+      vertices.push(p);
+      uvs.push(0.5 + p[0] / 1.7, 0.5 + p[2] / 1.7);
+    }
+  }
+  for (let k = 0; k < vertices.length; k++) {
+    const next = k % segments === segments - 1 ? k - segments + 1 : k + 1;
+    const prev = k % segments === 0 ? k + segments - 1 : k - 1;
+    const a = vertices[prev],
+      b = vertices[next];
+    const inner = vertices[k - segments] ?? vertices[k];
+    const outer = vertices[k + segments] ?? vertices[k];
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1],
+      dz = b[2] - a[2];
+    const dr = outer[0] - inner[0],
+      dh = outer[1] - inner[1],
+      ds = outer[2] - inner[2];
+    // A lathed center ring collapses to a point with an upward normal.
+    if (dx === 0 && dz === 0) normals.push(0, 1, 0);
+    else
+      normals.push(
+        ...normalize([dy * ds - dz * dh, dz * dr - dx * ds, dx * dh - dy * dr])
+      );
+    if (k + segments < vertices.length)
+      indices.push(k, next, k + segments, next, next + segments, k + segments);
+  }
+  return {
+    positions: new Float32Array(vertices.flat()),
+    normals: new Float32Array(normals),
+    uvs: new Float32Array(uvs),
+    indices: new Uint16Array(indices)
+  };
+}
+
+function turnedMetal(segments: number, profile: [number, number][]) {
+  return sweepRings(segments, profile.length, (row, c, s) => {
+    const [r, h] = profile[row];
+    return [r * c, h, r * s];
+  });
+}
+
+function createLid(segments: number) {
+  // Recessed panel, raised bead, countersink and the folded double seam.
+  return turnedMetal(segments, [
+    [0, 0],
+    [0.68, 0],
+    [0.718, 0],
+    [0.731, 0.005],
+    [0.746, 0.008],
+    [0.757, 0.002],
+    [0.769, -0.024],
+    [0.777, -0.039],
+    [0.79, -0.043],
+    [0.802, -0.036],
+    [0.81, -0.018],
+    [0.831, 0.072],
+    [0.835, 0.086],
+    [0.845, 0.096],
+    [0.86, 0.1],
+    [0.875, 0.097],
+    [0.886, 0.087],
+    [0.89, 0.076],
+    [0.89, 0.03],
+    [0.888, 0.021],
+    [0.878, 0.013],
+    [0.85, 0.01]
+  ]);
+}
+
+function createPullTab() {
+  // A rolled blue ring with an open finger hole and a solid nose at the rivet.
+  // Each pair describes the fraction from hole to outside, and sheet height.
+  const section = [
+    [0, 0.021],
+    [0, 0.034],
+    [0.016, 0.043],
+    [0.047, 0.046],
+    [0.09, 0.037],
+    [0.19, 0.033],
+    [0.38, 0.033],
+    [0.58, 0.033],
+    [0.79, 0.033],
+    [0.89, 0.036],
+    [0.94, 0.047],
+    [0.975, 0.046],
+    [1, 0.036],
+    [1, 0.018],
+    [0.975, 0.009],
+    [0.93, 0.006],
+    [0.77, 0.009],
+    [0.54, 0.009],
+    [0.31, 0.009],
+    [0.07, 0.009],
+    [0.018, 0.012],
+    [0, 0.021]
+  ];
+  return sweepRings(96, section.length, (row, c, s) => {
+    const [f, h] = section[row];
+    const round = (v: number) => Math.sign(v) * Math.sqrt(Math.abs(v));
+    const x = (-0.299 + 0.178 * c) * (1 - f) + (-0.165 + 0.45 * round(c)) * f;
+    const z = 0.268 * s * (1 - f) + 0.377 * round(s) * f;
+    // Leave the rivet and the tip flat. Curve up only the free end.
+    const bend = Math.max(0, (-x - 0.08) / 0.535);
+    return [x, h + 0.082 * bend * (0.65 + 0.35 * bend), z];
+  });
+}
+
+function createBottomDisc(radius: number, segments: number): MeshData {
   const positions: number[] = [0, 0, 0];
-  const normals: number[] = [0, upward ? 1 : -1, 0];
+  const normals: number[] = [0, -1, 0];
   const uvs: number[] = [0.5, 0.5];
   const indices: number[] = [];
 
@@ -505,13 +657,12 @@ function createDisc(radius: number, segments: number, upward: boolean): MeshData
     const x = Math.cos(angle) * radius;
     const z = Math.sin(angle) * radius;
     positions.push(x, 0, z);
-    normals.push(0, upward ? 1 : -1, 0);
+    normals.push(0, -1, 0);
     uvs.push(0.5 + x / (radius * 2), 0.5 + z / (radius * 2));
   }
 
   for (let index = 1; index <= segments; index += 1) {
-    if (upward) indices.push(0, index + 1, index);
-    else indices.push(0, index, index + 1);
+    indices.push(0, index, index + 1);
   }
 
   return {
@@ -642,8 +793,21 @@ export function createCan(gl: WebGLRenderingContext, compact: boolean) {
   gl.useProgram(program);
   const segments = compact ? 96 : 160;
   const body = uploadMesh(gl, createProfiledCanSide(segments));
-  const disc = uploadMesh(gl, createDisc(1, segments, true));
-  const bottomDisc = uploadMesh(gl, createDisc(0.85, segments, false));
+  const plate = uploadMesh(gl, createLid(segments));
+  const tab = uploadMesh(gl, createPullTab());
+  const rivet = uploadMesh(
+    gl,
+    turnedMetal(48, [
+      [0, 0.065],
+      [0.044, 0.064],
+      [0.062, 0.061],
+      [0.073, 0.054],
+      [0.078, 0.045],
+      [0.077, 0.034],
+      [0.067, 0.027]
+    ])
+  );
+  const bottomDisc = uploadMesh(gl, createBottomDisc(0.85, segments));
   const rim = uploadMesh(gl, createTorus(0.86, 0.036, segments, 14));
   const bead = uploadMesh(gl, createTorus(0.85, 0.012, segments, 8));
 
@@ -707,17 +871,15 @@ export function createCan(gl: WebGLRenderingContext, compact: boolean) {
   ) {
     parts.push({ mesh, brightness, transform: composeModel(transform) });
   }
-  const lid = halfHeight + 0.018;
+  const lid = halfHeight - 0.025;
   part(body, 0, {});
   part(bottomDisc, 0.75, { y: -halfHeight });
   part(rim, 1, { y: -halfHeight + 0.002, scaleX: 0.98, scaleZ: 0.98 });
   part(bead, 1.18, { y: -halfHeight - 0.029 });
-  // Negative material values select the lid and pull-tab artwork.
-  const plate = { scaleX: 0.85, scaleZ: 0.85 };
-  part(disc, -1, { ...plate, y: lid });
-  part(rim, 1, { y: lid });
-  part(bead, 1.13, { y: lid + 0.034 });
-  part(disc, -2, { ...plate, y: lid + 0.032 });
+  // Separate surfaces share the can's spin axis and recessed panel height.
+  part(plate, -1, { y: lid });
+  part(tab, -2, { y: lid });
+  part(rivet, -3, { x: 0.015, y: lid });
 
   return {
     resize(width: number, height: number, exportScale?: number) {
