@@ -90,8 +90,6 @@ const svg = (body) =>
   Buffer.from(
     `<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">${body}</svg>`
   );
-const tab =
-  "M160 358 Q176 288 270 282 L532 288 Q647 290 667 382 L674 633 Q676 730 574 737 L265 743 Q160 737 150 641 Z M217 499 C217 340 441 326 446 505 C453 680 204 683 217 499 Z M456 434 Q458 410 490 410 H572 Q600 410 604 447 V585 Q600 617 569 618 H482 Q454 615 454 586 Z";
 const score =
   "M596 309 C713 215 889 300 893 509 C896 715 712 825 596 712 Q549 678 551 512 Q550 357 596 309Z";
 
@@ -115,26 +113,17 @@ function lidArt() {
       <path d="M561 237 Q492 189 285 235 M561 786 Q492 845 285 789" stroke="url(#stamp)" stroke-width="18" stroke-linecap="round"/>
       <path d="M159 386 Q100 510 160 645" stroke="url(#stamp)" stroke-width="24"/>
     </g>
-    <path d="${tab}" fill-rule="evenodd" transform="translate(6 19)" fill="#131937" opacity=".52"/>
-    <path d="${tab}" fill-rule="evenodd" transform="translate(9 31)" fill="#1c2852" opacity=".22"/>
   `);
   const pull = svg(`
     <defs>
       <linearGradient id="blue" x2=".7" y2=".83">
         <stop stop-color="#081345"/><stop offset=".16" stop-color="#164ced"/><stop offset=".29" stop-color="#07248a"/><stop offset=".38" stop-color="#428cff"/><stop offset=".53" stop-color="#041155"/><stop offset=".84" stop-color="#003be9"/><stop offset="1" stop-color="#051348"/>
       </linearGradient>
-      <linearGradient id="edge" x2=".14" y2="1">
-        <stop stop-color="#95c5ff"/><stop offset=".16" stop-color="#012cc7"/><stop offset=".43" stop-color="#030947"/><stop offset=".7" stop-color="#2f84ff"/><stop offset=".86" stop-color="#071caa"/><stop offset="1" stop-color="#030831"/>
-      </linearGradient>
-      <radialGradient id="rivet" cx=".37" cy=".27" r=".75"><stop stop-color="#fff"/><stop offset=".6" stop-color="#bac3d7"/><stop offset=".83" stop-color="#70758c"/><stop offset=".96" stop-color="#e9f2ff"/><stop offset="1" stop-color="#434759"/></radialGradient>
     </defs>
-    <path d="${tab}" fill-rule="evenodd" fill="url(#blue)" stroke="#000a45" stroke-width="25"/>
-    <path d="${tab}" fill="none" stroke="url(#edge)" stroke-width="16"/>
-    <path d="${tab}" fill="none" stroke="#c2edff" stroke-width="3" opacity=".73"/>
+    <rect width="1024" height="1024" fill="url(#blue)"/>
+    <path d="M463 439 Q463 409 498 409 H565 Q605 409 605 455 V580 Q605 615 561 615 H496 Q463 615 463 580Z" fill="#091846" stroke="#5c99ff" stroke-width="4"/>
     <path d="M475 598 V490 Q506 441 559 484 L579 592 Z" fill="url(#blue)" stroke="#001649" stroke-width="6"/>
     <path d="M200 352 Q259 295 535 320 M216 687 Q308 733 566 696 M647 433 L649 587" stroke="#8dcaff" stroke-width="6" stroke-linecap="round" fill="none"/>
-    <circle cx="521" cy="520" r="55" fill="#00052a"/>
-    <circle cx="521" cy="513" r="48" fill="url(#rivet)" stroke="#f4f5ff" stroke-width="4"/>
   `);
   return [base, pull];
 }
