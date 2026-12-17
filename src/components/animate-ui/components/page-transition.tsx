@@ -4,6 +4,10 @@ import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import "./page-transition.css";
 
+function isClientPortal(path: string) {
+  return path === "/portal" || path.startsWith("/portal/");
+}
+
 // A bands transition for the App Router. Keep the routed tree mounted as-is:
 // no navigation interception, duplicate layouts or changes to scroll restoration.
 export function PageTransition({
@@ -16,7 +20,7 @@ export function PageTransition({
   const path = usePathname();
   const current = useRef(path);
   const curtain = useRef<HTMLDivElement>(null);
-  const commit = useRef<(() => void) | null>(null);
+  const commit = useRef<((from: string, to: string) => void) | null>(null);
 
   useLayoutEffect(() => {
     const node = curtain.current!;
@@ -48,6 +52,10 @@ export function PageTransition({
       const { href, type } = (event as CustomEvent<{ href: string; type: string }>)
         .detail;
       const to = new URL(href, location.href);
+      if (isClientPortal(current.current) || isClientPortal(to.pathname)) {
+        clear();
+        return;
+      }
       if (
         to.origin !== location.origin ||
         to.pathname === current.current ||
@@ -84,7 +92,12 @@ export function PageTransition({
       }
     }
 
-    function onCommit() {
+    function onCommit(from: string, to: string) {
+      // Redirects and browser history may commit without a matching start event.
+      if (isClientPortal(from) || isClientPortal(to)) {
+        clear();
+        return;
+      }
       if (motion.matches) return;
       if (pending) {
         pending.arrived = true;
@@ -108,8 +121,9 @@ export function PageTransition({
 
   useLayoutEffect(() => {
     if (path === current.current) return;
+    const previous = current.current;
     current.current = path;
-    commit.current?.();
+    commit.current?.(previous, path);
   }, [path]);
 
   return (

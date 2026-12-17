@@ -51,3 +51,31 @@ test("reduced motion skips GridSpell bands when navigating", async ({ page }) =>
   await expect(bands).not.toHaveAttribute("data-saw-cover", "forward");
   await expect(bands).not.toHaveAttribute("data-saw-reveal", "forward");
 });
+
+test("client portal entry, nested routes and exit skip both phases", async ({ page }) => {
+  const bands = await watchBands(page, "no-preference");
+  // Exercise the start event and App Router's pathname updates without a live account.
+  for (const href of [
+    "/portal",
+    "/portal/requests",
+    "/portal/requests/new",
+    "/portal/messages",
+    "/process"
+  ]) {
+    await page.evaluate(async (href) => {
+      window.dispatchEvent(
+        new CustomEvent("gridspell:navigate", { detail: { href, type: "push" } })
+      );
+      history.pushState(null, "", href);
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      );
+    }, href);
+    await expect(page).toHaveURL(new RegExp(href + "$"));
+    await expect(page.locator("html")).not.toHaveAttribute("data-spell-cover");
+    await expect(bands).not.toHaveAttribute("data-saw-cover");
+    await expect(bands).not.toHaveAttribute("data-saw-reveal");
+  }
+  await page.evaluate(() => history.pushState(null, "", "/services/client-portals"));
+  await expect(bands).toHaveAttribute("data-saw-reveal", "forward");
+});
