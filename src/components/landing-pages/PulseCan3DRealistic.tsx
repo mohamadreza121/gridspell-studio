@@ -98,7 +98,7 @@ export function PulseCan3DRealistic({
     canvas.addEventListener("pointerleave", leave);
     reduced.addEventListener("change", resume);
     document.addEventListener("visibilitychange", resume);
-    loadFlavor.current = ({ key, number }) => {
+    loadFlavor.current = ({ key }) => {
       fallback();
       if (gl.isContextLost()) return;
       const wrap = loadMap(key + "-wrap");
@@ -106,7 +106,7 @@ export function PulseCan3DRealistic({
       Promise.all([wrap, lid])
         .then(([image, plate]) => {
           if (current !== wrap) return;
-          can.apply(image, plate, Number(number));
+          can.apply(image, plate, key);
           elapsed = 0;
           can.draw(0, 0, 0);
           ready = true;

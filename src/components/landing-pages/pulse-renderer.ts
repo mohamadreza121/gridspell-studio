@@ -1,3 +1,5 @@
+import type { PulseFlavorKey } from "./PulseFlavorData";
+
 type Vec3 = [number, number, number];
 type Mat4 = Float32Array;
 
@@ -213,12 +215,20 @@ const DROP_FRAGMENT = `
   }
 `;
 
-function createCondensation(flavor: number): MeshData {
+// The droplet layout belongs to the flavor, independent of its display order.
+const dewSeeds: Record<PulseFlavorKey, number> = {
+  berry: 57528,
+  citrus: 49271,
+  arctic: 65785,
+  mango: 74042
+};
+
+function createCondensation(flavor: PulseFlavorKey): MeshData {
   const positions: number[] = [],
     normals: number[] = [],
     uvs: number[] = [],
     indices: number[] = [];
-  let seed = 49271 + (flavor - 1) * 8257;
+  let seed = dewSeeds[flavor];
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const occupied = new Uint8Array(1408 * 1125);
   // Place the heavy drops first, then fill gaps with tiny satellite beads.
@@ -715,9 +725,9 @@ export function createCan(gl: WebGLRenderingContext, compact: boolean) {
       aspect = width / Math.max(1, height);
       scale = exportScale ?? Math.min(aspect * 0.69, width < 600 ? 0.27 : 0.31);
     },
-    apply(image: HTMLImageElement, lid: HTMLImageElement, number: number) {
+    apply(image: HTMLImageElement, lid: HTMLImageElement, key: PulseFlavorKey) {
       const previous = drops;
-      drops = uploadMesh(gl, createCondensation(number));
+      drops = uploadMesh(gl, createCondensation(key));
       if (previous) release(previous);
       upload(0, image);
       if (!materialsReady) {

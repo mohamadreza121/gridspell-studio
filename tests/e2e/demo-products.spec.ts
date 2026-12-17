@@ -48,7 +48,12 @@ test("the four Pulse Drip cans fit their cards and select the right flavor", asy
 }) => {
   await page.goto("/demo/ecommerce-drop#flavors");
   const cards = page.locator("#flavors article");
-  await expect(cards).toHaveCount(4);
+  await expect(cards.locator("h3")).toHaveText([
+    "Berry Voltage",
+    "Citrus Surge",
+    "Arctic Rush",
+    "Mango Blaze"
+  ]);
   for (const card of await cards.all()) {
     const name = await card.getByRole("heading").innerText();
     const can = card.getByRole("img", { name: "Pulse Drip " + name + " can" });
@@ -75,8 +80,13 @@ test("hero loads the matching can for every flavor", async ({ page }) => {
   await page.goto("/demo/ecommerce-drop");
   const can = page.locator(".pulse-can-realistic-root canvas");
   await can.scrollIntoViewIfNeeded();
+  const buttons = page.locator("button[aria-pressed]");
+  await expect(buttons.first()).toHaveText(/01\s*Berry/);
+  await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#shop h3")).toHaveText("Berry Voltage");
+  await expect(can).toHaveAttribute("aria-label", /Berry Voltage/);
   const webGL = await can.evaluate((el: HTMLCanvasElement) => !!el.getContext("webgl"));
-  for (const flavor of ["citrus", "berry", "arctic", "mango"]) {
+  for (const flavor of ["berry", "citrus", "arctic", "mango"]) {
     await page
       .locator("button[aria-pressed]")
       .filter({ hasText: new RegExp(flavor, "i") })
@@ -104,7 +114,7 @@ test("hero keeps the card artwork visible when the 3D wrap fails to load", async
   await can.scrollIntoViewIfNeeded();
   await expect(can).toHaveCSS("opacity", "0");
   const poster = page
-    .locator('section:first-of-type img[src="/images/pulse-drip/citrus.webp"]')
+    .locator('section:first-of-type img[src="/images/pulse-drip/berry.webp"]')
     .first();
   await expect(poster).toBeVisible();
   await poster.evaluate((el: HTMLImageElement) => el.decode());

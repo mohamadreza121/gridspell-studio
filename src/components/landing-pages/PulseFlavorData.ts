@@ -15,20 +15,8 @@ export type PulseFlavor = {
 
 export const pulseFlavors: readonly PulseFlavor[] = [
   {
-    key: "citrus",
-    number: "01",
-    name: "Citrus Surge",
-    shortName: "Citrus",
-    tastingNote: "Yuzu · lime · bright finish",
-    base: "#c8ff22",
-    secondary: "#f4ff7a",
-    accent: "#10150b",
-    glow: "#d8ff45",
-    ink: "#10150b"
-  },
-  {
     key: "berry",
-    number: "02",
+    number: "01",
     name: "Berry Voltage",
     shortName: "Berry",
     tastingNote: "Blackberry · cherry · tart finish",
@@ -37,6 +25,18 @@ export const pulseFlavors: readonly PulseFlavor[] = [
     accent: "#18062d",
     glow: "#c743ff",
     ink: "#ffffff"
+  },
+  {
+    key: "citrus",
+    number: "02",
+    name: "Citrus Surge",
+    shortName: "Citrus",
+    tastingNote: "Yuzu · lime · bright finish",
+    base: "#c8ff22",
+    secondary: "#f4ff7a",
+    accent: "#10150b",
+    glow: "#d8ff45",
+    ink: "#10150b"
   },
   {
     key: "arctic",
