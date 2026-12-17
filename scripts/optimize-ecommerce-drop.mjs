@@ -29,6 +29,10 @@ await edit("src/app/(marketing)/demo/ecommerce-drop/page.tsx", (source) => {
 });
 
 await edit("src/components/landing-pages/EcommerceDropExperience.tsx", (source) => {
+  // The dynamic WebGL hero already ships a static fallback. The MiniCan
+  // migration and its CSS only apply to the older, inline renderer.
+  if (/<PulseCan3DRealistic\b/.test(source)) return source;
+
   let next = source.replace(
     'import { PulseCan3D, pulseFlavors, type PulseFlavor, type PulseFlavorKey } from "@/components/landing-pages/PulseCan3D";',
     'import { pulseFlavors, type PulseFlavor, type PulseFlavorKey } from "@/components/landing-pages/PulseFlavorData";'
@@ -36,7 +40,7 @@ await edit("src/components/landing-pages/EcommerceDropExperience.tsx", (source) 
 
   next = next.replace(
     '<PulseCan3D flavor={activeFlavor} className="absolute inset-0" />',
-    `<div className="absolute inset-0 grid place-items-center" aria-label={\`Pulse Drip ${activeFlavor.name} product can\`}>\n              <div className="pulse-hero-can relative scale-[1.42] transition-transform duration-500 sm:scale-[1.72] lg:scale-[1.95]">\n                <MiniCan flavor={activeFlavor} />\n              </div>\n            </div>`
+    `<div className="absolute inset-0 grid place-items-center" aria-label={\`Pulse Drip \${activeFlavor.name} product can\`}>\n              <div className="pulse-hero-can relative scale-[1.42] transition-transform duration-500 sm:scale-[1.72] lg:scale-[1.95]">\n                <MiniCan flavor={activeFlavor} />\n              </div>\n            </div>`
   );
 
   const replacements = [
