@@ -67,4 +67,4 @@ jobs:
           fi
 
           git commit -m "Add mobile service visual renders"
-          git push origin main
+          bash scripts/push-screenshots.sh
