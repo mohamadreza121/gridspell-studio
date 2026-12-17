@@ -444,7 +444,7 @@ function AreaChecker() {
       <Eyebrow dark>Check crew availability</Eyebrow>
       <h3 className="mt-4 font-display text-4xl font-semibold leading-[0.9] tracking-[-0.06em] text-[#10243a]">Is your project in range?</h3>
       <p className="mt-4 text-sm leading-7 text-slate-600">Enter a GTA postal code to preview a local availability check.</p>
-      <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto]">
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <input
           value={postal}
           onChange={(event) => {
@@ -452,9 +452,9 @@ function AreaChecker() {
             setChecked(false);
           }}
           placeholder="M5V 2T6"
-          className="min-h-14 rounded-2xl border border-slate-200 bg-slate-50 px-5 font-mono text-sm font-semibold uppercase tracking-[0.14em] text-[#10243a] outline-none focus:border-[#d85428]"
+          className="min-h-14 min-w-0 rounded-2xl border border-slate-200 bg-slate-50 px-5 font-mono text-sm font-semibold uppercase tracking-[0.14em] text-[#10243a] outline-none focus:border-[#d85428]"
         />
-        <button type="button" onClick={() => setChecked(true)} className="min-h-14 rounded-2xl bg-[#10243a] px-6 text-sm font-black text-white transition hover:bg-[#183550]">Check availability</button>
+        <button type="button" onClick={() => setChecked(true)} className="min-h-14 rounded-2xl bg-[#10243a] px-6 text-sm! font-bold! text-white! transition hover:bg-[#183550]">Check availability</button>
       </div>
       {checked ? (
         <div className="mt-4 flex gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">

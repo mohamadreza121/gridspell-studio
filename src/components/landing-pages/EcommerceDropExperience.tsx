@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -19,7 +20,8 @@ import {
   type LucideIcon
 } from "lucide-react";
 
-import { pulseFlavors, type PulseFlavor, type PulseFlavorKey } from "@/components/landing-pages/PulseFlavorData";
+import { pulseFlavors, type PulseFlavorKey } from "@/components/landing-pages/PulseFlavorData";
+import styles from "./PulseCards.module.css";
 
 const PulseCan3DRealistic = dynamic(
   () => import("@/components/landing-pages/PulseCan3DRealistic").then((module) => module.PulseCan3DRealistic),
@@ -124,27 +126,6 @@ function BrandMark() {
         <small className="mt-1 block text-[0.45rem] font-black uppercase tracking-[0.25em] text-white/42">Clean energy system</small>
       </span>
     </span>
-  );
-}
-
-function MiniCan({ flavor }: { flavor: PulseFlavor }) {
-  return (
-    <div
-      className="relative h-[18rem] w-[7.3rem] shrink-0 overflow-hidden rounded-[1.15rem] border border-white/32 shadow-[0_28px_70px_rgba(0,0,0,.26)] transition duration-500 group-hover:-translate-y-3 group-hover:rotate-[-3deg]"
-      style={{
-        background: `linear-gradient(145deg, ${flavor.secondary} 0%, ${flavor.base} 48%, ${flavor.accent} 100%)`
-      }}
-      aria-hidden="true"
-    >
-      <div className="absolute inset-x-0 top-0 h-4 bg-[linear-gradient(180deg,#eef2f4,#8d969d)]" />
-      <div className="absolute inset-x-0 bottom-0 h-3 bg-[linear-gradient(180deg,#7f888e,#d9dde0)]" />
-      <div className="absolute -right-4 top-0 h-full w-8 rotate-[14deg] bg-white/20" />
-      <div className="absolute inset-0 flex flex-col items-center justify-center px-2 text-center" style={{ color: flavor.ink }}>
-        <span className="text-[2.1rem] font-black leading-[0.75] tracking-[-0.1em]">PULSE</span>
-        <span className="text-[2.45rem] font-black leading-[0.78] tracking-[-0.1em]">DRIP</span>
-        <span className="mt-4 text-[0.48rem] font-black uppercase tracking-[0.17em]">{flavor.name}</span>
-      </div>
-    </div>
   );
 }
 
@@ -382,48 +363,41 @@ export function EcommerceDropExperience() {
           </div>
 
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
-            {pulseFlavors.map((flavor, index) => (
+            {pulseFlavors.map((flavor) => (
               <article
                 key={flavor.key}
-                className="group relative min-h-[34rem] overflow-hidden rounded-[2.25rem] border border-black/10 p-6 shadow-[0_28px_80px_rgba(10,12,15,.10)] sm:p-8"
+                className={styles.card}
+                data-flavor={flavor.key}
                 style={{
-                  background: `linear-gradient(145deg, ${flavor.secondary} 0%, ${flavor.base} 48%, ${flavor.accent} 125%)`,
-                  color: flavor.ink
-                }}
+                  "--base": flavor.base,
+                  "--secondary": flavor.secondary,
+                  "--accent": flavor.accent,
+                  "--ink": flavor.ink
+                } as CSSProperties}
               >
-                <div aria-hidden="true" className="absolute -right-24 -top-24 h-64 w-64 rounded-full border-[54px] border-white/15" />
-                <div aria-hidden="true" className="absolute bottom-[18%] left-[8%] h-24 w-24 rounded-full border-[18px] border-white/14" />
-                <div aria-hidden="true" className="pulse-droplet absolute right-[15%] top-[18%] h-9 w-6 rotate-[18deg] rounded-[60%_40%_68%_32%] bg-white/36 blur-[1px]" />
-
-                <div className="relative flex items-start justify-between gap-5">
-                  <div>
-                    <p className="text-[0.5rem] font-black uppercase tracking-[0.2em] opacity-56">Flavor {flavor.number}</p>
-                    <h3 className="mt-3 max-w-[7ch] text-[clamp(3.5rem,5.4vw,6rem)] font-black leading-[0.76] tracking-[-0.08em]">
-                      {flavor.name}
-                    </h3>
-                    <p className="mt-5 max-w-sm text-sm font-semibold leading-7 opacity-64">{flavor.tastingNote}</p>
-                  </div>
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-current/20 bg-white/12 text-sm font-black">
-                    0{index + 1}
-                  </span>
+                <div className={styles.content}>
+                  <p className={styles.number}>Flavor {flavor.number}</p>
+                  <h3>{flavor.name}</h3>
+                  <p className={styles.notes}>{flavor.tastingNote}</p>
+                  <div className={styles.price}>$32 <span>12 pack</span></div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveFlavorKey(flavor.key);
+                      document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                  >
+                    Choose flavor <ChevronRight size={16} aria-hidden />
+                  </button>
                 </div>
-
-                <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between gap-5 sm:bottom-8 sm:left-8 sm:right-8">
-                  <MiniCan flavor={flavor} />
-                  <div className="pb-2 text-right">
-                    <p className="text-[0.48rem] font-black uppercase tracking-[0.18em] opacity-52">12 pack</p>
-                    <p className="mt-2 text-3xl font-black tracking-[-0.055em]">$32</p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveFlavorKey(flavor.key);
-                        document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
-                      }}
-                      className="mt-5 inline-flex items-center gap-2 rounded-full border border-current/25 bg-white/20 px-4 py-3 text-[0.52rem] font-black uppercase tracking-[0.16em] backdrop-blur-xl transition hover:bg-white/40"
-                    >
-                      Choose flavor <ChevronRight className="h-4 w-4" />
-                    </button>
-                  </div>
+                <div className={styles.product}>
+                  <Image
+                    src={`/images/pulse-drip/${flavor.key}.webp`}
+                    alt={`Pulse Drip ${flavor.name} can`}
+                    width={440}
+                    height={1100}
+                    unoptimized
+                  />
                 </div>
               </article>
             ))}
@@ -635,17 +609,8 @@ export function EcommerceDropExperience() {
           to { transform: rotate(360deg); }
         }
 
-        @keyframes pulse-droplet {
-          0%, 100% { transform: translateY(0) rotate(18deg); }
-          50% { transform: translateY(-13px) rotate(24deg); }
-        }
-
-        .pulse-spin { animation: pulse-spin 22s linear infinite; }
-        .pulse-droplet { animation: pulse-droplet 5s ease-in-out infinite; }
-
-        @media (prefers-reduced-motion: reduce) {
-          .pulse-spin,
-          .pulse-droplet { animation: none !important; }
+        @media (prefers-reduced-motion: no-preference) {
+          .pulse-spin { animation: pulse-spin 22s linear infinite; }
         }
       `}</style>
     </main>

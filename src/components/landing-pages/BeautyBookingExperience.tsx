@@ -517,7 +517,7 @@ export function BeautyBookingExperience() {
             </p>
           </div>
 
-          <form className="relative rounded-[2.2rem] border border-white/18 bg-[#fff8f1] p-6 text-[#3b241f] shadow-[18px_18px_0_rgba(183,100,78,.45)] sm:p-8" onSubmit={(event) => event.preventDefault()}>
+          <form className="relative min-w-0 [&_input]:min-w-0 [&_select]:min-w-0 rounded-[2.2rem] border border-white/18 bg-[#fff8f1] p-6 text-[#3b241f] shadow-[18px_18px_0_rgba(183,100,78,.45)] sm:p-8" onSubmit={(event) => event.preventDefault()}>
             <div className="flex items-start justify-between gap-5 border-b border-[#3b241f]/14 pb-5">
               <div>
                 <p className="text-[0.54rem] font-black uppercase tracking-[0.2em] text-[#8f6d63]">Appointment request</p>
@@ -548,7 +548,7 @@ export function BeautyBookingExperience() {
               </label>
             </div>
 
-            <button type="submit" className="mt-7 flex min-h-[3.2rem] w-full items-center justify-center gap-3 rounded-full bg-[#3b241f] px-6 text-[0.64rem] font-black uppercase tracking-[0.2em] text-white transition hover:bg-[#b7644e]">
+            <button type="submit" className="mt-7 flex min-h-[3.2rem] w-full items-center justify-center gap-2 rounded-full bg-[#3b241f] px-2 text-[0.75rem]! font-bold! uppercase tracking-[0.06em] sm:gap-3 sm:px-6 sm:tracking-[0.11em] text-white! transition hover:bg-[#9b4937]">
               Request appointment <ArrowRight className="h-4 w-4" />
             </button>
             <p className="mt-4 text-center text-[0.5rem] font-bold uppercase tracking-[0.14em] text-[#8b756d]">No payment required. We reply within one business day.</p>

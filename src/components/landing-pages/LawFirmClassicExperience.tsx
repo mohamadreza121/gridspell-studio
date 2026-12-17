@@ -454,7 +454,7 @@ export function LawFirmClassicExperience() {
             </p>
           </div>
 
-          <form className="relative border border-white/26 bg-[#f3efe7] p-6 text-[#252321] shadow-[14px_14px_0_rgba(37,35,33,.55)] sm:p-8" onSubmit={(event) => event.preventDefault()}>
+          <form className="relative min-w-0 [&_input]:min-w-0 [&_select]:min-w-0 [&_textarea]:min-w-0 border border-white/26 bg-[#f3efe7] p-6 text-[#252321] shadow-[14px_14px_0_rgba(37,35,33,.55)] sm:p-8" onSubmit={(event) => event.preventDefault()}>
             <div className="flex items-start justify-between gap-5 border-b border-[#252321]/16 pb-5">
               <div>
                 <p className="text-[0.52rem] font-black uppercase tracking-[0.2em] text-[#78736b]">Consultation request</p>
@@ -488,7 +488,7 @@ export function LawFirmClassicExperience() {
               </label>
             </div>
 
-            <button type="submit" className="mt-7 flex min-h-12 w-full items-center justify-center gap-3 bg-[#252321] px-6 text-[0.62rem] font-black uppercase tracking-[0.2em] text-white transition hover:bg-[#6c2f34]">
+            <button type="submit" className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 bg-[#252321] px-2 text-[0.75rem]! font-bold! uppercase tracking-[0.06em] sm:gap-3 sm:px-6 sm:tracking-[0.11em] text-white! transition hover:bg-[#6c2f34]">
               Request a conversation <ArrowRight className="h-4 w-4" />
             </button>
             <p className="mt-4 text-center text-[0.48rem] font-bold uppercase tracking-[0.13em] text-[#7c7770]">

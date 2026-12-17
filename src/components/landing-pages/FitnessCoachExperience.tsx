@@ -540,7 +540,7 @@ export function FitnessCoachExperience() {
             </p>
           </div>
 
-          <form className="relative border border-[#11120f] bg-[#f6f4ed] p-6 shadow-[14px_14px_0_#11120f] sm:p-8" onSubmit={(event) => event.preventDefault()}>
+          <form className="relative min-w-0 [&_input]:min-w-0 [&_select]:min-w-0 border border-[#11120f] bg-[#f6f4ed] p-6 shadow-[14px_14px_0_#11120f] sm:p-8" onSubmit={(event) => event.preventDefault()}>
             <div className="flex items-center justify-between border-b border-[#11120f]/18 pb-5">
               <div><p className="text-[0.55rem] font-black uppercase tracking-[0.2em] text-[#67685f]">Coaching application</p><h3 className="mt-2 font-display text-3xl font-black uppercase tracking-[-0.05em]">Start the conversation.</h3></div>
               <ShieldCheck className="h-6 w-6" />
@@ -552,7 +552,7 @@ export function FitnessCoachExperience() {
               <label className="grid gap-2"><span className="text-[0.54rem] font-black uppercase tracking-[0.17em] text-[#68685f]">Primary goal</span><select className="min-h-12 border-b border-[#11120f]/28 bg-transparent px-0 text-base outline-none focus:border-[#625bff]" defaultValue=""><option value="" disabled>Select a direction</option><option>Build strength</option><option>Improve performance</option><option>Hybrid training</option><option>Rebuild consistency</option></select></label>
             </div>
 
-            <button type="submit" className="mt-7 flex min-h-13 w-full items-center justify-center gap-3 bg-[#11120f] px-6 text-[0.64rem] font-black uppercase tracking-[0.2em] text-white transition hover:bg-[#625bff]">
+            <button type="submit" className="mt-7 flex min-h-13 w-full items-center justify-center gap-3 bg-[#11120f] px-2 text-[0.75rem]! font-bold! uppercase tracking-[0.06em] sm:gap-3 sm:px-6 sm:tracking-[0.11em] text-white! transition hover:bg-[#5145dc]">
               Apply for coaching <ArrowRight className="h-4 w-4" />
             </button>
             <p className="mt-4 text-center text-[0.52rem] font-bold uppercase tracking-[0.14em] text-[#73746a]">No pressure. Clear response within 24 hours.</p>
