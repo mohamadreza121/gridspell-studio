@@ -69,3 +69,43 @@ test("the four Pulse Drip cans fit their cards and select the right flavor", asy
     await expect(page.locator("#shop h3")).toHaveText(name);
   }
 });
+
+test("hero loads the matching can for every flavor", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/demo/ecommerce-drop");
+  const can = page.locator(".pulse-can-realistic-root canvas");
+  await can.scrollIntoViewIfNeeded();
+  const webGL = await can.evaluate((el: HTMLCanvasElement) => !!el.getContext("webgl"));
+  for (const flavor of ["citrus", "berry", "arctic", "mango"]) {
+    await page
+      .locator("button[aria-pressed]")
+      .filter({ hasText: new RegExp(flavor, "i") })
+      .click();
+    await expect(can).toHaveAttribute("aria-label", new RegExp(flavor, "i"));
+    const poster = page
+      .locator(`section:first-of-type img[src="/images/pulse-drip/${flavor}.webp"]`)
+      .first();
+    if (webGL) {
+      await expect(can).toHaveAttribute("data-ready", flavor);
+      await expect(can).toHaveCSS("opacity", "1");
+      await expect(poster).toBeHidden();
+    } else {
+      await expect(poster).toBeVisible();
+    }
+  }
+});
+
+test("hero keeps the card artwork visible when the 3D wrap fails to load", async ({
+  page
+}) => {
+  await page.route("**/pulse-drip/*-wrap.webp", (route) => route.abort());
+  await page.goto("/demo/ecommerce-drop");
+  const can = page.locator(".pulse-can-realistic-root canvas");
+  await can.scrollIntoViewIfNeeded();
+  await expect(can).toHaveCSS("opacity", "0");
+  const poster = page
+    .locator('section:first-of-type img[src="/images/pulse-drip/citrus.webp"]')
+    .first();
+  await expect(poster).toBeVisible();
+  await poster.evaluate((el: HTMLImageElement) => el.decode());
+});

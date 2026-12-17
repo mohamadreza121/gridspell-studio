@@ -296,13 +296,21 @@ export function EcommerceDropExperience() {
             </div>
           </div>
 
-          <div className="relative min-h-[68svh] lg:min-h-0">
+          <div className={`relative min-h-[max(28rem,68svh)] lg:min-h-0 ${styles.stage}`}>
             <div className="absolute inset-[4%] rounded-[2.6rem] border border-white/8 bg-white/[0.025] backdrop-blur-sm" />
-            <div className="absolute left-[7%] top-[9%] rounded-full border border-white/12 bg-black/20 px-4 py-2 text-[0.5rem] font-black uppercase tracking-[0.2em] text-white/42 backdrop-blur-xl">
+            <div className="absolute left-[7%] top-[7%] rounded-full border border-white/12 bg-black/20 px-4 py-2 text-[0.5rem] font-black uppercase tracking-[0.2em] text-white/65 backdrop-blur-xl">
               Interactive product model
             </div>
+            <Image
+              src={`/images/pulse-drip/${activeFlavor.key}.webp`}
+              width={440}
+              height={1100}
+              unoptimized
+              alt=""
+              className={styles.poster}
+            />
             <PulseCan3DRealistic flavor={activeFlavor} className="absolute inset-0" />
-            <div className="absolute bottom-[8%] left-[7%] grid gap-2 text-[0.48rem] font-black uppercase tracking-[0.18em] text-white/32 sm:grid-cols-3 sm:gap-5">
+            <div className="absolute bottom-[7%] left-[7%] right-[7%] flex flex-wrap gap-x-4 gap-y-1 text-[0.5rem] font-black uppercase tracking-[0.12em] text-white/65">
               <span>Zero sugar</span>
               <span>180mg caffeine</span>
               <span>Five electrolytes</span>

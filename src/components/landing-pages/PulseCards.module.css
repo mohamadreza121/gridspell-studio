@@ -172,3 +172,26 @@
     transform: translateY(-3px);
   }
 }
+
+.stage {
+  container-type: inline-size;
+}
+.poster {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  translate: -50% -50%;
+  rotate: 5.33deg;
+  width: 69%;
+  object-fit: contain;
+  height: 77.5%;
+}
+@container (width < 600px) {
+  .poster {
+    height: 67.5%;
+  }
+}
+.stage:has(canvas[data-ready]) .poster {
+  visibility: hidden;
+}
