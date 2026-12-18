@@ -26,6 +26,7 @@ export function PageTransition({
     const node = curtain.current!;
     const root = document.documentElement;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const lightweight = window.matchMedia("(max-width: 1023px), (pointer: coarse)");
     let timer: number;
     let transition: ViewTransition | undefined;
     let sequence = 0;
@@ -52,7 +53,7 @@ export function PageTransition({
       const { href, type } = (event as CustomEvent<{ href: string; type: string }>)
         .detail;
       const to = new URL(href, location.href);
-      if (isClientPortal(current.current) || isClientPortal(to.pathname)) {
+      if (document.hidden || isClientPortal(current.current) || isClientPortal(to.pathname)) {
         clear();
         return;
       }
@@ -79,22 +80,42 @@ export function PageTransition({
         if (trip.arrived) reveal();
       };
 
-      // Bound a cancelled or stalled navigation. Never wait for a network request
-      // inside the browser's view transition callback.
-      timer = window.setTimeout(clear, 1500);
-      if (document.startViewTransition && !document.hidden) {
-        root.dataset.spellCover = reverse ? "back" : "next";
-        transition = document.startViewTransition(cover);
-        transition.finished.then(ready, ready);
-      } else {
+      // A slow or skipped snapshot can outlive the router commit. If the
+      // destination is already here, finish with the regular CSS reveal.
+      const cancel = () => {
+        if (sequence !== id) return;
+        clear();
+        if (trip.arrived && !document.hidden && !motion.matches) {
+          if (reverse) node.dataset.reverse = "true";
+          reveal();
+        }
+      };
+      timer = window.setTimeout(cancel, 800);
+
+      // On touch devices keep the current page live until the router commits.
+      // The CSS bands can reveal the new route without a full viewport snapshot.
+      if (lightweight.matches || !document.startViewTransition) {
         cover();
         ready();
+        return;
       }
+
+      root.dataset.spellCover = reverse ? "back" : "next";
+      try {
+        transition = document.startViewTransition(cover);
+      } catch {
+        clear();
+        return;
+      }
+      // A skipped snapshot rejects ready independently of finished, even when
+      // the route change succeeds. Release the curtain on either kind of failure.
+      transition.ready.catch(cancel);
+      transition.finished.then(ready, cancel);
     }
 
     function onCommit(from: string, to: string) {
       // Redirects and browser history may commit without a matching start event.
-      if (isClientPortal(from) || isClientPortal(to)) {
+      if (document.hidden || isClientPortal(from) || isClientPortal(to)) {
         clear();
         return;
       }
@@ -106,11 +127,18 @@ export function PageTransition({
       // Redirects without a router-start event still get the reveal.
       reveal();
     }
+
+    function onVisibilityChange() {
+      if (document.hidden) clear();
+    }
+
     commit.current = onCommit;
+    document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("gridspell:navigate", start);
     window.addEventListener("pagehide", clear);
     motion.addEventListener("change", clear);
     return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("gridspell:navigate", start);
       window.removeEventListener("pagehide", clear);
       motion.removeEventListener("change", clear);

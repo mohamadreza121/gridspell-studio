@@ -53,7 +53,12 @@
     inset 0 1px 0 rgb(255 255 255 / 0.04);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px), (pointer: coarse) {
+  .console,
+  .briefSection {
+    contain: none;
+  }
+
   .heroImageStage {
     display: none;
   }
@@ -67,12 +72,6 @@
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
-  }
-
-  .console {
-    box-shadow:
-      0 20px 60px rgb(0 0 0 / 0.34),
-      inset 0 1px 0 rgb(255 255 255 / 0.04) !important;
   }
 }
 
