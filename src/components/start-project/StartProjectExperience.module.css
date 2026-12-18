@@ -750,6 +750,21 @@
   }
 }
 
+/* Tall clipped surfaces can exceed the mobile compositor's tile budget. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .console,
+  .formShell :global(.project-brief-form),
+  .routePanel {
+    clip-path: none;
+    border-radius: 1rem;
+    box-shadow: none;
+  }
+
+  .console::before {
+    mask-image: none;
+  }
+}
+
 @media (max-width: 639px) {
   .heroImageStage {
     opacity: 0.11;
@@ -758,10 +773,6 @@
   .primaryHeroAction,
   .secondaryHeroAction {
     width: 100%;
-  }
-
-  .formShell :global(.project-brief-form) {
-    clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%);
   }
 
   .formShell :global(.project-brief-header) {

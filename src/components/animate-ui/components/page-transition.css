@@ -73,6 +73,21 @@
   .spell-transition[data-phase="reveal"] > i::after {
     animation: spell-edge var(--time);
   }
+  /* Skip the snapshot phase on phones. Only paint the bands at route commit. */
+  @media (max-width: 1023px), (pointer: coarse) {
+    .spell-transition[data-phase="cover"] {
+      display: none;
+    }
+    .spell-transition > i {
+      --time: 215ms cubic-bezier(0.6, 0.02, 0.16, 1) calc(var(--n) * 16ms) both;
+    }
+    .spell-transition > i::before {
+      background:
+        url("/images/gridspell-bands.svg") center / clamp(90px, 20vmin, 208px) auto no-repeat,
+        linear-gradient(120deg, #080910 8%, #14122a 50%, #0a1522 85%);
+      box-shadow: none;
+    }
+  }
   .spell-transition[data-reverse] {
     transform: scaleX(-1);
   }

@@ -98,11 +98,14 @@
   transform: none;
 }
 
-@supports (animation-timeline: view()) {
-  .viewReveal {
-    animation: service-view-rise linear both;
-    animation-timeline: view();
-    animation-range: entry 6% cover 28%;
+/* A stalled scroll timeline must never hide a whole section. */
+@media (min-width: 1024px) and (pointer: fine) {
+  @supports (animation-timeline: view()) {
+    .viewReveal {
+      animation: service-view-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 6% cover 28%;
+    }
   }
 }
 
@@ -120,8 +123,7 @@
 
 @keyframes service-view-rise {
   from {
-    opacity: 0;
-    transform: translate3d(0, 28px, 0) scale(0.985);
+    transform: translateY(16px);
   }
 
   to {
@@ -253,10 +255,14 @@
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 1023px), (pointer: coarse) {
+  .heroCopy,
+  .heroVisual,
   .floatSlow,
-  .floatReverse {
-    animation-duration: 10s;
+  .floatReverse,
+  .flowLine,
+  .breathe {
+    animation: none;
   }
 
   .card:hover {

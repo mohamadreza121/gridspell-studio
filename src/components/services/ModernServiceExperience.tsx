@@ -21,7 +21,6 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
-  Smartphone,
   Sparkles,
   Workflow,
   Wrench,
@@ -478,13 +477,13 @@ function AppVisual() {
   const nodes = [
     { label: "Interface", icon: Monitor, position: "left-[7%] top-[13%]" },
     { label: "Auth", icon: LockKeyhole, position: "right-[8%] top-[16%]" },
-    { label: "Logic", icon: Braces, position: "left-[5%] bottom-[16%]" },
-    { label: "Database", icon: Database, position: "right-[7%] bottom-[13%]" }
+    { label: "Logic", icon: Braces, position: "left-[5%] bottom-[20%] lg:bottom-[16%]" },
+    { label: "Database", icon: Database, position: "right-[7%] bottom-[20%] lg:bottom-[13%]" }
   ];
 
   return (
     <div aria-hidden="true" className="relative mx-auto min-h-[35rem] w-full max-w-[760px] sm:min-h-[40rem]">
-      <div className="absolute inset-[12%_8%] rounded-full bg-[rgb(var(--svc-accent-rgb)/.15)] blur-[115px]" />
+      <div className="absolute inset-[12%_8%] hidden rounded-full bg-[rgb(var(--svc-accent-rgb)/.15)] lg:block lg:blur-[115px]" />
       <div className={`${styles.floatSlow} absolute inset-x-0 top-3 overflow-hidden rounded-[2rem] border border-[rgb(var(--svc-accent-rgb)/.2)] bg-[#0c1018] p-2.5 shadow-[0_42px_120px_rgba(0,0,0,.55)] sm:inset-x-[3%] sm:p-3`}>
         <div className="overflow-hidden rounded-[1.55rem] border border-white/8 bg-[#080b12]">
           <WindowBar label="Application architecture" />
@@ -510,7 +509,7 @@ function AppVisual() {
               const Icon = node.icon;
               return (
                 <div key={node.label} className={`${styles.floatReverse} absolute ${node.position} z-10`} style={{ animationDelay: `${index * 180}ms` }}>
-                  <div className="rounded-[1.3rem] border border-white/11 bg-[#10151e]/95 p-3.5 shadow-[0_20px_60px_rgba(0,0,0,.4)] backdrop-blur-xl sm:p-4">
+                  <div className="rounded-[1.3rem] border border-white/11 bg-[#10151e]/95 p-3.5 shadow-[0_20px_60px_rgba(0,0,0,.4)] lg:backdrop-blur-xl sm:p-4">
                     <span className="grid h-10 w-10 place-items-center rounded-xl border border-[rgb(var(--svc-accent-rgb)/.16)] bg-[rgb(var(--svc-accent-rgb)/.06)] text-[var(--svc-accent)]"><Icon className="h-4 w-4" /></span>
                     <p className="mt-3 text-[0.58rem] font-semibold text-white/60">{node.label}</p>
                   </div>
@@ -520,7 +519,7 @@ function AppVisual() {
 
             <div className="absolute inset-x-5 bottom-5 grid grid-cols-3 gap-2 sm:inset-x-7">
               {[["API", "Connected"], ["Data", "Validated"], ["Release", "Staged"]].map(([label, value]) => (
-                <div key={label} className="rounded-xl border border-white/8 bg-black/20 p-3 text-center backdrop-blur-sm">
+                <div key={label} className="rounded-xl border border-white/8 bg-black/20 p-3 text-center lg:backdrop-blur-sm">
                   <p className="text-[0.44rem] uppercase tracking-[0.13em] text-white/22">{label}</p>
                   <p className="mt-2 text-[0.56rem] font-semibold text-white/58">{value}</p>
                 </div>
@@ -638,11 +637,11 @@ export function ModernServiceExperience({ service, recommendedPackage, relatedSe
   };
 
   return (
-    <main className={`${styles.root} overflow-hidden text-white`} style={themeStyle}>
+    <main className={`${styles.root} overflow-x-clip text-white`} style={themeStyle}>
       <section className="relative min-h-svh overflow-hidden border-b border-white/7 pt-28 sm:pt-32">
         <div aria-hidden="true" className="page-grid pointer-events-none absolute inset-0 opacity-35" />
-        <div aria-hidden="true" className="pointer-events-none absolute -left-44 top-16 h-[34rem] w-[34rem] rounded-full bg-[rgb(var(--svc-accent-2-rgb)/.12)] blur-[145px]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-44 top-0 h-[40rem] w-[40rem] rounded-full bg-[rgb(var(--svc-accent-rgb)/.11)] blur-[155px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -left-44 top-16 h-[34rem] w-[34rem] rounded-full bg-[rgb(var(--svc-accent-2-rgb)/.12)] hidden lg:block lg:blur-[145px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-44 top-0 h-[40rem] w-[40rem] rounded-full bg-[rgb(var(--svc-accent-rgb)/.11)] hidden lg:block lg:blur-[155px]" />
 
         <Container className="relative grid min-h-[calc(100svh-7rem)] min-w-0 gap-12 py-14 sm:py-18 xl:grid-cols-[.86fr_1.14fr] xl:items-center xl:gap-16 xl:py-20">
           <div className={`${styles.heroCopy} min-w-0`}>
@@ -720,7 +719,7 @@ export function ModernServiceExperience({ service, recommendedPackage, relatedSe
       </section>
 
       <section className={`${styles.viewReveal} relative border-b border-white/7 py-20 sm:py-28`}>
-        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-96 w-[70%] -translate-x-1/2 rounded-full bg-[rgb(var(--svc-accent-rgb)/.06)] blur-[130px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-96 w-[70%] -translate-x-1/2 rounded-full bg-[rgb(var(--svc-accent-rgb)/.06)] hidden lg:block lg:blur-[130px]" />
         <Container className="relative">
           <div className="grid gap-8 xl:grid-cols-[.8fr_1.2fr] xl:items-end">
             <div>

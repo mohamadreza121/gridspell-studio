@@ -265,7 +265,7 @@ function ProjectRoutePanel() {
 
 export function StartProjectExperience() {
   return (
-    <main className={`${styles.root} overflow-hidden text-white`}>
+    <main className={`${styles.root} overflow-x-clip text-white`}>
       <section className={`${styles.hero} pt-23 sm:pt-27`}>
         <div
           aria-hidden="true"
@@ -274,11 +274,11 @@ export function StartProjectExperience() {
         <div aria-hidden="true" className="page-grid pointer-events-none absolute inset-0 opacity-30" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-56 top-24 h-[36rem] w-[36rem] rounded-full bg-[#7c5cff]/12 blur-[150px]"
+          className="pointer-events-none absolute -left-56 top-24 h-[36rem] w-[36rem] rounded-full bg-[#7c5cff]/12 hidden lg:block lg:blur-[150px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-52 top-16 h-[38rem] w-[38rem] rounded-full bg-[#29d6ff]/9 blur-[160px]"
+          className="pointer-events-none absolute -right-52 top-16 h-[38rem] w-[38rem] rounded-full bg-[#29d6ff]/9 hidden lg:block lg:blur-[160px]"
         />
 
         <Container className="relative grid min-h-[calc(min(920px,100svh)-6rem)] min-w-0 gap-14 py-12 sm:py-16 xl:grid-cols-[.86fr_1.14fr] xl:items-center xl:gap-16 xl:py-20">
@@ -321,7 +321,7 @@ export function StartProjectExperience() {
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-0 h-[30rem] w-[75%] -translate-x-1/2 rounded-full bg-[#7c5cff]/6 blur-[140px]"
+          className="pointer-events-none absolute left-1/2 top-0 h-[30rem] w-[75%] -translate-x-1/2 rounded-full bg-[#7c5cff]/6 hidden lg:block lg:blur-[140px]"
         />
         <Container className="relative">
           <div className="grid gap-8 border-b border-white/[0.08] pb-10 xl:grid-cols-[.8fr_1.2fr] xl:items-end">

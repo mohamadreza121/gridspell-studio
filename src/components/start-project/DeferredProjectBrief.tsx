@@ -11,14 +11,16 @@ import {
 export function DeferredProjectBrief() {
   const hostRef = useRef<HTMLDivElement>(null);
   const loadPromiseRef = useRef<Promise<void> | null>(null);
+  const [failed, setFailed] = useState(false);
   const [Interactive, setInteractive] = useState<ComponentType | null>(null);
 
   const loadInteractive = useCallback(() => {
     if (Interactive || loadPromiseRef.current) return;
 
-    loadPromiseRef.current = import("./ProjectBriefInteractive").then((module) => {
-      setInteractive(() => module.ProjectBriefInteractive);
-    });
+    loadPromiseRef.current = import("./ProjectBriefInteractive").then(
+      (module) => setInteractive(() => module.ProjectBriefInteractive),
+      () => setFailed(true)
+    );
   }, [Interactive]);
 
   useEffect(() => {
@@ -46,7 +48,7 @@ export function DeferredProjectBrief() {
           observer.disconnect();
         }
       },
-      { rootMargin: "240px 0px" }
+      { rootMargin: "600px 0px" }
     );
 
     observer.observe(host);
@@ -70,18 +72,29 @@ export function DeferredProjectBrief() {
         <Interactive />
       ) : (
         <div
-          aria-busy="true"
-          aria-live="polite"
-          className="min-h-[3600px] border border-white/[0.08] bg-[linear-gradient(145deg,rgba(255,255,255,.025),transparent_26%),rgba(8,11,17,.86)] p-6 sm:min-h-[3000px] sm:p-8 lg:min-h-[2400px] xl:min-h-[2200px]"
+          role="status"
+          className="border border-white/10 bg-[#080b11] p-6 sm:p-8"
         >
-          <div className="max-w-xl border-l-2 border-[#8be9ff]/50 pl-5">
-            <p className="text-[0.56rem] font-black uppercase tracking-[0.24em] text-[#8be9ff]">
-              Secure project form
+          {failed ? (
+            <>
+              <p>We couldn’t load the project form.</p>
+              <button
+                type="button"
+                className="mt-3 min-h-11 underline"
+                onClick={() => {
+                  // A failed chunk can stay cached until a fresh document loads.
+                  window.history.replaceState(window.history.state, "", "#project-form");
+                  window.location.reload();
+                }}
+              >
+                Reload project form
+              </button>
+            </>
+          ) : (
+            <p className="border-l-2 border-[#8be9ff]/50 pl-5 text-[#8be9ff]">
+              Loading the project form…
             </p>
-            <p className="mt-4 text-sm leading-7 text-white/42">
-              Loading the interactive form only when it is needed keeps the first screen faster on mobile and desktop.
-            </p>
-          </div>
+          )}
         </div>
       )}
     </div>
