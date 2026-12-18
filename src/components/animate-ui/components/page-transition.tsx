@@ -80,9 +80,18 @@ export function PageTransition({
         if (trip.arrived) reveal();
       };
 
-      // Bound a cancelled or stalled navigation. Never wait for a network request
-      // inside the browser's view transition callback.
-      timer = window.setTimeout(clear, 1500);
+      // A slow or skipped snapshot can outlive the router commit. If the
+      // destination is already here, finish with the regular CSS reveal.
+      const cancel = () => {
+        if (sequence !== id) return;
+        clear();
+        if (trip.arrived && !document.hidden && !motion.matches) {
+          if (reverse) node.dataset.reverse = "true";
+          reveal();
+        }
+      };
+      timer = window.setTimeout(cancel, 800);
+
       // On touch devices keep the current page live until the router commits.
       // The CSS bands can reveal the new route without a full viewport snapshot.
       if (lightweight.matches || !document.startViewTransition) {
@@ -100,9 +109,6 @@ export function PageTransition({
       }
       // A skipped snapshot rejects ready independently of finished, even when
       // the route change succeeds. Release the curtain on either kind of failure.
-      const cancel = () => {
-        if (sequence === id) clear();
-      };
       transition.ready.catch(cancel);
       transition.finished.then(ready, cancel);
     }
@@ -121,6 +127,7 @@ export function PageTransition({
       // Redirects without a router-start event still get the reveal.
       reveal();
     }
+
     function onVisibilityChange() {
       if (document.hidden) clear();
     }

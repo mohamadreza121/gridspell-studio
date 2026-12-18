@@ -97,7 +97,7 @@ test("a failed guest form download keeps the next section close and allows recov
   await page.goto("/start-project?package=launch");
   await page.waitForLoadState("networkidle");
   const form = page.locator("#project-form");
-  expect(await form.evaluate((el) => el.offsetHeight)).toBeLessThan(200);
+  expect(await form.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(200);
   await page.route("**/_next/static/chunks/**", (route) => route.abort());
   await form.scrollIntoViewIfNeeded();
   const reload = page.getByRole("button", { name: "Reload project form" });
