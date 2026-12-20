@@ -224,3 +224,42 @@ export const packages: readonly PricingPackage[] = [
     ]
   }
 ] as const;
+
+// Recurring services are quoted separately from one-time builds.
+export const monthlyServices = [
+  { id: "maintenance", name: "Website maintenance", rate: monthlyCareRates.essential,
+    detail: "Keep software current, monitor uptime and test your forms and backups.", sample: "Test the quote form and verify delivery" },
+  { id: "local-seo", name: "Local SEO management", rate: 195,
+    detail: "Update your Google Business Profile, review local searches and improve service pages.", sample: "Review local searches and update service areas" },
+  { id: "content", name: "Website content updates", rate: 125,
+    detail: "Send us new photos, prices or announcements. We’ll publish and check them on mobile.", sample: "Publish new project photos and check mobile layouts" },
+  { id: "ads", name: "Google Ads management", rate: 245,
+    detail: "Review search terms, refine targeting and track enquiries. Ad spend is separate.", sample: "Review search terms and exclude irrelevant clicks" },
+  { id: "analytics", name: "Analytics and reporting", rate: 95,
+    detail: "See where visitors came from, what they did and which channels generated enquiries.", sample: "Compare leads by source and recommend one change" },
+  { id: "support", name: "Dashboard and application support", rate: 195,
+    detail: "Monitor errors, troubleshoot integrations and fix issues in existing workflows.", sample: "Check data sync and investigate failed jobs" }
+] as const;
+
+export type MonthlyId = (typeof monthlyServices)[number]["id"];
+export const monthlyType = "Monthly services";
+
+export function monthlySelection(ids: readonly string[]) {
+  const items = monthlyServices.filter(item => ids.includes(item.id));
+  const total = items.reduce((sum, item) => sum + item.rate, 0);
+  return { items, total, price: `CAD ${dollars.format(total)}/mo` };
+}
+
+export function monthlyBrief(ids: readonly MonthlyId[]) {
+  return `/start-project?${new URLSearchParams({ projectType: monthlyType, monthly: ids.join(",") })}`;
+}
+
+export const bookingType = "Online booking system";
+export const bookingSetupRate = 495;
+export const bookingPrice = fromPrice(bookingSetupRate);
+export const bookingBudget = `Booking setup — ${bookingPrice}`;
+export const bookingHref = `/start-project?${new URLSearchParams({ projectType: bookingType })}`;
+export const bookingFeatures = [
+  "Staff calendars", "Appointment reminders", "Cancellations and rescheduling",
+  "Deposits and payments", "Group classes", "Intake forms"
+] as const;

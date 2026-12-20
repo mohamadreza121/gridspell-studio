@@ -1,3 +1,5 @@
+import { MonthlySection } from "@/components/services/MonthlyServices";
+import { BookingOffer } from "@/components/services/BookingOffer";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -178,9 +180,14 @@ export function PricingClarityExperience() {
                 Start with a realistic range, understand what changes it, and move into a proposal only after the business goal and technical scope are clear.
               </p>
 
+              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-semibold text-[#8be9ff]">
+                <Link href="/services/online-booking" className="py-2">Online booking ↗</Link>
+                <a href="#monthly-services" className="py-2">Monthly services &amp; rates ↓</a>
+              </div>
+
               <div className="mt-9 grid max-w-2xl grid-cols-2 border border-white/[0.09] sm:grid-cols-3">
                 {[
-                  ["04", "starting paths"],
+                  ["04", "build packages"],
                   ["CAD", "transparent ranges"],
                   ["Human", "scope review"]
                 ].map(([value, label], index) => (
@@ -237,7 +244,7 @@ export function PricingClarityExperience() {
                 Package matrix
               </p>
               <h2 className="mt-5 max-w-[10ch] font-display text-5xl font-semibold leading-[0.88] tracking-[-0.075em] text-white sm:text-7xl">
-                Four clear starting points.
+                Four build packages.
               </h2>
             </div>
             <p className="max-w-2xl text-base leading-8 text-white/45 lg:justify-self-end">
@@ -250,6 +257,8 @@ export function PricingClarityExperience() {
               <PackageCard key={item.id} item={item} index={index} />
             ))}
           </div>
+          <BookingOffer />
+          <MonthlySection />
         </Container>
       </section>
 
@@ -348,6 +357,7 @@ export function PricingClarityExperience() {
                 ))}
               </div>
 
+              <p className="mt-9 text-sm text-white/70">Prefer a care package? These are alternatives to individual monthly services.</p>
               <div className="mt-5 grid gap-4 sm:grid-cols-3">
                 {carePlans.map(([name, price, text]) => (
                   <article key={name} className={`${styles.careCard} p-5`}>

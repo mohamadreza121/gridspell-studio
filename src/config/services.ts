@@ -25,7 +25,7 @@ export type Service = {
   process: readonly ServiceProcessStep[];
   proofPoints: readonly string[];
   faqs: readonly ServiceFaq[];
-  packageId: PricingPackageId;
+  packageId?: PricingPackageId;
 };
 
 export const services: readonly Service[] = [
@@ -400,6 +400,29 @@ export const services: readonly Service[] = [
       }
     ],
     packageId: "growth"
+  },
+  {
+    slug: "online-booking",
+    number: "07",
+    title: "Online Booking Systems",
+    shortTitle: "Online Booking",
+    summary: "Visitors choose a service and an available time on your site. Appointments go straight to your team’s calendar.",
+    salesHeadline: "Let customers book while you work.",
+    problem: "Finding a time by phone or email slows down both sides.",
+    promise: "Customers see available times and receive a confirmation. Your team gets the appointment on its calendar.",
+    idealFor: "Salons, coaches, consultants, classes and service teams.",
+    outcomes: ["Self-service scheduling", "Clear appointment details", "One shared schedule"],
+    deliverables: ["Mobile booking page", "One scheduling calendar", "Availability rules and confirmation testing"],
+    process: [
+      { title: "Set availability", text: "Define services, durations, working hours and buffer times." },
+      { title: "Connect your calendar", text: "Set up your scheduling provider and embed the booking flow." },
+      { title: "Test a booking", text: "Check availability, confirmations and schedule changes on mobile and desktop." }
+    ],
+    proofPoints: ["Try the booking preview", "Explore a staff calendar in Maison"],
+    faqs: [
+      { question: "Can we take deposits?", answer: "Yes. We can quote payments, group capacity and multi-staff schedules separately." },
+      { question: "Do I need a new website?", answer: "We can add a booking page to an existing site if your platform supports the integration." }
+    ]
   }
 ] as const;
 

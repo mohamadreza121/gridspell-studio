@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   motion,
   type MotionValue,
@@ -1694,6 +1695,10 @@ export function ServiceVisual({
         {index === 4 ? (
           <LivingMachineVisual progress={progress} active={active} />
         ) : null}
+
+        {index === 6 && (
+          <Image src="/images/services/mobile/online-booking.svg" alt="" fill unoptimized className="object-contain" />
+        )}
 
         {index === 5 ? (
           <ProtectiveOrbitVisual progress={progress} active={active} />

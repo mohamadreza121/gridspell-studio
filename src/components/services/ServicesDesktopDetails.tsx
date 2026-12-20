@@ -1,5 +1,7 @@
 "use client";
 
+import { bookingHref } from "@/config/packages";
+import { MonthlySection } from "@/components/services/MonthlyServices";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -26,6 +28,7 @@ import {
 import { cn } from "@/lib/utils";
 
 function serviceVisualPath(slug: string) {
+  if (slug === "online-booking") return "/images/services/mobile/online-booking.svg";
   return `/images/services/mobile/${slug}.webp`;
 }
 
@@ -204,7 +207,7 @@ export function ServicesDesktopDetails() {
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/start-project"
+                  href={recommendedService.slug === "online-booking" ? bookingHref : "/start-project"}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#8be9ff]/20 bg-[#8be9ff]/7 px-6 text-sm font-semibold text-[#8be9ff]"
                 >
                   Start this project
@@ -214,6 +217,8 @@ export function ServicesDesktopDetails() {
             </div>
           </article>
         </section>
+
+        <MonthlySection />
 
         <section className="mt-28">
           <div className="flex items-center justify-between gap-8">

@@ -7,7 +7,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = createPageMetadata({
   title: "Website Design Pricing & Project Investment",
   description:
-    "Explore realistic investment ranges for custom business websites, redesigns, landing pages, client portals, and full-stack applications.",
+    "Compare CAD pricing for websites, booking systems, dashboards and apps. Estimate monthly maintenance, local SEO, content, Google Ads, analytics and support.",
   path: "/pricing"
 });
 

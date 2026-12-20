@@ -1,9 +1,9 @@
+import { bookingBudget, bookingType, monthlySelection, monthlyType, packages } from "@/config/packages";
 import { NextResponse, type NextRequest } from "next/server";
 import { guestClaimAge, guestClaimCookie, guestClaimHash, guestClaimToken } from "@/features/requests/guest-claim";
 import { createClient } from "@/lib/supabase/server";
 import { describeDirection, directionParams, readDirection } from "@/lib/experience-lab";
 import { briefDashboard, dashboards, dashboardProjectType, dashboardTitle } from "@/config/dashboards";
-import { packages } from "@/config/packages";
 import {
   adminLeadNotificationTemplate,
   leadConfirmationTemplate
@@ -151,7 +151,26 @@ export async function POST(request: NextRequest) {
     if (dashboard && lead.projectType !== dashboardProjectType) {
       return jsonError("Select a dashboard project to use this example.", 400);
     }
-    const projectTitle = dashboard ? dashboardTitle(dashboard) : lead.projectType;
+    let projectTitle = dashboard ? dashboardTitle(dashboard) : lead.projectType;
+    const plan = monthlySelection(lead.monthlyServices);
+    const monthlyOnly = lead.projectType === monthlyType;
+    // Keep recurring fees out of the one-time build estimate in both intake paths.
+    if (monthlyOnly || lead.projectType === bookingType) {
+      lead.selectedPackage = "";
+      lead.estimateHigh = lead.estimateLow = undefined;
+      lead.pricingTimeline = "";
+      lead.budget = monthlyOnly ? plan.price : bookingBudget;
+    }
+    if (monthlyOnly) {
+      const label = plan.items.length === 1 ? plan.items[0].name : `${plan.items.length} monthly services`;
+      projectTitle = `${label} · ${plan.price}`;
+      lead.servicesNeeded = [];
+    }
+    if (plan.total) {
+      lead.servicesNeeded.push(...plan.items.map(item => `${item.name} (CAD $${item.rate}/mo)`));
+      lead.servicesNeeded.push(`Monthly total: ${plan.price}`);
+      if (lead.monthlyServices.includes("ads")) lead.servicesNeeded.push("Ad spend separate");
+    }
     const formAge = Date.now() - lead.formStartedAt;
 
     if (formAge > MAX_FORM_AGE_MS) {

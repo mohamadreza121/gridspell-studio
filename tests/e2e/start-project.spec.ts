@@ -287,3 +287,54 @@ test("old dashboard links prefill the example and allow switching to a custom br
   await expect(example).toHaveCount(0);
   await expect(page.locator('input[name="addOns"]')).not.toHaveValue(/Depot|Orbit/);
 });
+
+async function submitBrief(page: Page) {
+  await page.route("**/api/leads", route => route.fulfill({ status: 201, json: { ok: true } }));
+  await page.getByLabel("Your name").fill("Demo Client");
+  await page.getByLabel("Email").fill("test@example.com");
+  await page.getByLabel("Business problem and goal").fill("We need support for our studio website.");
+  await activateTurnstile(page);
+  const posted = page.waitForRequest("**/api/leads");
+  await page.getByRole("button", { name: /Submit project brief/i }).click();
+  return (await posted).postDataJSON();
+}
+
+test("monthly rates follow the customer from pricing through account links and guest submission", async ({ page }) => {
+  await page.goto("/pricing");
+  const plan = page.getByRole("group", { name: "Monthly service planner" });
+  await expect(plan.getByRole("button")).toHaveCount(6);
+  await plan.getByRole("button", { name: /Google Ads management/ }).click();
+  await expect(plan.getByRole("status")).toContainText("CAD $310/mo");
+  await plan.getByRole("link", { name: "Request this plan" }).click();
+  await activateProjectForm(page);
+  await expect(page.getByLabel("Monthly estimate")).toHaveValue("CAD $310/mo");
+  for (const name of ["Start in your workspace", "Sign in"]) {
+    const href = await page.getByRole("link", { name, exact: true }).getAttribute("href");
+    const next = new URL(href!, page.url()).searchParams.get("next")!;
+    expect(new URL(next, page.url()).searchParams.get("monthly")).toBe("maintenance,ads");
+  }
+  await page.getByText(/Website maintenance · \$65/).click();
+  await expect(page.getByLabel("Monthly estimate")).toHaveValue("CAD $245/mo");
+  expect(await submitBrief(page)).toMatchObject({
+    projectType: "Monthly services", monthlyServices: ["ads"], budget: "CAD $245/mo", selectedPackage: ""
+  });
+});
+
+test("booking demo and quote keep monthly support separate from setup", async ({ page }) => {
+  await page.goto("/services/online-booking");
+  await page.getByRole("button", { name: /Studio session/ }).click();
+  await page.getByRole("button", { name: /Tue/ }).click();
+  await page.getByRole("button", { name: "2:00 pm" }).click();
+  await page.getByRole("button", { name: "Confirm sample booking" }).click();
+  await expect(page.getByText("Studio session · Tue, March 9 · 2:00 pm · 60 min")).toBeVisible();
+  await page.getByRole("button", { name: "Change appointment" }).click();
+  await expect(page.getByRole("button", { name: "2:00 pm" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "Request booking setup" }).click();
+  await activateProjectForm(page);
+  await page.getByText("Appointment reminders", { exact: true }).click();
+  await page.getByText(/Dashboard and application support · \$195/).click();
+  expect(await submitBrief(page)).toMatchObject({
+    projectType: "Online booking system", budget: "Booking setup — From CAD $495",
+    servicesNeeded: ["Appointment reminders"], monthlyServices: ["support"]
+  });
+});

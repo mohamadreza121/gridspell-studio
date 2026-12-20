@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="none" font-family="Arial,sans-serif">
+  <defs>
+    <linearGradient id="card" x2=".8" y2="1"><stop stop-color="#302957"/><stop offset="1" stop-color="#101325"/></linearGradient>
+    <linearGradient id="ice"><stop stop-color="#bbabff"/><stop offset="1" stop-color="#86eaff"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#7248fb" stop-opacity=".45"/><stop offset="1" stop-color="#5148ce" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="320" cy="320" r="320" fill="url(#glow)"/>
+  <rect x="70" y="82" width="476" height="440" rx="36" fill="url(#card)" stroke="#b2b3ff" stroke-opacity=".4"/>
+  <g fill="#8da4ef"><rect x="146" y="60" width="15" height="44" rx="7"/><rect x="452" y="60" width="15" height="44" rx="7"/></g>
+  <text x="112" y="163" font-size="35" font-weight="bold" fill="white">March 2027</text>
+  <path d="M112 194H505" stroke="white" stroke-opacity=".17"/>
+  <g font-size="21" text-anchor="middle">
+    <text x="135" y="233" fill="#98e2fc">M</text>
+    <text x="193" y="233" fill="#98e2fc">T</text>
+    <text x="251" y="233" fill="#98e2fc">W</text>
+    <text x="309" y="233" fill="#98e2fc">T</text>
+    <text x="367" y="233" fill="#98e2fc">F</text>
+    <text x="425" y="233" fill="#98e2fc">S</text>
+    <text x="483" y="233" fill="#98e2fc">S</text>
+    <text x="135" y="287" fill="#fff">1</text>
+    <text x="193" y="287" fill="#fff">2</text>
+    <text x="251" y="287" fill="#fff">3</text>
+    <text x="309" y="287" fill="#fff">4</text>
+    <text x="367" y="287" fill="#fff">5</text>
+    <text x="425" y="287" fill="#999dbc">6</text>
+    <text x="483" y="287" fill="#999dbc">7</text>
+    <text x="135" y="343" fill="#fff">8</text>
+    <rect x="169" y="311" width="48" height="48" rx="15" fill="url(#ice)"/>
+    <text x="193" y="343" fill="#0b1228">9</text>
+    <text x="251" y="343" fill="#fff">10</text>
+    <text x="309" y="343" fill="#fff">11</text>
+    <text x="367" y="343" fill="#fff">12</text>
+    <text x="425" y="343" fill="#999dbc">13</text>
+    <text x="483" y="343" fill="#999dbc">14</text>
+    <text x="135" y="399" fill="#fff">15</text>
+    <text x="193" y="399" fill="#fff">16</text>
+    <text x="251" y="399" fill="#fff">17</text>
+    <text x="309" y="399" fill="#fff">18</text>
+    <text x="367" y="399" fill="#fff">19</text>
+    <text x="425" y="399" fill="#999dbc">20</text>
+    <text x="483" y="399" fill="#999dbc">21</text>
+
+  </g>
+  <rect x="158" y="437" width="438" height="130" rx="25" fill="#171a31" stroke="url(#ice)"/>
+  <circle cx="219" cy="502" r="30" fill="#69f5d3" fill-opacity=".15"/>
+  <path d="M204 500l11 11 18-19" stroke="#69f5d3" stroke-width="5" stroke-linecap="round"/>
+  <text x="270" y="491" fill="white" font-size="24" font-weight="bold">Studio session</text>
+  <text x="270" y="528" fill="#bdbfe6" font-size="21">Tue 9 · 10:00 – 11:00 am</text>
+</svg>

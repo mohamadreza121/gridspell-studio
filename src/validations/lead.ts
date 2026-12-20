@@ -1,3 +1,4 @@
+import { monthlyServices, monthlyType } from "@/config/packages";
 import { dashboards } from "@/config/dashboards";
 import { z } from "zod";
 
@@ -24,6 +25,7 @@ export const leadSchema = z.object({
   selectedPackage: optionalText(80),
   budget: z.string().trim().min(2, "Select an investment range.").max(120),
   timeline: z.string().trim().max(100).optional().default(""),
+  monthlyServices: z.array(z.enum(monthlyServices.map(item => item.id))).max(monthlyServices.length).default([]),
   servicesNeeded: z.array(z.string().trim().max(80)).max(20).optional().default([]),
   estimateLow: optionalNumber,
   estimateHigh: optionalNumber,
@@ -37,9 +39,12 @@ export const leadSchema = z.object({
       "Describe the business problem and desired result in at least 20 characters."
     )
     .max(4000)
+}).refine(lead => lead.projectType !== monthlyType || lead.monthlyServices.length > 0, {
+  path: ["monthlyServices"],
+  message: "Choose at least one monthly service."
 });
 
-export const leadSubmissionSchema = leadSchema.extend({
+export const leadSubmissionSchema = leadSchema.safeExtend({
   lab: z.string().max(1900).optional(),
   workspace: z.object({
     organizationId: z.uuid(),
