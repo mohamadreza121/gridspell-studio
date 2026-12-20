@@ -1,11 +1,63 @@
 export type PricingPackageId = "starter" | "launch" | "growth" | "custom";
 
-export type PricingPackage = {
+const dollars = new Intl.NumberFormat("en-CA", {
+  style: "currency",
+  currency: "CAD",
+  maximumFractionDigits: 0
+});
+
+export function fromPrice(amount: number) {
+  return `From CAD ${dollars.format(amount)}`;
+}
+
+function pricing(startingPrice: number, estimateHigh: number | null) {
+  const low = dollars.format(startingPrice);
+  return {
+    startingPrice,
+    estimateHigh,
+    price: fromPrice(startingPrice),
+    range: estimateHigh === null ? `${low}+` : `${low}–${dollars.format(estimateHigh)}`
+  };
+}
+
+export const packagePrices = {
+  starter: pricing(495, 895),
+  launch: pricing(995, 1695),
+  growth: pricing(2495, 3995),
+  custom: pricing(3995, null)
+} satisfies Record<PricingPackageId, ReturnType<typeof pricing>>;
+
+export const addOnPrices = {
+  "additional-page": 125,
+  copywriting: 425,
+  reviews: 150,
+  multilingual: 295,
+  motion: 325,
+  "brand-refinement": 295
+} as const;
+
+export const monthlyCareRates = { essential: 65, growth: 129, custom: 259 } as const;
+
+export const carePrices = {
+  essential: `CAD ${dollars.format(monthlyCareRates.essential)}/mo`,
+  growth: `CAD ${dollars.format(monthlyCareRates.growth)}/mo`,
+  custom: `CAD ${dollars.format(monthlyCareRates.custom)}+/mo`
+} as const;
+
+export function startProjectHref(item: PricingPackage) {
+  const params = new URLSearchParams({
+    package: item.id,
+    estimateLow: String(item.startingPrice),
+    timeline: item.timeline
+  });
+  if (item.estimateHigh !== null) params.set("estimateHigh", String(item.estimateHigh));
+  return `/start-project?${params}`;
+}
+
+export type PricingPackage = ReturnType<typeof pricing> & {
   id: PricingPackageId;
   name: string;
   eyebrow: string;
-  price: string;
-  startingPrice: number;
   timeline: string;
   summary: string;
   bestFor: string;
@@ -21,8 +73,7 @@ export const packages: readonly PricingPackage[] = [
     id: "starter",
     name: "Starter",
     eyebrow: "Simple launch",
-    price: "From CAD $950",
-    startingPrice: 950,
+    ...packagePrices.starter,
     timeline: "1–2 weeks",
     summary:
       "A focused one-page website or landing page for businesses that need a clean, professional online presence fast.",
@@ -60,8 +111,7 @@ export const packages: readonly PricingPackage[] = [
     id: "launch",
     name: "Launch",
     eyebrow: "Professional foundation",
-    price: "From CAD $1,800",
-    startingPrice: 1800,
+    ...packagePrices.launch,
     timeline: "3–4 weeks",
     summary:
       "A focused, custom multi-page website for a small business that needs to look credible and convert the right visitors.",
@@ -99,8 +149,7 @@ export const packages: readonly PricingPackage[] = [
     id: "growth",
     name: "Growth",
     eyebrow: "Conversion and scale",
-    price: "From CAD $4,500",
-    startingPrice: 4500,
+    ...packagePrices.growth,
     timeline: "5–7 weeks",
     summary:
       "A deeper sales-focused website with stronger content structure, editable sections, and practical business integrations.",
@@ -139,8 +188,7 @@ export const packages: readonly PricingPackage[] = [
     id: "custom",
     name: "Custom",
     eyebrow: "Platform and automation",
-    price: "From CAD $7,500",
-    startingPrice: 7500,
+    ...packagePrices.custom,
     timeline: "8+ weeks",
     summary:
       "A custom digital product for businesses that need portals, dashboards, automation, data, or complex integrations.",

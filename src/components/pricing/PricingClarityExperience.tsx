@@ -19,31 +19,27 @@ import {
 import styles from "@/components/pricing/PricingClarityExperience.module.css";
 import { ActionLink } from "@/components/ui/ActionControl";
 import { Container } from "@/components/ui/Container";
-import { packages, type PricingPackage } from "@/config/packages";
+import { addOnPrices, carePrices, fromPrice, packages, startProjectHref, type PricingPackage } from "@/config/packages";
 
 const packageClarity: Record<
   PricingPackage["id"],
-  { when: string; avoid: string; range: string }
+  { when: string; avoid: string }
 > = {
   starter: {
     when: "One focused page, campaign, or compact professional presence.",
-    avoid: "You need separate service pages, a CMS, booking, CRM, or a larger SEO structure.",
-    range: "CAD $950–$1,650"
+    avoid: "You need separate service pages, a CMS, booking, CRM, or a larger SEO structure."
   },
   launch: {
     when: "A custom 3–5 page website with clear services and a proper inquiry flow.",
-    avoid: "You need a blog, many service pages, editable content, or connected workflows.",
-    range: "CAD $1,800–$3,000"
+    avoid: "You need a blog, many service pages, editable content, or connected workflows."
   },
   growth: {
     when: "A deeper website with service pages, proof, tracking, and integrations.",
-    avoid: "You are building logins, dashboards, multi-role permissions, or custom software.",
-    range: "CAD $4,500–$7,500"
+    avoid: "You are building logins, dashboards, multi-role permissions, or custom software."
   },
   custom: {
     when: "A portal, dashboard, internal tool, automation, database, or full-stack system.",
-    avoid: "You only need a public marketing website with a standard inquiry form.",
-    range: "CAD $7,500+"
+    avoid: "You only need a public marketing website with a standard inquiry form."
   }
 };
 
@@ -75,34 +71,19 @@ const pricingFactors = [
 ] as const;
 
 const additions = [
-  [LayoutTemplate, "Additional page", "From CAD $200", "A strategic page built from the approved visual system."],
-  [FilePenLine, "Conversion copywriting", "From CAD $650", "Website copy shaped around clarity, trust, and action."],
-  [BadgeCheck, "Google reviews", "From CAD $250", "A branded review section with reliable fallback content."],
-  [WandSparkles, "Brand refinement", "From CAD $450", "Focused typography, colour, and digital-brand polish."],
-  [Sparkles, "Advanced motion", "From CAD $500", "Cinematic interaction beyond the core transition system."],
+  [LayoutTemplate, "Additional page", fromPrice(addOnPrices["additional-page"]), "A strategic page built from the approved visual system."],
+  [FilePenLine, "Conversion copywriting", fromPrice(addOnPrices.copywriting), "Website copy shaped around clarity, trust, and action."],
+  [BadgeCheck, "Google reviews", fromPrice(addOnPrices.reviews), "A branded review section with reliable fallback content."],
+  [WandSparkles, "Brand refinement", fromPrice(addOnPrices["brand-refinement"]), "Focused typography, colour, and digital-brand polish."],
+  [Sparkles, "Advanced motion", fromPrice(addOnPrices.motion), "Cinematic interaction beyond the core transition system."],
   [LayoutDashboard, "CRM or dashboard", "Quoted by scope", "Lead routing, admin views, and operational workflows."]
 ] as const;
 
 const carePlans = [
-  ["Essential", "CAD $99/mo", "Maintenance, backups, uptime checks, and small content changes."],
-  ["Growth", "CAD $199/mo", "Priority updates, analytics checks, conversion tracking, and two development hours."],
-  ["Custom", "CAD $399+/mo", "Ongoing feature development, integration support, and monthly strategy."]
+  ["Essential", carePrices.essential, "Maintenance, backups, uptime checks, and small content changes."],
+  ["Growth", carePrices.growth, "Priority updates, analytics checks, conversion tracking, and two development hours."],
+  ["Custom", carePrices.custom, "Ongoing feature development, integration support, and monthly strategy."]
 ] as const;
-
-function highRange(startingPrice: number) {
-  return startingPrice + Math.max(700, Math.round((startingPrice * 0.15) / 50) * 50);
-}
-
-function startProjectHref(item: PricingPackage) {
-  const params = new URLSearchParams({
-    package: item.id,
-    estimateLow: String(item.startingPrice),
-    estimateHigh: String(highRange(item.startingPrice)),
-    timeline: item.timeline
-  });
-
-  return `/start-project?${params.toString()}`;
-}
 
 function PackageCard({ item, index }: { item: PricingPackage; index: number }) {
   const clarity = packageClarity[item.id];
@@ -134,7 +115,7 @@ function PackageCard({ item, index }: { item: PricingPackage; index: number }) {
           Planning range
         </p>
         <p className="mt-3 font-display text-[clamp(2rem,4vw,3.5rem)] font-semibold leading-none tracking-[-0.07em] text-white">
-          {clarity.range}
+          CAD {item.range}
         </p>
         <p className="mt-4 flex items-center gap-2 text-xs text-white/42">
           <CalendarDays className="h-4 w-4 text-[#8be9ff]" aria-hidden="true" />

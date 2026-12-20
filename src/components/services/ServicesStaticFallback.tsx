@@ -2,15 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   Check,
   CheckCircle2,
-  ChevronLeft,
   ChevronDown,
-  ChevronRight,
   Clock3,
   Sparkles,
   Target
@@ -122,8 +120,6 @@ function ServiceScope({ service }: { service: Service }) {
 }
 
 export function ServicesStaticFallback() {
-  const serviceNavRef = useRef<HTMLElement>(null);
-  const [activeService, setActiveService] = useState(services[0].slug);
   const [selectedGoal, setSelectedGoal] = useState<ServiceBuyerGoalId>(
     serviceBuyerGoals[0].id
   );
@@ -141,71 +137,10 @@ export function ServicesStaticFallback() {
     (readiness.size / serviceReadinessItems.length) * 100
   );
 
-  useEffect(() => {
-    const chapters = services
-      .map((service) => document.getElementById(`service-${service.slug}`))
-      .filter((chapter): chapter is HTMLElement => Boolean(chapter));
-
-    const activeObserver = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-        if (visible?.target instanceof HTMLElement) {
-          setActiveService(visible.target.dataset.serviceSlug ?? services[0].slug);
-        }
-      },
-      { rootMargin: "-22% 0px -58% 0px", threshold: [0, 0.2, 0.45] }
-    );
-
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.target instanceof HTMLElement) {
-            entry.target.dataset.visible = "true";
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
-    );
-
-    const startObserving = () => {
-      chapters.forEach((chapter) => {
-        activeObserver.observe(chapter);
-        revealObserver.observe(chapter);
-      });
-    };
-
-    const idleWindow = window as Window & {
-      requestIdleCallback?: (callback: IdleRequestCallback) => number;
-      cancelIdleCallback?: (handle: number) => void;
-    };
-    const idleHandle = idleWindow.requestIdleCallback?.(startObserving);
-    const timeoutHandle = idleHandle === undefined
-      ? window.setTimeout(startObserving, 180)
-      : undefined;
-
-    return () => {
-      if (idleHandle !== undefined) idleWindow.cancelIdleCallback?.(idleHandle);
-      if (timeoutHandle !== undefined) window.clearTimeout(timeoutHandle);
-      activeObserver.disconnect();
-      revealObserver.disconnect();
-    };
-  }, []);
-
   function scrollToService(slug: string) {
     document.getElementById(`service-${slug}`)?.scrollIntoView({
-      behavior: "smooth",
+      behavior: "instant",
       block: "start"
-    });
-  }
-
-  function scrollServiceNav(direction: -1 | 1) {
-    serviceNavRef.current?.scrollBy({
-      left: direction * Math.max(220, serviceNavRef.current.clientWidth * 0.72),
-      behavior: "smooth"
     });
   }
 
@@ -219,7 +154,7 @@ export function ServicesStaticFallback() {
   }
 
   return (
-    <main className="services-mobile relative overflow-hidden bg-[#07080c] pb-24 pt-28 text-white sm:pt-32">
+    <main className="services-mobile relative overflow-x-clip bg-[#07080c] pb-24 pt-28 text-white sm:pt-32">
       <ServicesSystemBackdrop />
       <div
         aria-hidden="true"
@@ -319,49 +254,18 @@ export function ServicesStaticFallback() {
           </div>
         </section>
 
-        <div className="services-mobile__nav-shell -mx-5 mt-8 sm:-mx-8">
-          <div className="mb-2 flex items-center justify-between px-5 sm:hidden">
-            <p className="text-[0.56rem] font-semibold uppercase tracking-[0.2em] text-white/42">
-              Browse all 6 services
-            </p>
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={() => scrollServiceNav(-1)} aria-label="Previous services" className="grid h-10 w-10 place-items-center rounded-full border border-white/[0.12] bg-[#0a0c12] !text-white/76 shadow-[0_10px_30px_rgba(0,0,0,.25)]">
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button type="button" onClick={() => scrollServiceNav(1)} aria-label="More services" className="grid h-10 w-10 place-items-center rounded-full border border-[#8be9ff]/28 bg-[#8be9ff]/10 !text-[#8be9ff] shadow-[0_10px_30px_rgba(0,0,0,.25)]">
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-          <div className="relative">
-            <nav
-              ref={serviceNavRef}
-              aria-label="Service chapters"
-              className="services-mobile__nav flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-3 pr-16 [scrollbar-width:none] sm:px-8 sm:pr-8 [&::-webkit-scrollbar]:hidden"
+        <nav aria-label="Service chapters" className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {services.map((service) => (
+            <a
+              key={service.slug}
+              href={`#service-${service.slug}`}
+              className="flex min-h-12 items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium leading-tight text-white/85 active:border-[#8be9ff]/45"
             >
-              {services.map((service) => (
-                <a
-                  key={service.slug}
-                  href={`#service-${service.slug}`}
-                  aria-current={activeService === service.slug ? "step" : undefined}
-                  className={cn(
-                    "inline-flex min-h-11 shrink-0 snap-start items-center gap-2.5 rounded-full border px-4 text-[0.6rem] font-semibold uppercase tracking-[0.14em] transition",
-                    activeService === service.slug
-                      ? "border-[#8be9ff]/35 bg-[#8be9ff]/10 text-white"
-                      : "border-white/[0.1] bg-[#0a0c12] text-white/65"
-                  )}
-                >
-                  <span className="font-mono text-[#8be9ff]">{service.number}</span>
-                  {service.shortTitle}
-                </a>
-              ))}
-            </nav>
-            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#07080c] via-[#07080c]/88 to-transparent sm:hidden" />
-          </div>
-          <p className="px-5 text-[0.56rem] tracking-[0.12em] text-white/30 sm:hidden">
-            Swipe sideways or use the arrows to see every service.
-          </p>
-        </div>
+              <span className="font-mono text-[0.65rem] text-[#8be9ff]">{service.number}</span>
+              {service.shortTitle}
+            </a>
+          ))}
+        </nav>
 
         <div className="mt-7 grid gap-7 sm:gap-10">
           {services.map((service) => {
@@ -371,9 +275,8 @@ export function ServicesStaticFallback() {
               <article
                 id={`service-${service.slug}`}
                 data-service-slug={service.slug}
-                data-visible="false"
                 key={service.slug}
-                className="services-mobile__chapter services-mobile__deferred group scroll-mt-24 overflow-hidden rounded-[2rem] border border-white/[0.1] bg-[#090b11]/92 shadow-[0_28px_90px_rgba(0,0,0,0.3)] lg:grid lg:grid-cols-[0.92fr_1.08fr] lg:items-stretch"
+                className="services-mobile__chapter group scroll-mt-24 overflow-hidden rounded-[2rem] border border-white/[0.1] bg-[#090b11]/92 shadow-[0_28px_90px_rgba(0,0,0,0.3)] lg:grid lg:grid-cols-[0.92fr_1.08fr] lg:items-stretch"
               >
                 <div className="services-mobile__visual relative aspect-[1.05/1] min-h-[18rem] overflow-hidden border-b border-white/[0.08] bg-[#07080c] sm:min-h-[24rem] lg:aspect-auto lg:min-h-[36rem] lg:border-b-0 lg:border-r">
                   <div
@@ -382,7 +285,7 @@ export function ServicesStaticFallback() {
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-1/2 top-1/2 h-[76%] w-[76%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7c5cff]/12 blur-[75px]"
+                    className="pointer-events-none absolute left-1/2 top-1/2 h-[76%] w-[76%] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(circle,rgba(124,92,255,0.12),transparent_72%)]"
                   />
                   <span
                     aria-hidden="true"
@@ -391,6 +294,7 @@ export function ServicesStaticFallback() {
                     {service.number}
                   </span>
                   <Image
+                    unoptimized
                     src={serviceVisualPath(service.slug)}
                     alt={`${service.shortTitle} system visualization`}
                     fill
@@ -463,6 +367,7 @@ export function ServicesStaticFallback() {
 
                   <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                     <Link
+                      prefetch={false}
                       href={`/services/${service.slug}`}
                       className="inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white px-6 text-sm font-semibold text-[#08090d] transition active:scale-[0.98]"
                     >
@@ -487,7 +392,7 @@ export function ServicesStaticFallback() {
           })}
         </div>
 
-        <section className="services-mobile__deferred mt-16">
+        <section className="mt-16">
           <div className="flex items-center gap-3">
             <Sparkles className="h-4 w-4 text-[#8be9ff]" />
             <p className="text-[0.58rem] font-semibold uppercase tracking-[0.28em] text-[#8be9ff]">
@@ -532,7 +437,7 @@ export function ServicesStaticFallback() {
           </div>
         </section>
 
-        <section className="services-mobile__deferred mt-16">
+        <section className="mt-16">
           <p className="text-[0.58rem] font-semibold uppercase tracking-[0.28em] text-[#8be9ff]">
             Relevant work
           </p>
@@ -542,6 +447,7 @@ export function ServicesStaticFallback() {
           <div className="mt-7 grid gap-4 sm:grid-cols-3">
             {serviceProofProjects.map((project) => (
               <Link
+                prefetch={false}
                 key={project.href}
                 href={project.href}
                 aria-label={`Explore ${project.title}`}
@@ -576,7 +482,7 @@ export function ServicesStaticFallback() {
           </div>
         </section>
 
-        <section className="services-mobile__deferred mt-16 rounded-[2rem] border border-white/[0.09] bg-white/[0.025] p-6 sm:p-8">
+        <section className="mt-16 rounded-[2rem] border border-white/[0.09] bg-white/[0.025] p-6 sm:p-8">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-[0.58rem] font-semibold uppercase tracking-[0.28em] text-[#8be9ff]">
@@ -638,7 +544,7 @@ export function ServicesStaticFallback() {
           </p>
         </section>
 
-        <div className="services-mobile__deferred mt-14 rounded-[2rem] border border-[#8be9ff]/16 bg-gradient-to-br from-[#7c5cff]/10 to-[#29d6ff]/5 p-7 sm:p-9">
+        <div className="mt-14 rounded-[2rem] border border-[#8be9ff]/16 bg-gradient-to-br from-[#7c5cff]/10 to-[#29d6ff]/5 p-7 sm:p-9">
           <p className="text-[0.58rem] font-semibold uppercase tracking-[0.28em] text-[#8be9ff]">
             Not sure where to start?
           </p>
@@ -646,6 +552,7 @@ export function ServicesStaticFallback() {
             Start with the business problem. We’ll shape the right system around it.
           </h2>
           <Link
+            prefetch={false}
             href="/start-project"
             className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c5cff] to-[#29d6ff] px-6 text-sm font-semibold text-[#05070b]"
           >

@@ -1,3 +1,5 @@
+import { fromPrice, packagePrices } from "@/config/packages";
+
 export type LandingPageConcept = {
   slug: string;
   title: string;
@@ -24,7 +26,7 @@ export const landingPageConcepts: LandingPageConcept[] = [
     style: "Classic professional",
     styleFamily: "Classic",
     goal: "Estimate requests",
-    priceLabel: "Landing page · from $750+",
+    priceLabel: `Landing page · ${packagePrices.starter.price}`,
     description:
       "A trust-first local business landing page with service clarity, proof blocks, location support, and a strong quote request path.",
     tags: ["Lead form", "Map", "Reviews", "FAQ"],
@@ -41,7 +43,7 @@ export const landingPageConcepts: LandingPageConcept[] = [
     style: "Modern tech",
     styleFamily: "Modern",
     goal: "Trial signups",
-    priceLabel: "Startup page · from $950+",
+    priceLabel: `Startup page · ${fromPrice(595)}`,
     description:
       "A clean startup-style landing page with product screenshots, feature cards, pricing, integrations, and a focused signup flow.",
     tags: ["Dashboard", "Pricing", "Features", "Trial CTA"],
@@ -58,7 +60,7 @@ export const landingPageConcepts: LandingPageConcept[] = [
     style: "Warm editorial",
     styleFamily: "Classic",
     goal: "Reservations and calls",
-    priceLabel: "Local page · from $800+",
+    priceLabel: `Local page · ${fromPrice(525)}`,
     description:
       "A warm local restaurant page with menu highlights, atmosphere, opening hours, location, and reservation-focused CTAs.",
     tags: ["Menu", "Hours", "Map", "Reservations"],
@@ -75,7 +77,7 @@ export const landingPageConcepts: LandingPageConcept[] = [
     style: "3D premium",
     styleFamily: "3D",
     goal: "Preorders and waitlist",
-    priceLabel: "Premium launch · from $1,400+",
+    priceLabel: `Premium launch · ${fromPrice(895)}`,
     description:
       "A Dota-inspired cinematic launch page with dimensional hero-filled lettering, a scroll-driven wordmark reveal, and an interactive hero collection.",
     tags: ["3D lettering", "Scroll reveal", "Gaming", "Cinematic"],
@@ -92,7 +94,7 @@ export const landingPageConcepts: LandingPageConcept[] = [
     style: "Luxury minimal",
     styleFamily: "Luxury",
     goal: "Private showings",
-    priceLabel: "Luxury page · from $1,100+",
+    priceLabel: `Luxury page · ${fromPrice(695)}`,
     description:
       "An elegant property or realtor landing page with large visuals, trust messaging, listing highlights, and private showing CTAs.",
     tags: ["Luxury", "Listings", "Inquiry", "Map"],
@@ -109,7 +111,7 @@ export const landingPageConcepts: LandingPageConcept[] = [
     style: "Clean trustworthy",
     styleFamily: "Classic",
     goal: "Appointment bookings",
-    priceLabel: "Clinic page · from $900+",
+    priceLabel: `Clinic page · ${fromPrice(575)}`,
     description:
       "A calm healthcare landing page focused on trust, services, reviews, insurance notes, and booking clarity.",
     tags: ["Booking", "Reviews", "Services", "Trust"],
@@ -126,7 +128,7 @@ export const landingPageConcepts: LandingPageConcept[] = [
     style: "Bold energetic",
     styleFamily: "Bold",
     goal: "Program applications",
-    priceLabel: "Campaign page · from $850+",
+    priceLabel: `Campaign page · ${fromPrice(550)}`,
     description:
       "A bold transformation-focused page with program cards, schedule blocks, social proof, and a direct apply CTA.",
     tags: ["Programs", "Schedule", "Results", "Apply CTA"],
@@ -143,7 +145,7 @@ export const landingPageConcepts: LandingPageConcept[] = [
     style: "Classic authority",
     styleFamily: "Classic",
     goal: "Consultation calls",
-    priceLabel: "Authority page · from $950+",
+    priceLabel: `Authority page · ${fromPrice(595)}`,
     description:
       "A professional service landing page with authority positioning, practice areas, consultation CTA, and trust indicators.",
     tags: ["Consultation", "Authority", "Practice areas", "FAQ"],
@@ -160,7 +162,7 @@ export const landingPageConcepts: LandingPageConcept[] = [
     style: "Soft premium",
     styleFamily: "Luxury",
     goal: "Online bookings",
-    priceLabel: "Booking page · from $800+",
+    priceLabel: `Booking page · ${fromPrice(525)}`,
     description:
       "A stylish appointment landing page with services, pricing, social proof, before/after structure, and booking CTAs.",
     tags: ["Booking", "Pricing", "Gallery", "Reviews"],
@@ -177,7 +179,7 @@ export const landingPageConcepts: LandingPageConcept[] = [
     style: "Editorial personal",
     styleFamily: "Modern",
     goal: "Email capture",
-    priceLabel: "Personal brand · from $750+",
+    priceLabel: `Personal brand · ${packagePrices.starter.price}`,
     description:
       "A personal brand landing page with a clear offer, credibility, content highlights, and newsletter or call booking CTAs.",
     tags: ["Newsletter", "Offer", "Social proof", "Content"],
@@ -194,7 +196,7 @@ export const landingPageConcepts: LandingPageConcept[] = [
     style: "Bold commerce",
     styleFamily: "Bold",
     goal: "Product sales",
-    priceLabel: "Product page · from $1,000+",
+    priceLabel: `Product page · ${fromPrice(650)}`,
     description:
       "A single-product landing page with product benefits, reviews, urgency blocks, comparison sections, and buy CTAs.",
     tags: ["Product", "Reviews", "Comparison", "Buy CTA"],
@@ -211,7 +213,7 @@ export const landingPageConcepts: LandingPageConcept[] = [
     style: "High-energy campaign",
     styleFamily: "Bold",
     goal: "Registrations",
-    priceLabel: "Event page · from $800+",
+    priceLabel: `Event page · ${fromPrice(525)}`,
     description:
       "A campaign-style event page with speaker cards, schedule, ticket tiers, countdown-style urgency, and registration CTAs.",
     tags: ["Tickets", "Schedule", "Speakers", "Registration"],

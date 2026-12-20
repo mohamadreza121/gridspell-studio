@@ -14,8 +14,8 @@ export function TemplateVsCustomInsightsSection() {
   return (
     <section className="insights-deferred-section relative overflow-hidden border-t border-white/[0.08] bg-[#0b0d13]/74 py-24 text-white sm:py-32">
       <div aria-hidden="true" className="page-grid pointer-events-none absolute inset-0 opacity-20" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-[-18rem] top-[-12rem] h-[38rem] w-[38rem] rounded-full bg-[#29d6ff]/8 blur-[150px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-[-18rem] bottom-[-14rem] h-[38rem] w-[38rem] rounded-full bg-[#7c5cff]/12 blur-[150px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-[-18rem] top-[-12rem] h-[38rem] w-[38rem] rounded-full bg-[#29d6ff]/8 hidden lg:block lg:blur-[150px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-[-18rem] bottom-[-14rem] h-[38rem] w-[38rem] rounded-full bg-[#7c5cff]/12 hidden lg:block lg:blur-[150px]" />
 
       <Container className="relative">
         <Link
@@ -46,7 +46,7 @@ export function TemplateVsCustomInsightsSection() {
             </div>
           </div>
 
-          <div className="relative min-h-[25rem] overflow-hidden border border-white/[0.08] bg-[#07080c]/58 p-6 backdrop-blur-md">
+          <div className="relative min-h-[25rem] overflow-hidden border border-white/[0.08] bg-[#07080c]/58 p-6 lg:backdrop-blur-md">
             <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(139,233,255,0.12),transparent_17rem)]" />
             <div className="relative grid gap-4 sm:grid-cols-2">
               <div className="min-h-48 border border-[#8be9ff]/16 bg-[#8be9ff]/[0.035] p-5">

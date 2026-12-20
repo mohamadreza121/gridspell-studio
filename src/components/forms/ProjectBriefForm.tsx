@@ -23,7 +23,7 @@ import { ExperienceSelectionSummary } from "@/components/forms/ExperienceSelecti
 import { directionParams, readDirection } from "@/lib/experience-lab";
 import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { ActionButton } from "@/components/ui/ActionControl";
-import { packages } from "@/config/packages";
+import { carePrices, packagePrices, packages, type PricingPackageId } from "@/config/packages";
 import { trackAnalyticsEvent } from "@/lib/analytics-client";
 import { leadSchema, type LeadField } from "@/validations/lead";
 
@@ -34,14 +34,21 @@ const projectOptions = [
   "Client portal or dashboard",
   "Full-stack web application",
   "Google Ads landing page",
+  "Website care",
   "Not sure yet"
 ] as const;
 
+const packageBudgets = {
+  starter: `Starter / landing page — CAD ${packagePrices.starter.range}`,
+  launch: `Launch website — CAD ${packagePrices.launch.range}`,
+  growth: `Growth website — CAD ${packagePrices.growth.range}`,
+  custom: `Custom portal / system — CAD ${packagePrices.custom.range}`
+} satisfies Record<PricingPackageId, string>;
+
+const careBudget = `Website care — from ${carePrices.essential}`;
 const budgetOptions = [
-  "Starter / landing page — CAD $950+",
-  "Launch website — CAD $1,800–$3,000",
-  "Growth website — CAD $4,500–$7,500",
-  "Custom portal / system — CAD $7,500+",
+  ...Object.values(packageBudgets),
+  careBudget,
   "Not sure yet"
 ] as const;
 
@@ -106,6 +113,7 @@ function inferProjectType(explicitType: string, source: string, designReference:
 
   const context = `${source} ${designReference}`.toLowerCase();
 
+  if (source === "care-plans") return "Website care";
   if (/event|landing|campaign|launch page/.test(context)) return "Landing page";
   if (/redesign/.test(context)) return "Website redesign";
   if (/portal|dashboard/.test(context)) return "Client portal or dashboard";
@@ -116,11 +124,8 @@ function inferProjectType(explicitType: string, source: string, designReference:
 }
 
 function budgetFromPackage(packageId: string | null) {
-  if (packageId === "starter") return "Starter / landing page — CAD $950+";
-  if (packageId === "launch") return "Launch website — CAD $1,800–$3,000";
-  if (packageId === "growth") return "Growth website — CAD $4,500–$7,500";
-  if (packageId === "custom") return "Custom portal / system — CAD $7,500+";
-  return "";
+  const selected = packages.find((item) => item.id === packageId);
+  return selected ? packageBudgets[selected.id] : "";
 }
 
 function formatCurrency(value: number) {
@@ -167,7 +172,7 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
     designReference
   );
   const estimateLabel = getEstimateLabel(estimateLow, estimateHigh);
-  const defaultBudget = budgetFromPackage(selectedPackageId);
+  const defaultBudget = budgetFromPackage(selectedPackageId) || (initialProjectType === "Website care" ? careBudget : "");
   const [packageChoice, setPackageChoice] = useState(selectedPackage?.id ?? "");
   const [budgetChoice, setBudgetChoice] = useState(defaultBudget);
   const sourceLabel = projectSource ? humanizeContext(projectSource) : "";
@@ -489,7 +494,7 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
                 <select name="selectedPackage" value={packageChoice} className="form-field form-field-with-icon" {...commonInputProps("selectedPackage")} onChange={(event) => {
                   const nextPackage = event.target.value;
                   setPackageChoice(nextPackage);
-                  if (!budgetChoice || budgetChoice === budgetFromPackage(packageChoice)) setBudgetChoice(budgetFromPackage(nextPackage));
+                  if (!budgetChoice || budgetChoice === careBudget || budgetChoice === budgetFromPackage(packageChoice)) setBudgetChoice(budgetFromPackage(nextPackage));
                   clearFieldError("selectedPackage");
                   clearFieldError("budget");
                 }}>

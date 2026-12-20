@@ -1,21 +1,17 @@
 import Link from "next/link";
 import { ArrowUpRight, FileText, Gauge, SearchCheck } from "lucide-react";
 
+import { packages } from "@/config/packages";
 import { Container } from "@/components/ui/Container";
 
-const pricingSignals = [
-  ["DIY", "$200–$1,500/yr"],
-  ["Pro site", "$1,800–$5,000"],
-  ["Custom", "$4,500–$10,000"],
-  ["Portal", "$7,500+"]
-] as const;
+const pricingSignals = packages.map(({ name, range }) => [name, range] as const);
 
 export function WebsiteCostCanadaInsightsSection() {
   return (
     <section className="insights-deferred-section relative overflow-hidden border-t border-white/[0.08] bg-[#07080c]/72 py-24 text-white sm:py-32">
       <div aria-hidden="true" className="page-grid pointer-events-none absolute inset-0 opacity-25" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-[-18rem] top-[-10rem] h-[38rem] w-[38rem] rounded-full bg-[#7c5cff]/12 blur-[150px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-[-16rem] bottom-[-14rem] h-[34rem] w-[34rem] rounded-full bg-[#29d6ff]/8 blur-[150px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-[-18rem] top-[-10rem] h-[38rem] w-[38rem] rounded-full bg-[#7c5cff]/12 hidden lg:block lg:blur-[150px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-[-16rem] bottom-[-14rem] h-[34rem] w-[34rem] rounded-full bg-[#29d6ff]/8 hidden lg:block lg:blur-[150px]" />
 
       <Container className="relative">
         <div className="grid gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:items-center">
@@ -70,7 +66,7 @@ export function WebsiteCostCanadaInsightsSection() {
             <div className="relative mt-20 grid gap-4 pb-20 sm:pb-24">
               <div className="rounded-[1.25rem] border border-[#8be9ff]/18 bg-[#8be9ff]/[0.04] p-5">
                 <p className="text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-[#8be9ff]">
-                  Pricing blueprint
+                  GridSpell packages · CAD
                 </p>
                 <div className="mt-5 grid gap-2">
                   <span className="h-3 w-2/3 rounded-full bg-white/18" />
@@ -80,7 +76,7 @@ export function WebsiteCostCanadaInsightsSection() {
 
               <div className="grid gap-3 sm:grid-cols-2">
                 {pricingSignals.map(([label, price]) => (
-                  <div key={label} className="rounded-[1.15rem] border border-white/[0.08] bg-[#07080c]/50 p-4 backdrop-blur-sm">
+                  <div key={label} className="rounded-[1.15rem] border border-white/[0.08] bg-[#07080c]/50 p-4 lg:backdrop-blur-sm">
                     <p className="text-[0.54rem] font-semibold uppercase tracking-[0.2em] text-white/28">
                       {label}
                     </p>

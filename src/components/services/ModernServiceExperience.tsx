@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
+import { getServiceCommercialDetails } from "@/config/services-page";
 import type { PricingPackage } from "@/config/packages";
 import type { Service } from "@/config/services";
 
@@ -628,6 +629,9 @@ function ServiceVisual({ world }: { world: ServiceWorld }) {
 export function ModernServiceExperience({ service, recommendedPackage, relatedServices }: ModernServiceExperienceProps) {
   if (!supportsModernServiceExperience(service.slug)) return null;
 
+  const isCare = service.slug === "care-plans";
+  const commercial = getServiceCommercialDetails(service);
+  const projectHref = isCare ? "/start-project?source=care-plans" : `/start-project?service=${service.slug}`;
   const world = serviceWorlds[service.slug];
   const themeStyle: ServiceStyle = {
     "--svc-accent": world.accent,
@@ -656,7 +660,7 @@ export function ModernServiceExperience({ service, recommendedPackage, relatedSe
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link href={`/start-project?service=${service.slug}`} className={`${styles.accentGradient} ${styles.accentGlow} inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-black text-[#08090d] transition hover:-translate-y-1`}>
+              <Link href={projectHref} className={`${styles.accentGradient} ${styles.accentGlow} inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-black text-[#08090d] transition hover:-translate-y-1`}>
                 {world.ctaLabel} <ArrowUpRight className="h-4 w-4" />
               </Link>
               <Link href="#scope" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.035] px-6 text-sm font-semibold text-white/68 transition hover:border-white/24 hover:bg-white/[0.075] hover:text-white">
@@ -800,15 +804,15 @@ export function ModernServiceExperience({ service, recommendedPackage, relatedSe
               <div className="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[rgb(var(--svc-accent-rgb)/.14)] blur-[90px]" />
               <div className="relative">
                 <p className={`${styles.accentText} text-[0.58rem] font-black uppercase tracking-[0.24em]`}>Recommended starting point</p>
-                <h2 className="mt-5 font-display text-5xl font-semibold tracking-[-0.07em] text-white sm:text-6xl">{recommendedPackage?.name ?? "Custom"}</h2>
-                <p className={`${styles.accentText} mt-3 text-lg font-black`}>{recommendedPackage?.price ?? "Quoted by scope"}</p>
-                <p className="mt-2 text-sm text-white/34">{recommendedPackage?.timeline ?? "Timeline based on approved roadmap"}</p>
-                <p className="mt-7 text-sm leading-7 text-white/46 sm:text-base sm:leading-8">{recommendedPackage?.summary ?? service.idealFor}</p>
+                <h2 className="mt-5 font-display text-5xl font-semibold tracking-[-0.07em] text-white sm:text-6xl">{commercial.packageName}</h2>
+                <p className={`${styles.accentText} mt-3 text-lg font-black`}>{commercial.price}</p>
+                <p className="mt-2 text-sm text-white/34">{commercial.timeline}</p>
+                <p className="mt-7 text-sm leading-7 text-white/46 sm:text-base sm:leading-8">{isCare ? service.summary : recommendedPackage?.summary ?? service.idealFor}</p>
                 <div className="mt-8 rounded-[1.35rem] border border-white/9 bg-black/16 p-5">
                   <p className="text-[0.5rem] font-black uppercase tracking-[0.17em] text-white/28">Best fit</p>
                   <p className="mt-3 text-sm leading-7 text-white/54">{service.idealFor}</p>
                 </div>
-                <Link href={`/start-project?service=${service.slug}&package=${recommendedPackage?.id ?? "custom"}`} className={`${styles.accentGradient} mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-black text-[#08090d] transition hover:-translate-y-1`}>
+                <Link href={isCare ? projectHref : `${projectHref}&package=${service.packageId}`} className={`${styles.accentGradient} mt-8 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-sm font-black text-[#08090d] transition hover:-translate-y-1`}>
                   {world.ctaLabel} <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -851,7 +855,7 @@ export function ModernServiceExperience({ service, recommendedPackage, relatedSe
                 <p className="mt-6 max-w-2xl text-base leading-8 text-white/44 sm:text-lg sm:leading-9">The project brief keeps the goal, users, scope, budget, and timeline together so the first conversation can be useful.</p>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row xl:flex-col">
-                <Link href={`/start-project?service=${service.slug}`} className={`${styles.accentGradient} inline-flex min-h-13 items-center justify-center gap-2 rounded-full px-7 text-sm font-black text-[#08090d] transition hover:-translate-y-1`}>
+                <Link href={projectHref} className={`${styles.accentGradient} inline-flex min-h-13 items-center justify-center gap-2 rounded-full px-7 text-sm font-black text-[#08090d] transition hover:-translate-y-1`}>
                   {world.ctaLabel} <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link href="/services" className="inline-flex min-h-13 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.035] px-7 text-sm font-semibold text-white/64 transition hover:border-white/24 hover:bg-white/[0.075] hover:text-white">

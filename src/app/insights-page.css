@@ -97,10 +97,9 @@
 
 .insights-hero-accent {
   transform-origin: left center;
-  will-change: transform, opacity;
 }
 
-@supports (content-visibility: auto) {
+@media (min-width: 1024px) and (pointer: fine) {
   .insights-deferred-section {
     content-visibility: auto;
     contain-intrinsic-size: auto 940px;
@@ -155,6 +154,13 @@
 
   .insights-page-backdrop__map {
     opacity: 0.34;
+  }
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .insights-page-backdrop__map,
+  .insights-page-backdrop__aurora {
+    display: none;
   }
 }
 
