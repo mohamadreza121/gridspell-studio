@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { CalendarDays, Check, Flower2, Layers, Plus } from "lucide-react";
+import { useRef, useState } from "react";
+import { WorkBar, Sheet, useWorkspace } from "./Workspace";
+import w from "./Workspace.module.css";
+import { CalendarDays, Flower2, Layers, Plus } from "lucide-react";
 import { Brand, Metrics, Switcher } from "./Controls";
 import s from "./Demo.module.css";
 import c from "./Planning.module.css";
@@ -23,12 +25,77 @@ const clients = [
 ];
 const slots = [0, 1, null, null, 2, 3, 4, null, 5, 6, 7, null, 8, 9, 10];
 
+const fees = [85, 145, 65];
+const calendar = weekdays.flatMap((day, d) =>
+  times.flatMap((time, t) =>
+    team.map((name, m) => {
+      const index = slots[(t * team.length + m + 2 * d) % slots.length];
+      return {
+        day: d,
+        time,
+        member: m,
+        label: `${day} · ${time} · ${name}`,
+        guest: index === null ? "" : clients[(index + d) % clients.length],
+        paid: false
+      };
+    })
+  )
+);
+const waiting = ["Emma D.", "Noor B.", "Alex P."];
 export function Maison() {
   const [day, setDay] = useState(0);
-  const [booked, setBooked] = useState<string[]>([]);
-  const [message, setMessage] = useState("");
-  const free =
-    slots.filter((v) => v === null).length - booked.filter((id) => id.startsWith(day + "-")).length;
+  const workspace = useWorkspace({ calendar, waiting });
+  const { calendar: book, waiting: list } = workspace.data;
+  const [edit, setEdit] = useState<number | null>(null);
+  const [selectedGuest, setGuest] = useState("");
+  const guest = list.includes(selectedGuest) ? selectedGuest : list[0];
+  const appointments = book.filter((slot) => slot.day === day);
+  const free = appointments.filter((slot) => !slot.guest).length;
+  const current = edit === null ? null : book[edit];
+  const paid = appointments.reduce(
+    (n, slot) => n + (slot.paid ? fees[slot.member] : 0),
+    0
+  );
+  const revenue = appointments.reduce(
+    (n, slot) => n + (slot.guest ? fees[slot.member] : 0),
+    0
+  );
+  function reserve(index: number, name: string) {
+    const slot = book[index];
+    if (slot.guest) return;
+    workspace.commit(
+      {
+        calendar: book.map((v, i) => (i === index ? { ...v, guest: name } : v)),
+        waiting: list.filter((v) => v !== name)
+      },
+      `${name} · ${services[slot.member]} booked with ${team[slot.member]} at ${slot.time} · ${weekdays[slot.day]}`
+    );
+  }
+  function update(index: number, destination: number, name: string, paid: boolean) {
+    const slot = book[index],
+      target = book[destination];
+    if (destination !== index && target.guest) return;
+    const next = book.map((v, i) =>
+      i === destination
+        ? { ...v, guest: name, paid }
+        : i === index
+          ? { ...v, guest: "", paid: false }
+          : v
+    );
+    const action = !name
+      ? "Cancelled"
+      : paid
+        ? "Paid $" + fees[slot.member]
+        : destination !== index
+          ? "Rescheduled"
+          : "Updated";
+    workspace.commit(
+      { calendar: next, waiting: list },
+      `${action} · ${name || slot.guest} · ${target.label}`
+    );
+    setEdit(null);
+    setDay(target.day);
+  }
   return (
     <div className={c.maison}>
       <Brand icon={<Flower2 />} name="Maison" label="Studio calendar">
@@ -40,18 +107,63 @@ export function Maison() {
           label="Appointment day"
           options={weekdays}
           current={day}
-          onSelect={(i) => {
-            setDay(i);
-            setMessage("");
-          }}
+          onSelect={setDay}
         />
       </div>
+      <WorkBar
+        workspace={workspace}
+        title={`$${revenue} booked · $${paid} collected`}
+        detail={`${Math.round((1 - free / slots.length) * 100)}% occupied · ${list.length} guests on the waitlist`}
+        report={"maison-nov-" + (day + 9)}
+        rows={[
+          ["Day", "Time", "Specialist", "Client", "Service", "CAD", "Status"],
+          ...appointments.map((slot) => [
+            weekdays[day],
+            slot.time,
+            team[slot.member],
+            slot.guest,
+            services[slot.member],
+            slot.guest ? fees[slot.member] : 0,
+            !slot.guest ? "Open" : slot.paid ? "Paid" : "Booked"
+          ])
+        ]}
+      >
+        {!!free && guest && (
+          <>
+            <label className={w.field}>
+              <select
+                aria-label="Waiting guest"
+                value={guest}
+                onChange={(e) => setGuest(e.target.value)}
+              >
+                {list.map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              className={s.action}
+              onClick={() =>
+                reserve(
+                  book.findIndex((v) => v.day === day && !v.guest),
+                  guest
+                )
+              }
+            >
+              Fill first opening
+            </button>
+          </>
+        )}
+      </WorkBar>
       <div className={c.summary}>
         <CalendarDays size={20} />
         <strong>{weekdays[day]} Nov</strong>
         <span>{slots.length - free} booked</span>
         <span>{free} open</span>
-        <p role="status">{message || "Choose an opening to add a one-hour session."}</p>
+        <p role="status">
+          {workspace.log.at(-1) ??
+            "Book a slot or select a guest to move a visit or take payment."}
+        </p>
       </div>
       <section className={c.calendar} aria-label="Studio schedule">
         <div className={c.times}>
@@ -67,22 +179,25 @@ export function Maison() {
               {name}
             </h2>
             {times.map((time, i) => {
-              const slot = slots[(i * team.length + member + 2 * day) % slots.length];
-              const key = day + "-" + time + "-" + member;
-              const added = booked.includes(key);
-              return slot !== null || added ? (
-                <div key={key} className={c.session}>
-                  <strong>{added ? "New guest" : clients[(Number(slot) + day) % clients.length]}</strong>
-                  <span>{services[member]}</span>
-                </div>
+              const index = day * slots.length + i * team.length + member;
+              const slot = book[index];
+              return slot.guest ? (
+                <button
+                  key={time}
+                  className={c.session}
+                  aria-label={`Manage ${slot.guest} at ${time} with ${name}`}
+                  onClick={() => setEdit(index)}
+                >
+                  <strong>{slot.guest}</strong>
+                  <span>
+                    {slot.paid ? "✓ Paid" : services[member]} · ${fees[member]}
+                  </span>
+                </button>
               ) : (
                 <button
-                  key={key}
+                  key={time}
                   aria-label={`Book ${name} at ${time}`}
-                  onClick={() => {
-                    setBooked([...booked, key]);
-                    setMessage(`${services[member]} booked with ${name} at ${time}.`);
-                  }}
+                  onClick={() => reserve(index, "New guest")}
                 >
                   <Plus size={14} /> Book
                 </button>
@@ -91,10 +206,77 @@ export function Maison() {
           </div>
         ))}
       </section>
+      {current && edit !== null && (
+        <Sheet
+          title={current.guest + " · " + services[current.member]}
+          onDismiss={() => setEdit(null)}
+        >
+          <p>
+            {current.label} · 60 min · ${fees[current.member]}
+          </p>
+          {current.paid ? (
+            <p>Paid in full. This visit is complete.</p>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const form = new FormData(e.currentTarget);
+                const pay =
+                  (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ===
+                  "pay";
+                update(
+                  edit,
+                  Number(form.get("slot")),
+                  String(form.get("guest")).trim(),
+                  pay
+                );
+              }}
+            >
+              <label>
+                Guest name
+                <input
+                  required
+                  pattern=".*\S.*"
+                  name="guest"
+                  maxLength={32}
+                  defaultValue={current.guest}
+                />
+              </label>
+              <label>
+                Appointment time
+                <select name="slot" defaultValue={edit}>
+                  {book.map((slot, i) =>
+                    slot.member === current.member && (!slot.guest || i === edit) ? (
+                      <option value={i} key={i}>
+                        {slot.label}
+                      </option>
+                    ) : null
+                  )}
+                </select>
+              </label>
+              <p>
+                Only open times with {team[current.member]} are listed for rescheduling.
+              </p>
+              <div className={w.actions}>
+                <button className={s.action}>Save visit</button>
+                <button value="pay" className={w.subtle}>
+                  Record ${fees[current.member]} payment
+                </button>
+              </div>
+              <button
+                type="button"
+                className={w.subtle}
+                onClick={() => update(edit, edit, "", false)}
+              >
+                Cancel appointment
+              </button>
+            </form>
+          )}
+        </Sheet>
+      )}
     </div>
   );
 }
-
 const schedule = [
   {
     team: "Brand",
@@ -138,18 +320,53 @@ const schedule = [
   }
 ];
 const days = Array.from({ length: 14 }, (_, i) => i + 1);
-
+const owners = ["Ruby Li", "Elena Patel", "Jo Price", "Lucas Roy", "Kira Dean"];
+const initialTasks = schedule.flatMap((row, team) =>
+  row.tasks.map((title, i) => ({
+    title,
+    team,
+    owner: owners[team],
+    due: row.to - 2 + i,
+    done: team === 0 || ((team === 1 || team === 2) && i === 0),
+    blocker:
+      title === "Review prototype" ? "Waiting on a mobile review from the client." : ""
+  }))
+);
+type Task = (typeof initialTasks)[number];
+const today = 7;
+const late = (task: Task) => !task.done && task.due < today;
 export function Phase() {
   const [focus, setFocus] = useState(1);
-  const [done, setDone] = useState([
-    "Lock palette",
-    "Approve typography",
-    "Export logo kit",
-    "Check mobile layout",
-    "Confirm shot list"
-  ]);
+  const workspace = useWorkspace(initialTasks);
+  const { data: tasks, commit } = workspace;
+  const [edit, setEdit] = useState<number | null>(null);
   const current = schedule[focus];
-  const total = schedule.flatMap((item) => item.tasks).length;
+  const done = tasks.filter((task) => task.done).length;
+  const blocked = tasks.filter((t) => t.blocker);
+  const overdue = tasks.filter(late);
+  const risks = tasks.filter((t) => t.blocker || late(t));
+  const item = edit !== null ? tasks[edit] : null;
+  const [onlyRisk, setOnlyRisk] = useState(false);
+  const visible = tasks
+    .map((t, i) => ({ ...t, index: i }))
+    .filter((t) => (onlyRisk ? t.blocker || late(t) : t.team === focus));
+  function save(i: number, task: Task, action: string) {
+    const next = [...tasks];
+    next[i] = task;
+    commit(next, `${action} · ${task.title} · ${task.owner} · Jun ${task.due}`);
+    setEdit(null);
+  }
+  const taskPanel = useRef<HTMLElement>(null);
+  function showTasks() {
+    requestAnimationFrame(() =>
+      taskPanel.current?.scrollIntoView({ block: "nearest", behavior: "instant" })
+    );
+  }
+  function select(i: number) {
+    showTasks();
+    setFocus(i);
+    setOnlyRisk(false);
+  }
   return (
     <>
       <Brand icon={<Layers />} name="Phase" label="Delivery timeline">
@@ -160,59 +377,215 @@ export function Phase() {
         <Metrics
           values={[
             ["Teams", schedule.length],
-            ["Tasks", `${done.length} / ${total}`],
-            ["Complete", Math.round((100 * done.length) / total) + "%"]
+            ["Tasks", `${done} / ${tasks.length}`],
+            ["Complete", Math.round((100 * done) / tasks.length) + "%"]
           ]}
         />
       </div>
+      <WorkBar
+        workspace={workspace}
+        report="phase-launch"
+        rows={[
+          ["Team", "Task", "Owner", "Due in June", "Status", "Blocker"],
+          ...tasks.map((t) => [
+            schedule[t.team].team,
+            t.title,
+            t.owner,
+            t.due,
+            t.done ? "Done" : t.blocker ? "Blocked" : late(t) ? "Overdue" : "Open",
+            t.blocker
+          ])
+        ]}
+        title={
+          risks.length
+            ? `${blocked.length} blocked · ${overdue.length} overdue`
+            : done === tasks.length
+              ? "Ready for launch"
+              : "No tasks at risk"
+        }
+        detail={`As of June 7 · ${tasks.filter((t) => !t.done && t.due === today).length} due today · ${tasks.length - done} remaining`}
+      >
+        <button
+          className={s.action}
+          onClick={() => {
+            setOnlyRisk(!onlyRisk);
+            showTasks();
+          }}
+        >
+          {onlyRisk ? "Back to " + current.team : "Review risks · " + risks.length}
+        </button>
+        <button className={w.subtle} onClick={() => setEdit(tasks.length)}>
+          <Plus size={15} /> Add task
+        </button>
+      </WorkBar>
       <section aria-label="Team schedule" className={c.gantt}>
         <div>
           <strong>June</strong>
-          {days.map((day) => (
-            <small key={day}>{day}</small>
+          {days.map((d) => (
+            <small className={d === today ? c.today : undefined} key={d}>
+              {d}
+            </small>
           ))}
         </div>
-        {schedule.map((item, i) => (
-          <button
-            onClick={() => setFocus(i)}
-            key={item.team}
-            aria-pressed={focus === i}
-            aria-label={`${item.team} · ${item.title}, June ${item.from} to ${item.to}`}
-          >
-            <strong>
-              <i style={{ background: item.color }} />
-              {item.team}
-            </strong>
-            <span style={{ gridColumn: `${item.from + 1} / ${item.to + 2}`, background: item.color }}>
-              <b>{item.title}</b>
-              <span>
-                {item.tasks.filter((t) => done.includes(t)).length}/{item.tasks.length}
+        {schedule.map((row, i) => {
+          const group = tasks.filter((t) => t.team === i);
+          const end = Math.max(row.to, ...group.map((t) => t.due));
+          return (
+            <button
+              key={row.team}
+              onClick={() => select(i)}
+              aria-pressed={!onlyRisk && focus === i}
+              aria-label={`${row.team} · ${row.title}, June ${row.from} to ${end}`}
+            >
+              <strong>
+                <i style={{ background: row.color }} />
+                {row.team}
+              </strong>
+              <span
+                style={{
+                  gridColumn: `${row.from + 1} / ${end + 2}`,
+                  background: row.color
+                }}
+              >
+                <b>{row.title}</b>
+                <span>
+                  {group.filter((t) => t.done).length}/{group.length}
+                </span>
               </span>
-            </span>
-          </button>
-        ))}
+            </button>
+          );
+        })}
       </section>
-      <section className={c.checklist}>
-        <div>
+      <section ref={taskPanel} className={s.panel + " " + c.tasks}>
+        <div className={w.actions}>
+          <h2>{onlyRisk ? "Launch risks" : current.title}</h2>
           <small>
-            {current.team} · Due June {current.to}
+            {onlyRisk ? "Across all teams" : current.team} · {visible.length} tasks
           </small>
-          <h2>{current.title}</h2>
         </div>
-        {current.tasks.map((task) => (
-          <label key={task}>
-            <input
-              type="checkbox"
-              checked={done.includes(task)}
-              onChange={(e) => setDone(e.target.checked ? [...done, task] : done.filter((t) => t !== task))}
-            />
-            <span>
-              <Check size={15} />
+        {!visible.length && <p>No blocked or overdue tasks.</p>}
+        {visible.map((t) => (
+          <div className={w.line} key={t.index}>
+            <label>
+              <input
+                type="checkbox"
+                checked={t.done}
+                disabled={!!t.blocker}
+                onChange={(e) =>
+                  save(
+                    t.index,
+                    { ...tasks[t.index], done: e.target.checked },
+                    e.target.checked ? "Completed" : "Reopened"
+                  )
+                }
+              />
+              {t.title}
+            </label>
+            <div>
+              <small>
+                {t.owner} · June {t.due}
+              </small>
+              {t.blocker && <small>{t.blocker}</small>}
+            </div>
+            <span className={w.badge} data-alert={!!t.blocker || late(t)}>
+              {t.done
+                ? "Done"
+                : t.blocker
+                  ? "Blocked"
+                  : late(t)
+                    ? "Overdue"
+                    : t.due === today
+                      ? "Due today"
+                      : "Open"}
             </span>
-            {task}
-          </label>
+            <button
+              className={w.subtle}
+              aria-label={"Edit " + t.title}
+              onClick={() => setEdit(t.index)}
+            >
+              {t.blocker ? "Resolve" : "Edit"}
+            </button>
+          </div>
         ))}
       </section>
+      {edit !== null && (
+        <Sheet title={item ? "Task details" : "New task"} onDismiss={() => setEdit(null)}>
+          <p>
+            {schedule[item?.team ?? focus].team} · {schedule[item?.team ?? focus].title}
+          </p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const form = new FormData(e.currentTarget);
+              const text = (field: string) => String(form.get(field)).trim();
+              const blocker = text("blocker");
+              save(
+                edit,
+                {
+                  title: text("title"),
+                  owner: text("owner"),
+                  team: item?.team ?? focus,
+                  due: Number(form.get("due")),
+                  blocker,
+                  done: !blocker && !!item?.done
+                },
+                item ? "Updated" : "Created"
+              );
+              if (!item) setOnlyRisk(false);
+            }}
+          >
+            <label>
+              Task title
+              <input
+                name="title"
+                required
+                maxLength={60}
+                pattern=".*\S.*"
+                defaultValue={item?.title}
+              />
+            </label>
+            <label>
+              Assignee
+              <select name="owner" defaultValue={item?.owner ?? owners[focus]}>
+                {owners.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Due day in June
+              <input
+                name="due"
+                type="number"
+                required
+                min={schedule[item?.team ?? focus].from}
+                max={14}
+                defaultValue={item?.due ?? current.to}
+              />
+            </label>
+            <label>
+              Blocker
+              <textarea
+                name="blocker"
+                rows={2}
+                placeholder="Leave blank when unblocked"
+                maxLength={150}
+                defaultValue={item?.blocker}
+              />
+            </label>
+            <button className={s.action}>Save task</button>
+            {item?.blocker && (
+              <button
+                className={w.subtle}
+                type="button"
+                onClick={() => save(edit, { ...item, blocker: "" }, "Unblocked")}
+              >
+                Clear blocker
+              </button>
+            )}
+          </form>
+        </Sheet>
+      )}
     </>
   );
 }

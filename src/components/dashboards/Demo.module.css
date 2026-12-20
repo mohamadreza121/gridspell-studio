@@ -20,6 +20,7 @@ div.demo .toolbar { position: sticky; top: 0; z-index: 10; background: #08090e; 
 .toolbar button { min-height: 40px; }
 .toolbar button:hover, .toolbar a:first-child:hover { color: #95eaff; }
 .canvas {
+  color-scheme: dark;
   --ink: #f8f9ff;
   --dim: #a8b1c9;
   --rule: #ffffff1c;
@@ -56,6 +57,7 @@ div.demo .toolbar { position: sticky; top: 0; z-index: 10; background: #08090e; 
 }
 .canvas:is([data-design="orders"],[data-design="bookings"],[data-design="inventory"]) {
   color-scheme: light;
+  --sheet-bg: white;
   --on-key: white;
   --panel: white;
   --rule: #13162a20;
@@ -91,7 +93,7 @@ div.demo .toolbar { position: sticky; top: 0; z-index: 10; background: #08090e; 
 .frame h2 { font-size: 19px; font-weight: 550; letter-spacing: -.04em; }
 .frame small { color: var(--dim); font-size: 13px; }
 .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--pad); min-width: 0; }
-.split { display: grid; grid-template-columns: 1.85fr 1fr; gap: 20px; }
+.split { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr); gap: 20px; }
 .action, .switcher button {
   font-size: 13px;
   font-weight: 600;
@@ -109,7 +111,7 @@ div.demo .toolbar { position: sticky; top: 0; z-index: 10; background: #08090e; 
 .metrics dt { font-size: 13px; color: var(--dim); }
 .metrics dd { font-size: clamp(22px, 2.1vw, 34px); font-weight: 600; letter-spacing: -.05em; }
 @media(max-width: 900px) {
-  .split { grid-template-columns: 1fr; }
+  .split { grid-template-columns: minmax(0, 1fr); }
   .heading { margin: 22px 0; gap: 18px; }
 }
 @media(max-width: 640px) {
@@ -125,3 +127,5 @@ div.demo .toolbar { position: sticky; top: 0; z-index: 10; background: #08090e; 
   .switcher button { padding: 0 11px; }
   .action { min-height: 42px; }
 }
+.frame {overflow-wrap:anywhere}
+.frame :is(button,select,input,textarea,section) {scroll-margin-block:84px}

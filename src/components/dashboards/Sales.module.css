@@ -53,3 +53,10 @@
   .months span:nth-child(even):nth-last-child(n+2) { font-size: 0; }
 }
 @media(prefers-reduced-motion: reduce) { .bars i { transition: none; } }
+.row .when {justify-content:flex-start;color:var(--dim);font-size:12px}
+.row .when[data-due="true"] {color:#ffbf86}
+.row {padding-block:9px}
+.row > * {min-width:0}
+.row b i {flex-shrink:0}
+.donut strong {font-size:clamp(18px,2vw,26px);max-width:130px;line-height:1.1}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(105px,auto)}.row button{font-size:12px;padding-inline:5px}.row select{width:100%}}

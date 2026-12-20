@@ -52,3 +52,10 @@
   .key h2 { width: 100%; }
 }
 @media(prefers-reduced-motion: reduce) { .route { animation: none; } }
+.assignment label {margin-top:12px}
+.pin[data-phase="3"] {background:#92efd4;color:#142124}
+.roster {margin-top:20px}
+.roster > h2 + div:not([class]) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:18px;margin-top:16px}
+.roster b {display:block;margin-top:5px}
+.bin button + button {margin-top:8px;background:transparent;color:white;border-color:#ffffff66}
+.bin > svg {max-height:260px}
