@@ -53,9 +53,10 @@ export async function getAdminDashboard() {
 export async function getAdminLeads(status?: string) {
   await requireStaff(["owner", "admin"]);
   const supabase = await createClient();
+  // Both assigned_to and requested_by reference profiles. Only the assignee belongs here.
   let query = supabase
     .from("leads")
-    .select("id, name, email, company, phone, project_type, budget_range, timeline, message, source, status, estimated_value, assigned_to, next_follow_up_at, internal_notes, created_at, organization_id, profiles(full_name)")
+    .select("id, name, email, company, phone, project_type, budget_range, timeline, message, source, status, estimated_value, assigned_to, next_follow_up_at, internal_notes, created_at, organization_id, assignee:profiles!leads_assigned_to_fkey(full_name)")
     .order("created_at", { ascending: false });
   if (status && status !== "all") query = query.eq("status", status);
 

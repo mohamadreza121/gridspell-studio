@@ -289,7 +289,7 @@
   align-items: center;
   gap: 0.85rem;
   padding: 0;
-  color: rgb(255 255 255 / 0.34);
+  color: #c7cadd;
   font-size: 0.64rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -379,7 +379,7 @@
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
   background: transparent;
   padding: 0.9rem 0.2rem;
-  color: rgb(255 255 255 / 0.5);
+  color: #c7cadd;
   font-size: 0.84rem;
   transition:
     color 200ms ease,
@@ -394,6 +394,11 @@
   content: "";
   background: linear-gradient(90deg, rgb(var(--brief-violet) / 0.12), transparent);
   transition: width 220ms ease;
+}
+
+.formShell :global(.project-service-option:has(input:focus-visible)) {
+  outline: 2px solid #8be9ff;
+  outline-offset: -2px;
 }
 
 .formShell :global(.project-service-option:hover) {
