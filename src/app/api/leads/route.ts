@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { guestClaimAge, guestClaimCookie, guestClaimHash, guestClaimToken } from "@/features/requests/guest-claim";
 import { createClient } from "@/lib/supabase/server";
 import { describeDirection, directionParams, readDirection } from "@/lib/experience-lab";
+import { briefDashboard, dashboards, dashboardProjectType, dashboardTitle } from "@/config/dashboards";
 import { packages } from "@/config/packages";
 import {
   adminLeadNotificationTemplate,
@@ -142,6 +143,15 @@ export async function POST(request: NextRequest) {
     }
 
     const lead = parsed.data;
+    // Lists only receive project_type, so carry the selected example in the title
+    // for both portal requests and guest leads, including notification emails.
+    const dashboard = lead.dashboardSlug
+      ? dashboards.find((item) => item.slug === lead.dashboardSlug)
+      : briefDashboard(lead.projectType, lead.addOns);
+    if (dashboard && lead.projectType !== dashboardProjectType) {
+      return jsonError("Select a dashboard project to use this example.", 400);
+    }
+    const projectTitle = dashboard ? dashboardTitle(dashboard) : lead.projectType;
     const formAge = Date.now() - lead.formStartedAt;
 
     if (formAge > MAX_FORM_AGE_MS) {
@@ -174,7 +184,7 @@ export async function POST(request: NextRequest) {
       const { data: requestId, error } = await supabase.rpc("submit_workspace_request", {
         p_organization_id: lead.workspace.organizationId,
         p_request_key: lead.workspace.requestKey,
-        p_project_type: lead.projectType,
+        p_project_type: projectTitle,
         p_budget_range: lead.budget,
         p_timeline: lead.timeline || lead.pricingTimeline || null,
         p_message: messageForStorage,
@@ -248,7 +258,7 @@ export async function POST(request: NextRequest) {
         email: lead.email,
         company: lead.company || null,
         phone: lead.phone || null,
-        project_type: lead.projectType,
+        project_type: projectTitle,
         budget_range: lead.budget,
         timeline: lead.timeline || lead.pricingTimeline || null,
         message: messageForStorage,
@@ -273,7 +283,7 @@ export async function POST(request: NextRequest) {
         to: lead.email,
         template: leadConfirmationTemplate({
           name: lead.name,
-          projectType: lead.projectType,
+          projectType: projectTitle,
           selectedPackage: packageLabel(lead.selectedPackage),
           budget: lead.budget,
           timeline: lead.timeline || lead.pricingTimeline,
@@ -295,7 +305,7 @@ export async function POST(request: NextRequest) {
             company: lead.company,
             phone: lead.phone,
             currentWebsite: lead.currentWebsite,
-            projectType: lead.projectType,
+            projectType: projectTitle,
             selectedPackage: packageLabel(lead.selectedPackage),
             budget: lead.budget,
             estimatedRange: estimateRange(lead),
@@ -303,7 +313,7 @@ export async function POST(request: NextRequest) {
             servicesNeeded: lead.servicesNeeded,
             addOns: lead.addOns,
             message: experienceSelection ? `${lead.message}\n\n${experienceSelection}` : lead.message,
-            adminUrl: `${siteUrl}/admin/leads`
+            adminUrl: `${siteUrl}/admin/leads#lead-${data.id}`
           }),
           replyTo: lead.email,
           metadata: { leadId: data.id }

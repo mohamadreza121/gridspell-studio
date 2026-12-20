@@ -25,13 +25,14 @@ import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { ActionButton } from "@/components/ui/ActionControl";
 import { carePrices, packagePrices, packages, type PricingPackageId } from "@/config/packages";
 import { trackAnalyticsEvent } from "@/lib/analytics-client";
+import { dashboards, dashboardFeatures, dashboardLabel, dashboardProjectType } from "@/config/dashboards";
 import { leadSchema, type LeadField } from "@/validations/lead";
 
 const projectOptions = [
   "Business website",
   "Website redesign",
   "Landing page",
-  "Client portal or dashboard",
+  dashboardProjectType,
   "Full-stack web application",
   "Google Ads landing page",
   "Website care",
@@ -61,7 +62,7 @@ const serviceOptions = [
   "Booking or CRM integration",
   "Google reviews integration",
   "Analytics and conversion tracking",
-  "Client portal or dashboard",
+  dashboardProjectType,
   "Maintenance / care plan"
 ] as const;
 
@@ -116,7 +117,7 @@ function inferProjectType(explicitType: string, source: string, designReference:
   if (source === "care-plans") return "Website care";
   if (/event|landing|campaign|launch page/.test(context)) return "Landing page";
   if (/redesign/.test(context)) return "Website redesign";
-  if (/portal|dashboard/.test(context)) return "Client portal or dashboard";
+  if (/portal|dashboard/.test(context)) return dashboardProjectType;
   if (/application|app|full-stack/.test(context)) return "Full-stack web application";
   if (/google ads|paid search/.test(context)) return "Google Ads landing page";
 
@@ -164,13 +165,21 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
   const pricingTimeline = searchParams.get("timeline") || selectedPackage?.timeline || "";
   const originalAddOns = searchParams.get("addOns") ?? "";
   const projectSource = searchParams.get("source")?.trim() ?? "";
-  const designReference = searchParams.get("design")?.trim() ?? "";
+  const importedDesign = searchParams.get("design")?.trim() ?? "";
+  const importedDashboard = dashboards.find(item => item.slug === searchParams.get("dashboard"))
+    ?? dashboards.find(item => dashboardLabel(item) === importedDesign);
   const requestedProjectType = searchParams.get("projectType")?.trim() ?? "";
   const initialProjectType = inferProjectType(
     requestedProjectType,
     projectSource,
-    designReference
+    importedDashboard ? "dashboard" : importedDesign
   );
+  const [projectType, setProjectType] = useState(initialProjectType);
+  const [dashboardSlug, setDashboardSlug] = useState<string>(importedDashboard?.slug ?? "");
+  const dashboard = projectType === dashboardProjectType
+    ? dashboards.find(item => item.slug === dashboardSlug)
+    : undefined;
+  const designReference = dashboard ? dashboardLabel(dashboard) : importedDashboard ? "" : importedDesign;
   const estimateLabel = getEstimateLabel(estimateLow, estimateHigh);
   const defaultBudget = budgetFromPackage(selectedPackageId) || (initialProjectType === "Website care" ? careBudget : "");
   const [packageChoice, setPackageChoice] = useState(selectedPackage?.id ?? "");
@@ -230,6 +239,7 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
       phone: readField("phone"),
       currentWebsite: readField("currentWebsite"),
       projectType: readField("projectType"),
+      dashboardSlug: dashboard?.slug,
       selectedPackage: readField("selectedPackage"),
       budget: readField("budget"),
       timeline: readField("timeline"),
@@ -335,6 +345,20 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
     );
   }
 
+  function serviceChoices(options: readonly string[]) {
+    return (
+      <div className="project-services-grid">
+        {options.map((option) => (
+          <label key={option} className="project-service-option">
+            <input type="checkbox" name="servicesNeeded" value={option} className="peer sr-only" onChange={() => clearFieldError("servicesNeeded")} />
+            <span className="project-checkmark"><Check className="h-3.5 w-3.5" /></span>
+            <span className="relative z-10">{option}</span>
+          </label>
+        ))}
+      </div>
+    );
+  }
+
   const commonInputProps = (field: LeadField) => ({
     "aria-invalid": Boolean(fieldErrors[field]),
     "aria-describedby": fieldErrors[field] ? `${field}-error` : undefined,
@@ -371,7 +395,7 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
             <span className="project-origin-index">IN</span>
             <div>
               <p className="text-[0.52rem] font-black uppercase tracking-[0.18em] text-white/28">
-                Imported project direction
+                {dashboard ? "Selected dashboard" : "Imported project direction"}
               </p>
               <p className="mt-2 text-sm font-semibold text-white/72">
                 {designReference || sourceLabel}
@@ -479,7 +503,11 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
               What are you building?
               <span className="relative block">
                 <FieldIcon><WandSparkles className="h-4 w-4" /></FieldIcon>
-                <select name="projectType" required defaultValue={initialProjectType} className="form-field form-field-with-icon" {...commonInputProps("projectType")}>
+                <select name="projectType" required value={projectType} className="form-field form-field-with-icon" {...commonInputProps("projectType")}
+                  onChange={(event) => {
+                    setProjectType(event.target.value);
+                    clearFieldError("projectType");
+                  }}>
                   <option value="" disabled>Select project type</option>
                   {projectOptions.map((option) => <option key={option} value={option}>{option}</option>)}
                 </select>
@@ -531,20 +559,39 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
           </div>
         </fieldset>
 
+        {projectType === dashboardProjectType && (
+          <fieldset className="project-brief-step">
+            <legend>Dashboard preferences</legend>
+            <label className="project-field-label mt-5">
+              Dashboard example
+              <select className="form-field" name="dashboardSlug" value={dashboardSlug}
+                {...commonInputProps("dashboardSlug")}
+                onChange={(event) => {
+                  setDashboardSlug(event.target.value);
+                  clearFieldError("dashboardSlug");
+                }}>
+                <option value="">Custom portal or dashboard</option>
+                {dashboards.map(item => <option value={item.slug} key={item.slug}>{dashboardLabel(item)}</option>)}
+              </select>
+              <FieldError id="dashboardSlug-error" message={fieldErrors.dashboardSlug} />
+            </label>
+            {dashboard && (
+              <div key={dashboard.slug}>
+                <p className="mt-4 text-sm leading-6 text-[#c7cadd]">
+                  Which features would you like from {dashboard.name}? Select any that apply.
+                </p>
+                {serviceChoices(dashboardFeatures[dashboard.slug])}
+              </div>
+            )}
+          </fieldset>
+        )}
+
         <fieldset className="project-brief-step">
           <legend>Services needed <span className="text-sm font-normal text-[#a5abc0]">(optional)</span></legend>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-white/38">
             Select everything that might be useful. GridSpell will narrow this into a clear scope before a proposal is written.
           </p>
-          <div className="project-services-grid">
-            {serviceOptions.map((option) => (
-              <label key={option} className="project-service-option">
-                <input type="checkbox" name="servicesNeeded" value={option} className="peer sr-only" onChange={() => clearFieldError("servicesNeeded")} />
-                <span className="project-checkmark"><Check className="h-3.5 w-3.5" /></span>
-                <span className="relative z-10">{option}</span>
-              </label>
-            ))}
-          </div>
+          {serviceChoices(serviceOptions)}
           <FieldError id="servicesNeeded-error" message={fieldErrors.servicesNeeded} />
         </fieldset>
 

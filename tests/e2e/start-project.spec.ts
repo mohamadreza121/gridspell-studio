@@ -237,3 +237,53 @@ test("care requests use monthly pricing", async ({ page }) => {
   await expect(page.getByLabel("Estimated investment")).toHaveValue("Website care — from CAD $65/mo");
   await expect(page.getByLabel("Selected package")).toHaveValue("");
 });
+
+test("a dashboard brief carries the exact example and only its current features", async ({ page }) => {
+  await page.route("**/api/leads", route => route.fulfill({ status: 201, json: { ok: true } }));
+  await page.goto("/dashboards/sales");
+  await page.getByRole("link", { name: "Use this design" }).click();
+  for (const label of ["Start in your workspace", "Sign in"]) {
+    const link = page.getByRole("link", { name: label, exact: true });
+    await expect(link).toHaveAttribute("href", /Orbit/);
+    const next = new URL((await link.getAttribute("href"))!, page.url()).searchParams.get("next");
+    const destination = new URL(next!, page.url());
+    expect(destination.pathname).toBe("/portal/requests/new");
+    expect(destination.searchParams.get("dashboard")).toBe("sales");
+  }
+
+  await page.getByRole("link", { name: "Submit a brief as a guest" }).click();
+  const example = page.getByLabel("Dashboard example");
+  await expect(example).toHaveValue("sales");
+  await page.getByText("Revenue forecasts", { exact: true }).click();
+  await expect(page.getByLabel("Revenue forecasts")).toBeChecked();
+  await example.selectOption("inventory");
+  await expect(page.getByLabel("Revenue forecasts")).toHaveCount(0);
+  await page.getByText("Low stock alerts", { exact: true }).click();
+  await page.getByLabel("Your name").fill("Test Client");
+  await page.getByLabel("Email").fill("test@example.com");
+  await page.getByLabel("Estimated investment").selectOption("Not sure yet");
+  await page.getByLabel("Business problem and goal").fill("Tell us when inventory runs low at our stores.");
+  await activateTurnstile(page);
+  const posted = page.waitForRequest("**/api/leads");
+  await page.getByRole("button", { name: /Submit project brief/i }).click();
+  expect((await posted).postDataJSON()).toMatchObject({
+    projectType: "Client portal or dashboard",
+    dashboardSlug: "inventory",
+    addOns: "Project source: Dashboard Gallery | Design reference: Depot — Stock control",
+    servicesNeeded: ["Low stock alerts"]
+  });
+});
+
+test("old dashboard links prefill the example and allow switching to a custom brief", async ({ page }) => {
+  await page.goto("/start-project?source=dashboard-gallery&design=Orbit+%E2%80%94+Sales+pipeline");
+  await activateProjectForm(page);
+  const example = page.getByLabel("Dashboard example");
+  await expect(example).toHaveValue("sales");
+  await expect(example.locator("option")).toHaveCount(7);
+  await example.selectOption("");
+  await expect(page.locator('input[name="addOns"]')).not.toHaveValue(/Orbit/);
+  await example.selectOption("inventory");
+  await page.getByLabel("What are you building?").selectOption("Business website");
+  await expect(example).toHaveCount(0);
+  await expect(page.locator('input[name="addOns"]')).not.toHaveValue(/Depot|Orbit/);
+});

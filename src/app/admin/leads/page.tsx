@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { briefDashboard, dashboardTitle } from "@/config/dashboards";
 import { ActionButton } from "@/components/ui/ActionControl";
 import { AdminHeader, AdminNotice, AdminPanel, EmptyState, StatusBadge, formatDate, formatMoney } from "@/components/admin/AdminUi";
 import { addLeadActivityAction, updateLeadAction } from "@/features/admin/actions";
@@ -92,9 +93,10 @@ export default async function LeadsPage({ searchParams }: Props) {
 
       <div className="mt-7 grid gap-5">
         {leads.length ? leads.map((lead) => {
-          const assigned = Array.isArray(lead.profiles) ? lead.profiles[0] : lead.profiles;
+          const assigned = Array.isArray(lead.assignee) ? lead.assignee[0] : lead.assignee;
           const leadActivities = activityByLead.get(lead.id) ?? [];
           const parsedMessage = splitLeadMessage(lead.message);
+          const dashboard = briefDashboard(lead.project_type, parsedMessage.details.find(([label]) => label === "Selected additions")?.[1] ?? "");
 
           return (
             <AdminPanel key={lead.id}>
@@ -102,16 +104,16 @@ export default async function LeadsPage({ searchParams }: Props) {
               <div className="grid gap-6 xl:grid-cols-[1fr_1.1fr]">
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="font-display text-2xl font-semibold text-white">{lead.name}</h2><p className="mt-1 text-sm text-white/36">{lead.company || "Independent client"} · {lead.email}</p></div><StatusBadge value={lead.status} /></div>
-                  <div className="mt-5 grid gap-3 text-sm text-white/50 sm:grid-cols-2"><p><span className="text-white/25">Project:</span> {lead.project_type}</p><p><span className="text-white/25">Budget:</span> {lead.budget_range}</p><p><span className="text-white/25">Timeline:</span> {lead.timeline || "Not stated"}</p><p><span className="text-white/25">Estimate:</span> {formatMoney(lead.estimated_value)}</p><p><span className="text-white/25">Assigned:</span> {assigned?.full_name || "Unassigned"}</p><p><span className="text-white/25">Created:</span> {formatDate(lead.created_at)}</p></div>
+                  <div className="mt-5 grid gap-3 text-sm text-[#c7cadd] sm:grid-cols-2"><p><span className="text-[#a4aac0]">Project:</span> {dashboard ? <Link href={`/dashboards/${dashboard.slug}`} className="text-[#8be9ff] underline underline-offset-4">{dashboardTitle(dashboard)}</Link> : lead.project_type}</p><p><span className="text-[#a4aac0]">Budget:</span> {lead.budget_range}</p><p><span className="text-[#a4aac0]">Timeline:</span> {lead.timeline || "Not stated"}</p><p><span className="text-[#a4aac0]">Estimate:</span> {formatMoney(lead.estimated_value)}</p><p><span className="text-[#a4aac0]">Assigned:</span> {assigned?.full_name || "Unassigned"}</p><p><span className="text-[#a4aac0]">Created:</span> {formatDate(lead.created_at)}</p></div>
 
                   {lead.organization_id ? <div className="mt-3"><WorkspaceLink href={`/admin/leads/${lead.id}`}>Open request conversation</WorkspaceLink></div> : null}
 
                   {parsedMessage.details.length ? (
                     <div className="mt-5 rounded-2xl border border-[#8be9ff]/12 bg-[#8be9ff]/5 p-4">
                       <p className="text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-[#8be9ff]">Project intake</p>
-                      <div className="mt-4 grid gap-3 text-sm text-white/50 sm:grid-cols-2">
+                      <div className="mt-4 grid gap-3 text-sm text-[#c7cadd] sm:grid-cols-2">
                         {parsedMessage.details.map(([label, value]) => (
-                          <p key={label}><span className="text-white/25">{label}:</span> {value}</p>
+                          <p key={label}><span className="text-[#a4aac0]">{label}:</span> {value}</p>
                         ))}
                       </div>
                     </div>

@@ -16,7 +16,8 @@ const projectKeys = [
   "addOns",
   "projectType",
   "source",
-  "design"
+  "design",
+  "dashboard"
 ];
 
 function AccountLinks({ next }: { next: string }) {

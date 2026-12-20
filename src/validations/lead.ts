@@ -1,3 +1,4 @@
+import { dashboards } from "@/config/dashboards";
 import { z } from "zod";
 
 const optionalText = (max: number) =>
@@ -19,6 +20,7 @@ export const leadSchema = z.object({
   phone: z.string().trim().max(40).optional().default(""),
   currentWebsite: optionalText(220),
   projectType: z.string().trim().min(2, "Select a project type.").max(100),
+  dashboardSlug: z.enum(dashboards.map((entry) => entry.slug)).optional(),
   selectedPackage: optionalText(80),
   budget: z.string().trim().min(2, "Select an investment range.").max(120),
   timeline: z.string().trim().max(100).optional().default(""),

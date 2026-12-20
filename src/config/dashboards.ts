@@ -68,11 +68,58 @@ export const dashboards = [
 
 export type Dashboard = (typeof dashboards)[number];
 
+export const dashboardProjectType = "Client portal or dashboard";
+
+export const dashboardFeatures = {
+  sales: ["Deal pipeline", "Revenue forecasts", "Sales targets", "Follow-up reminders"],
+  "field-service": [
+    "Dispatch map",
+    "Crew assignments",
+    "Arrival estimates",
+    "Deadline alerts"
+  ],
+  bookings: ["Team calendar", "Waitlist", "Rescheduling", "Payment tracking"],
+  inventory: [
+    "Stock levels",
+    "Low stock alerts",
+    "Purchase planning",
+    "Delivery tracking"
+  ],
+  orders: [
+    "Order management",
+    "Channel reports",
+    "Shipping holds",
+    "Fulfilment tracking"
+  ],
+  projects: ["Project timeline", "Team workload", "Task assignments", "Blocker tracking"]
+} satisfies Record<Dashboard["slug"], string[]>;
+
+export function dashboardLabel(entry: Dashboard) {
+  return `${entry.name} — ${entry.title}`;
+}
+
+export function dashboardTitle(entry: Dashboard) {
+  return `Dashboard · ${dashboardLabel(entry)}`;
+}
+
+// Older briefs stored the choice only in the imported additions.
+export function briefDashboard(projectType: string, details: string) {
+  return dashboards.find(
+    (entry) =>
+      projectType === dashboardTitle(entry) ||
+      (projectType === dashboardProjectType &&
+        details.includes(`Design reference: ${dashboardLabel(entry)}`))
+  );
+}
+
 export function dashboardBrief(dashboard?: Dashboard) {
   const params = new URLSearchParams({
     source: "dashboard-gallery",
-    projectType: "Client portal or dashboard"
+    projectType: dashboardProjectType
   });
-  if (dashboard) params.set("design", `${dashboard.name} — ${dashboard.title}`);
+  if (dashboard) {
+    params.set("dashboard", dashboard.slug);
+    params.set("design", dashboardLabel(dashboard));
+  }
   return `/start-project?${params}`;
 }
