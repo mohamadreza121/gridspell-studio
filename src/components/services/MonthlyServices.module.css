@@ -1,0 +1,75 @@
+.section {
+  scroll-margin-top: 7rem;
+  width: min(100%, 88rem);
+  margin: clamp(4rem, 7vw, 8rem) auto;
+  color: #f6f6ff;
+  position: relative;
+}
+.section h2 {
+  font-size: clamp(2.6rem, 5.6vw, 6rem);
+  line-height: 1;
+  font-weight: 620;
+  letter-spacing: -.069em;
+  margin-block: 1rem;
+}
+.intro { max-width: 38rem; line-height: 1.6; color: #bdc1d5; margin-bottom: 2.25rem; }
+.picker {
+  position: relative;
+  display: grid;
+  gap: clamp(1.6rem, 5vw, 6rem);
+  align-items: center;
+  color: #f6f6ff;
+}
+.list { min-width: 0; border-top: 1px solid #ffffff25; }
+.list button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto auto;
+  align-items: center;
+  gap: clamp(.6rem, 1.5vw, 1.65rem);
+  text-align: left;
+  font-size: clamp(1rem, 1.4vw, 1.35rem);
+  font-weight: 570;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+  min-height: 4.15rem;
+  padding: 1.1rem .6rem;
+  border-bottom: 1px solid #ffffff25;
+  cursor: pointer;
+}
+.list button:hover, .list button[aria-pressed=true] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 12%, transparent), transparent);
+}
+.list button svg:first-child, .list button[aria-pressed=true] svg:last-child { color: var(--tone); }
+.list button svg:last-child { color: #aeb5cc; }
+.list small { color: #b6bbd0; font-size: .86rem; font-weight: 430; letter-spacing: normal; }
+.list span:first-of-type small { display: block; margin-top: .4rem; line-height: 1.5; }
+.price { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.summary {
+  padding: clamp(1.3rem, 3vw, 3.3rem);
+  min-width: 0;
+  background: radial-gradient(ellipse at 86% 0%, #493c814d, transparent 63%), linear-gradient(125deg,#141523,#0a0d15);
+  border: 1px solid #a0abff40;
+  border-radius: 1.6rem;
+  box-shadow: inset 0 1px #ffffff09;
+}
+.kicker { color: #92e6ff; text-transform: uppercase; letter-spacing: .2em; font-size: .69rem; font-weight: 650; }
+.summary strong { display: block; margin: .8rem 0 1.35rem; font-size: clamp(1.85rem, 3vw, 3.5rem); letter-spacing: -.06em; font-weight: 600; line-height: 1.08; }
+.bar { display: flex; height: .45rem; border-radius: 1rem; overflow: hidden; background: #ffffff17; gap: 3px; }
+.caption { margin-block: 1.5rem .75rem; font-size: .92rem; font-weight: 600; }
+.summary li { display: flex; align-items: baseline; gap: .7rem; margin-top: .5rem; color: #d8dbed; font-size: .92rem; line-height: 1.45; }
+.summary i { height: .55rem; width: .55rem; border-radius: 50%; flex-shrink: 0; }
+.note { margin-block: 1.2rem; font-size: .82rem; line-height: 1.6; color: #b5bbd2; }
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 3.1rem; padding: .65rem 1.4rem; font-weight: 680; border-radius: 3rem; background: linear-gradient(110deg,#c3b3ff,#89e5ff); color: #090c15; font-size: .95rem; }
+.cta:hover { background: #ecfbff; }
+.picker :is(a,button):focus-visible { outline: 2px solid #87deff; outline-offset: 3px; }
+@media(min-width: 900px) {
+  .picker { grid-template-columns: 1.22fr 1fr; }
+}
+@media(max-width: 520px) {
+  .list button { padding: .95rem .1rem; grid-template-columns: auto minmax(0,1fr) auto auto; gap: .5rem; }
+  .list button:has(span:first-of-type small) span:first-of-type { display: contents; }
+  .list span:first-of-type small { grid-area: 2 / 2 / 3 / -1; margin-top: 0; }
+  .price { font-size: .93rem; }
+  .price small { font-size: .74rem; }
+}

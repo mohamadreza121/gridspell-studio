@@ -1,5 +1,6 @@
 "use client";
 
+import { MonthlySection } from "@/components/services/MonthlyServices";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -28,6 +29,7 @@ import {
 import { cn } from "@/lib/utils";
 
 function serviceVisualPath(slug: string) {
+  if (slug === "online-booking") return "/images/services/mobile/online-booking.svg";
   return `/images/services/mobile/${slug}.webp`;
 }
 
@@ -182,6 +184,7 @@ export function ServicesStaticFallback() {
           </p>
         </div>
 
+        <a className="mt-4 inline-flex items-center gap-2 py-2 font-semibold text-[#93e6ff]" href="#monthly-services">Monthly services &amp; rates ↓</a>
         <section className="mt-11 overflow-hidden rounded-[2rem] border border-[#8be9ff]/16 bg-[radial-gradient(circle_at_90%_10%,rgba(41,214,255,0.12),transparent_24rem),linear-gradient(145deg,rgba(124,92,255,0.11),rgba(9,11,17,0.96))] p-6 sm:p-8">
           <div className="flex items-center gap-3">
             <Target className="h-4 w-4 text-[#8be9ff]" />
@@ -391,6 +394,8 @@ export function ServicesStaticFallback() {
             );
           })}
         </div>
+
+        <MonthlySection />
 
         <section className="mt-16">
           <div className="flex items-center gap-3">

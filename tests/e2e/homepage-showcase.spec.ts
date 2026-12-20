@@ -14,6 +14,7 @@ test("the homepage introduces the studio and presents its work in reading order"
     "Bring customers in.",
     "See what needs attention.",
     "Connect the workflow.",
+    "After launch.",
     "Send us your brief."
   ]);
   await expect(main.getByText(/design anatomy|admin view/i)).toHaveCount(0);
@@ -122,7 +123,7 @@ test("scrolling moves the G around its hero position without pinning the gallery
     }
   }
 
-  for (const section of ["#websites", "#dashboards", "#web-apps", "#start"]) {
+  for (const section of ["#websites", "#dashboards", "#web-apps", "#monthly-services", "#start"]) {
     await page.locator(section).evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
     await expect.poll(async () => (await measure()).transform).not.toBe(opening.transform);
     const current = await measure();
@@ -303,4 +304,24 @@ test("gallery hero features the Morrow real estate demo in the raised stack", as
   await expect(realty.getByRole("img")).toHaveAttribute("src", "/landing-page-screenshots/luxury-real-estate.jpg");
   await realty.scrollIntoViewIfNeeded();
   await realty.getByRole("img").evaluate((image: HTMLImageElement) => image.decode());
+});
+
+test("monthly planner shows all six rates and carries every selection into a brief", async ({ page }) => {
+  await page.goto("/");
+  const plan = page.getByRole("group", { name: "Monthly service planner" });
+  await expect(plan.getByRole("status")).toContainText("CAD $65/mo");
+  await plan.getByRole("button", { name: /Website maintenance/ }).click();
+  await expect(plan.getByRole("link")).toHaveCount(0);
+  for (const [service, rate] of [
+    ["Website maintenance", 65], ["Local SEO management", 195], ["Website content updates", 125],
+    ["Google Ads management", 245], ["Analytics and reporting", 95], ["Dashboard and application support", 195]
+  ] as const) {
+    const button = plan.getByRole("button", { name: new RegExp(service) });
+    await expect(button).toContainText(`$${rate}/mo`);
+    await button.click();
+  }
+  await expect(plan.getByRole("status")).toContainText("CAD $920/mo");
+  await expect(plan.getByRole("listitem")).toHaveCount(6);
+  const link = await plan.getByRole("link", { name: "Request this plan" }).getAttribute("href");
+  expect(new URL(link!, page.url()).searchParams.get("monthly")).toBe("maintenance,local-seo,content,ads,analytics,support");
 });

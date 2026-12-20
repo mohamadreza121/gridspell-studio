@@ -16,7 +16,8 @@ function ServicesDesktopLoading() {
 
   return (
     <section
-      className="relative h-[1030dvh] bg-[#07080c] text-white"
+      className="relative bg-[#07080c] text-white"
+      style={{ height: `${services.length * 165 + 40}dvh` }}
       aria-label="Loading desktop services experience"
     >
       <div className="sticky top-0 h-dvh overflow-hidden">

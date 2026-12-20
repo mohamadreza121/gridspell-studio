@@ -1,3 +1,4 @@
+import { bookingType } from "@/config/packages";
 import Link from "next/link";
 import { briefDashboard, dashboardTitle } from "@/config/dashboards";
 import { ArrowLeft, ArrowRight, MessageSquareText, Send } from "lucide-react";
@@ -170,7 +171,7 @@ export async function RequestDetail({
               {brief}
             </p>
             {details ? (
-              <details open={Boolean(dashboard)} className="mt-3 text-sm text-[#a4aac0]">
+              <details open={Boolean(dashboard) || details.includes("Monthly total:") || request.project_type === bookingType} className="mt-3 text-sm text-[#a4aac0]">
                 <summary className="min-h-9 cursor-pointer py-2 text-[#c9bdff]">
                   Package and service details
                 </summary>

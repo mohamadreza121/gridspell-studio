@@ -23,7 +23,7 @@ import { ExperienceSelectionSummary } from "@/components/forms/ExperienceSelecti
 import { directionParams, readDirection } from "@/lib/experience-lab";
 import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { ActionButton } from "@/components/ui/ActionControl";
-import { carePrices, packagePrices, packages, type PricingPackageId } from "@/config/packages";
+import { bookingBudget, bookingFeatures, bookingType, monthlySelection, monthlyServices, monthlyType, type MonthlyId, carePrices, packagePrices, packages, type PricingPackageId } from "@/config/packages";
 import { trackAnalyticsEvent } from "@/lib/analytics-client";
 import { dashboards, dashboardFeatures, dashboardLabel, dashboardProjectType } from "@/config/dashboards";
 import { leadSchema, type LeadField } from "@/validations/lead";
@@ -35,6 +35,8 @@ const projectOptions = [
   dashboardProjectType,
   "Full-stack web application",
   "Google Ads landing page",
+  bookingType,
+  monthlyType,
   "Website care",
   "Not sure yet"
 ] as const;
@@ -62,8 +64,7 @@ const serviceOptions = [
   "Booking or CRM integration",
   "Google reviews integration",
   "Analytics and conversion tracking",
-  dashboardProjectType,
-  "Maintenance / care plan"
+  dashboardProjectType
 ] as const;
 
 const packageAliases: Record<string, string> = {
@@ -175,6 +176,13 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
     importedDashboard ? "dashboard" : importedDesign
   );
   const [projectType, setProjectType] = useState(initialProjectType);
+  const [monthlyIds, setMonthlyIds] = useState<MonthlyId[]>(() =>
+    monthlySelection((searchParams.get("monthly") ?? "").split(",")).items.map(item => item.id)
+  );
+  const plan = monthlySelection(monthlyIds);
+  const monthlyOnly = projectType === monthlyType;
+  const booking = projectType === bookingType;
+  const standalone = monthlyOnly || booking;
   const [dashboardSlug, setDashboardSlug] = useState<string>(importedDashboard?.slug ?? "");
   const dashboard = projectType === dashboardProjectType
     ? dashboards.find(item => item.slug === dashboardSlug)
@@ -186,7 +194,7 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
   const [budgetChoice, setBudgetChoice] = useState(defaultBudget);
   const sourceLabel = projectSource ? humanizeContext(projectSource) : "";
   const importedContext = [
-    originalAddOns,
+    standalone ? "" : originalAddOns,
     sourceLabel ? `Project source: ${sourceLabel}` : "",
     designReference ? `Design reference: ${designReference}` : ""
   ]
@@ -243,6 +251,7 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
       selectedPackage: readField("selectedPackage"),
       budget: readField("budget"),
       timeline: readField("timeline"),
+      monthlyServices: monthlyIds,
       servicesNeeded: readFields("servicesNeeded"),
       estimateLow: readField("estimateLow"),
       estimateHigh: readField("estimateHigh"),
@@ -369,9 +378,9 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
     <form onSubmit={submit} noValidate className={`project-brief-form${workspace ? " workspace-project-brief" : ""}`}>
       {workspace && <ExperienceSelectionSummary />}
       <input type="hidden" name="formStartedAt" value={formStartedAt} />
-      <input type="hidden" name="estimateLow" value={packageChoice === selectedPackageId ? estimateLow : ""} />
-      <input type="hidden" name="estimateHigh" value={packageChoice === selectedPackageId ? estimateHigh : ""} />
-      <input type="hidden" name="pricingTimeline" value={packageChoice === selectedPackageId ? pricingTimeline : ""} />
+      <input type="hidden" name="estimateLow" value={!standalone && packageChoice === selectedPackageId ? estimateLow : ""} />
+      <input type="hidden" name="estimateHigh" value={!standalone && packageChoice === selectedPackageId ? estimateHigh : ""} />
+      <input type="hidden" name="pricingTimeline" value={!standalone && packageChoice === selectedPackageId ? pricingTimeline : ""} />
       <input type="hidden" name="addOns" value={importedContext} />
 
       {(!workspace || hasImportedContext || selectedPackage) ? (
@@ -408,7 +417,7 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
           </div>
         ) : null}
 
-        {selectedPackage ? (
+        {selectedPackage && !standalone ? (
           <div className="project-origin-context">
             <span className="project-origin-index">PK</span>
             <div>
@@ -506,6 +515,8 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
                 <select name="projectType" required value={projectType} className="form-field form-field-with-icon" {...commonInputProps("projectType")}
                   onChange={(event) => {
                     setProjectType(event.target.value);
+                    clearFieldError("budget");
+                    clearFieldError("monthlyServices");
                     clearFieldError("projectType");
                   }}>
                   <option value="" disabled>Select project type</option>
@@ -515,44 +526,53 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
               <FieldError id="projectType-error" message={fieldErrors.projectType} />
             </label>
 
-            <label className="project-field-label">
-              Selected package
-              <span className="relative block">
-                <FieldIcon><Layers3 className="h-4 w-4" /></FieldIcon>
-                <select name="selectedPackage" value={packageChoice} className="form-field form-field-with-icon" {...commonInputProps("selectedPackage")} onChange={(event) => {
-                  const nextPackage = event.target.value;
-                  setPackageChoice(nextPackage);
-                  if (!budgetChoice || budgetChoice === careBudget || budgetChoice === budgetFromPackage(packageChoice)) setBudgetChoice(budgetFromPackage(nextPackage));
-                  clearFieldError("selectedPackage");
-                  clearFieldError("budget");
-                }}>
-                  <option value="">Not selected yet</option>
-                  {packages.map((item) => <option key={item.id} value={item.id}>{item.name} — {item.price}</option>)}
-                </select>
-              </span>
-              <FieldError id="selectedPackage-error" message={fieldErrors.selectedPackage} />
-            </label>
+            {standalone ? (
+              <label className="project-field-label">
+                {booking ? "One-time setup" : "Monthly estimate"}
+                <input name="budget" readOnly className="form-field" value={booking ? bookingBudget : plan.price} />
+              </label>
+            ) : (
+              <>
+                <label className="project-field-label">
+                  Selected package
+                  <span className="relative block">
+                    <FieldIcon><Layers3 className="h-4 w-4" /></FieldIcon>
+                    <select name="selectedPackage" value={packageChoice} className="form-field form-field-with-icon" {...commonInputProps("selectedPackage")} onChange={(event) => {
+                      const nextPackage = event.target.value;
+                      setPackageChoice(nextPackage);
+                      if (!budgetChoice || budgetChoice === careBudget || budgetChoice === budgetFromPackage(packageChoice)) setBudgetChoice(budgetFromPackage(nextPackage));
+                      clearFieldError("selectedPackage");
+                      clearFieldError("budget");
+                    }}>
+                      <option value="">Not selected yet</option>
+                      {packages.map((item) => <option key={item.id} value={item.id}>{item.name} — {item.price}</option>)}
+                    </select>
+                  </span>
+                  <FieldError id="selectedPackage-error" message={fieldErrors.selectedPackage} />
+                </label>
 
-            <label className="project-field-label">
-              Estimated investment
-              <span className="relative block">
-                <FieldIcon><CircleDollarSign className="h-4 w-4" /></FieldIcon>
-                <select name="budget" required value={budgetChoice} className="form-field form-field-with-icon" {...commonInputProps("budget")} onChange={(event) => {
-                  setBudgetChoice(event.target.value);
-                  clearFieldError("budget");
-                }}>
-                  <option value="" disabled>Select budget range</option>
-                  {budgetOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-              </span>
-              <FieldError id="budget-error" message={fieldErrors.budget} />
-            </label>
+                <label className="project-field-label">
+                  Estimated investment
+                  <span className="relative block">
+                    <FieldIcon><CircleDollarSign className="h-4 w-4" /></FieldIcon>
+                    <select name="budget" required value={budgetChoice} className="form-field form-field-with-icon" {...commonInputProps("budget")} onChange={(event) => {
+                      setBudgetChoice(event.target.value);
+                      clearFieldError("budget");
+                    }}>
+                      <option value="" disabled>Select budget range</option>
+                      {budgetOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                    </select>
+                  </span>
+                  <FieldError id="budget-error" message={fieldErrors.budget} />
+                </label>
+              </>
+            )}
 
             <label className="project-field-label">
               Preferred timeline
               <span className="relative block">
                 <FieldIcon><Clock3 className="h-4 w-4" /></FieldIcon>
-                <input name="timeline" maxLength={100} defaultValue={pricingTimeline} className="form-field form-field-with-icon" placeholder="Example: launch within 8–10 weeks" {...commonInputProps("timeline")} />
+                <input name="timeline" maxLength={100} key={String(standalone)} defaultValue={standalone ? "" : pricingTimeline} className="form-field form-field-with-icon" placeholder="Example: launch within 8–10 weeks" {...commonInputProps("timeline")} />
               </span>
               <FieldError id="timeline-error" message={fieldErrors.timeline} />
             </label>
@@ -586,13 +606,40 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
           </fieldset>
         )}
 
+        {!monthlyOnly && (
+          <fieldset className="project-brief-step" key={booking ? "booking" : "services"}>
+            <legend>{booking ? "Booking features" : "Services needed"} <span className="text-sm font-normal text-[#a5abc0]">(optional)</span></legend>
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-white/65">
+              {booking ? "Basic setup includes one calendar and a booking page. Pick any additional features for a custom quote. Provider fees are separate."
+                : "Select everything that might be useful. We’ll confirm the scope before writing a proposal."}
+            </p>
+            {serviceChoices(booking ? bookingFeatures : serviceOptions)}
+            <FieldError id="servicesNeeded-error" message={fieldErrors.servicesNeeded} />
+          </fieldset>
+        )}
+
         <fieldset className="project-brief-step">
-          <legend>Services needed <span className="text-sm font-normal text-[#a5abc0]">(optional)</span></legend>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-white/38">
-            Select everything that might be useful. GridSpell will narrow this into a clear scope before a proposal is written.
+          <legend>Monthly services {!monthlyOnly && <span className="text-sm font-normal text-[#a5abc0]">(optional)</span>}</legend>
+          <p className="mt-4 text-sm leading-7 text-white/65">
+            {monthlyOnly ? "Choose at least one service." : "These are separate from your project estimate."} Prices in CAD. Ad spend and software fees are extra.
           </p>
-          {serviceChoices(serviceOptions)}
-          <FieldError id="servicesNeeded-error" message={fieldErrors.servicesNeeded} />
+          <div className="project-services-grid">
+            {monthlyServices.map(({id, name, rate}) => (
+              <label key={id} className="project-service-option">
+                <input type="checkbox" name="monthlyServices" value={id} className="peer sr-only"
+                  aria-invalid={Boolean(fieldErrors.monthlyServices)} aria-describedby={fieldErrors.monthlyServices ? "monthlyServices-error" : undefined}
+                  checked={monthlyIds.includes(id)} onChange={event => {
+                    const checked = event.target.checked;
+                    setMonthlyIds(ids => checked ? [...ids, id] : ids.filter(value => value !== id));
+                    clearFieldError("monthlyServices");
+                  }} />
+                <span className="project-checkmark"><Check className="h-3.5 w-3.5" /></span>
+                <span className="relative z-10">{name} · ${rate}/mo</span>
+              </label>
+            ))}
+          </div>
+          <p role="status" className="mt-5 font-semibold text-[#98e7ff]">{plan.total > 0 && `Monthly total · ${plan.price}`}</p>
+          <FieldError id="monthlyServices-error" message={fieldErrors.monthlyServices} />
         </fieldset>
 
         <fieldset className="project-brief-step">

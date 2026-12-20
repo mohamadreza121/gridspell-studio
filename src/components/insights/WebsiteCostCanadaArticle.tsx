@@ -20,7 +20,7 @@ import {
   useTransform
 } from "motion/react";
 
-import { packagePrices } from "@/config/packages";
+import { bookingSetupRate, carePrices, packagePrices } from "@/config/packages";
 import { Container } from "@/components/ui/Container";
 
 const costBands = [
@@ -308,7 +308,7 @@ export function WebsiteCostCanadaArticle() {
               </Reveal>
               <Reveal delay={0.08}>
                 <p>
-                  DIY builders are not the enemy. They are useful when a business needs a simple temporary presence and can handle the strategy, copy, layout, SEO structure, tracking, and maintenance internally. The difference is that a professional build is planned around trust, service clarity, conversion, and growth.
+                  Already have a website? A basic <Link href="/services/online-booking" className="text-[#8be9ff] underline">online booking setup</Link> with one calendar starts at CAD ${bookingSetupRate}. Budget separately for ongoing work. Website maintenance costs {carePrices.essential}. You can also <Link href="/services/care-plans#monthly-services" className="text-[#8be9ff] underline">compare monthly rates</Link> for local SEO, content updates, Google Ads management, analytics and app support.
                 </p>
               </Reveal>
               <Reveal delay={0.16}>

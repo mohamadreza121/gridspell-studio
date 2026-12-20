@@ -1,3 +1,4 @@
+import { MonthlyServices } from "@/components/services/MonthlyServices";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
@@ -120,10 +121,21 @@ export function HomeExperience() {
             <div className={styles.splitIntro}>
               <h2 id="web-apps-title">Connect the workflow.</h2>
               <p>We build the software behind the screen, from booking and intake to user accounts, databases, and automated follow-ups.</p>
+              <Link href="/services/online-booking" className={styles.textLink}>Try online booking <ArrowUpRight size={16} aria-hidden="true" /></Link>
               <Link href="/services/full-stack-apps" className={styles.textLink}>Explore custom web development <ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
             <HomeBookingDemo />
           </div>
+        </div>
+      </section>
+
+      <section id="monthly-services" className={styles.chapter} data-story-panel aria-labelledby="monthly-title">
+        <div className={styles.wrap}>
+          <div className={styles.chapterIntro}>
+            <div><h2 id="monthly-title">After launch.</h2></div>
+            <p>Pick the monthly services you need. See what we’d work on and how much it would cost.</p>
+          </div>
+          <MonthlyServices compact />
         </div>
       </section>
 

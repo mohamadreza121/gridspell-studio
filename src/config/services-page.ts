@@ -1,4 +1,4 @@
-import { carePrices, packages } from "@/config/packages";
+import { bookingPrice, carePrices, packages } from "@/config/packages";
 import type { Service } from "@/config/services";
 
 const packageById = new Map(packages.map((item) => [item.id, item]));
@@ -36,9 +36,15 @@ export const serviceBuyerGoals = [
   },
   {
     id: "support",
-    label: "Keep an existing site healthy",
-    detail: "You need reliable updates, monitoring, and improvement.",
+    label: "Get monthly support",
+    detail: "Care, content, local SEO, ads, analytics or app support.",
     serviceSlug: "care-plans"
+  },
+  {
+    id: "booking",
+    label: "Let customers book online",
+    detail: "Show open times and sync appointments with your calendar.",
+    serviceSlug: "online-booking"
   }
 ] as const;
 
@@ -74,6 +80,9 @@ export const serviceReadinessItems = [
 ] as const;
 
 export function getServiceCommercialDetails(service: Service) {
+  if (service.slug === "online-booking") {
+    return { price: bookingPrice, timeline: "Confirmed after review", packageName: "Booking setup" };
+  }
   if (service.slug === "care-plans") {
     return {
       price: `From ${carePrices.essential}`,
@@ -82,7 +91,7 @@ export function getServiceCommercialDetails(service: Service) {
     };
   }
 
-  const recommendedPackage = packageById.get(service.packageId);
+  const recommendedPackage = service.packageId && packageById.get(service.packageId);
 
   return {
     price: recommendedPackage?.price ?? "Quoted by scope",
@@ -100,5 +109,8 @@ export function getServiceScopeExclusions(service: Service): readonly string[] {
     ];
   }
 
-  return packageById.get(service.packageId)?.exclusions ?? [];
+  if (service.slug === "online-booking") {
+    return ["Scheduling subscriptions and payment processing fees", "Deposits, multiple calendars and custom integrations are quoted separately"];
+  }
+  return service.packageId ? packageById.get(service.packageId)?.exclusions ?? [] : [];
 }

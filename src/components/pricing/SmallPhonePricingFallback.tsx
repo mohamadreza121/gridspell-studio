@@ -1,3 +1,5 @@
+import { MonthlySection } from "@/components/services/MonthlyServices";
+import { BookingOffer } from "@/components/services/BookingOffer";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 
@@ -20,10 +22,15 @@ export function SmallPhonePricingFallback() {
           Compare realistic starting ranges. Your selected package, estimate, and timeline stay attached to the project brief.
         </p>
 
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[#8be9ff]">
+          <Link href="/services/online-booking" className="py-2">Online booking ↗</Link>
+          <a href="#mobile-monthly-services" className="py-2">Monthly rates ↓</a>
+        </div>
+
         <div className="mt-8 grid grid-cols-2 border border-white/[0.1]">
           <div className="border-r border-white/[0.1] p-4">
             <p className="font-display text-2xl font-semibold tracking-[-0.05em] text-white">04</p>
-            <p className="mt-1 text-[0.54rem] uppercase tracking-[0.17em] text-white/30">starting paths</p>
+            <p className="mt-1 text-[0.54rem] uppercase tracking-[0.17em] text-white/30">build packages</p>
           </div>
           <div className="p-4">
             <p className="font-display text-2xl font-semibold tracking-[-0.05em] text-white">Human</p>
@@ -82,6 +89,9 @@ export function SmallPhonePricingFallback() {
             );
           })}
         </div>
+
+        <BookingOffer />
+        <MonthlySection id="mobile-monthly-services" />
 
         <div className="mt-7 border border-[#8be9ff]/22 bg-[#8be9ff]/[0.035] p-5 [clip-path:polygon(0_0,calc(100%_-_1rem)_0,100%_1rem,100%_100%,1rem_100%,0_calc(100%_-_1rem))]">
           <p className="text-[0.56rem] font-bold uppercase tracking-[0.23em] text-[#8be9ff]">

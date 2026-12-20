@@ -1,3 +1,4 @@
+import { MonthlySection } from "@/components/services/MonthlyServices";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import {
@@ -663,8 +664,8 @@ export function ModernServiceExperience({ service, recommendedPackage, relatedSe
               <Link href={projectHref} className={`${styles.accentGradient} ${styles.accentGlow} inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-black text-[#08090d] transition hover:-translate-y-1`}>
                 {world.ctaLabel} <ArrowUpRight className="h-4 w-4" />
               </Link>
-              <Link href="#scope" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.035] px-6 text-sm font-semibold text-white/68 transition hover:border-white/24 hover:bg-white/[0.075] hover:text-white">
-                See the scope <ArrowRight className="h-4 w-4" />
+              <Link href={isCare ? "#monthly-services" : "#scope"} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.035] px-6 text-sm font-semibold text-white/68 transition hover:border-white/24 hover:bg-white/[0.075] hover:text-white">
+                {isCare ? "Compare monthly services" : "See the scope"} <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
@@ -692,6 +693,8 @@ export function ModernServiceExperience({ service, recommendedPackage, relatedSe
           </div>
         </Container>
       </section>
+
+      {isCare && <Container><MonthlySection /></Container>}
 
       <section className={`${styles.viewReveal} relative border-b border-white/7 py-20 sm:py-28`}>
         <Container className="relative">

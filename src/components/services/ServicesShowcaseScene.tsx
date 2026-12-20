@@ -524,9 +524,7 @@ function DesktopServicesShowcase() {
               </p>
             </div>
 
-            <p className="hidden text-[0.58rem] uppercase tracking-[0.25em] text-white/24 2xl:block">
-              Scroll to transform the system
-            </p>
+            <a href="#monthly-services" className="relative z-10 py-2 text-sm font-semibold text-[#93e6ff]">Monthly services &amp; rates ↓</a>
           </div>
 
           <div className="relative min-h-0 flex-1">
