@@ -78,22 +78,20 @@ export function ServicesExperienceBoundary() {
   const reduceMotion = usePrefersReducedMotion();
   const useDesktopExperience = useMediaQuery("(min-width: 1280px)");
 
-  if (!hydrated) {
-    return (
-      <>
+  if (hydrated && !reduceMotion && useDesktopExperience) {
+    return <ServicesShowcaseScene />;
+  }
+
+  return (
+    <>
+      {!hydrated && (
         <div className="services-experience__desktop-initial">
           <ServicesDesktopLoading />
         </div>
-        <div className="services-experience__static-initial">
-          <ServicesStaticFallback />
-        </div>
-      </>
-    );
-  }
-
-  if (reduceMotion || !useDesktopExperience) {
-    return <ServicesStaticFallback />;
-  }
-
-  return <ServicesShowcaseScene />;
+      )}
+      <div className={hydrated ? undefined : "services-experience__static-initial"}>
+        <ServicesStaticFallback />
+      </div>
+    </>
+  );
 }

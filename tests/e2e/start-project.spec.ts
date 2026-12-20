@@ -57,7 +57,7 @@ test("package context survives the redesigned project brief and submits", async 
   });
 
   await page.goto(
-    "/start-project?package=launch&estimateLow=1800&estimateHigh=3000&timeline=6%E2%80%938%20weeks&addOns=Analytics"
+    "/start-project?package=launch&estimateLow=995&estimateHigh=1695&timeline=6%E2%80%938%20weeks&addOns=Analytics"
   );
 
   await expect(
@@ -69,12 +69,12 @@ test("package context survives the redesigned project brief and submits", async 
   await activateProjectForm(page);
   await expect(page.getByText("Launch package", { exact: true })).toBeVisible();
   await expect(
-    page.getByRole("definition").filter({ hasText: "$1,800–$3,000" })
+    page.getByRole("definition").filter({ hasText: "$995–$1,695" })
   ).toBeVisible();
 
   await expect(page.getByLabel("Selected package")).toHaveValue("launch");
   await expect(page.getByLabel("Estimated investment")).toHaveValue(
-    "Launch website — CAD $1,800–$3,000"
+    "Launch website — CAD $995–$1,695"
   );
   await expect(page.getByLabel("Preferred timeline")).toHaveValue("6–8 weeks");
 
@@ -103,10 +103,10 @@ test("package context survives the redesigned project brief and submits", async 
     company: "Example Studio",
     projectType: "Business website",
     selectedPackage: "launch",
-    budget: "Launch website — CAD $1,800–$3,000",
+    budget: "Launch website — CAD $995–$1,695",
     timeline: "6–8 weeks",
-    estimateLow: "1800",
-    estimateHigh: "3000",
+    estimateLow: "995",
+    estimateHigh: "1695",
     pricingTimeline: "6–8 weeks",
     addOns: "Analytics",
     servicesNeeded: ["Custom design", "Next.js development"]
@@ -136,7 +136,7 @@ test("event demo context is imported, preselected, and sent with the project bri
   await expect(page.getByLabel("What are you building?")).toHaveValue("Landing page");
   await expect(page.getByLabel("Selected package")).toHaveValue("starter");
   await expect(page.getByLabel("Estimated investment")).toHaveValue(
-    "Starter / landing page — CAD $950+"
+    "Starter / landing page — CAD $495–$895"
   );
   await expect(page.getByLabel("Preferred timeline")).toHaveValue("1–2 weeks");
 
@@ -165,7 +165,7 @@ test("event demo context is imported, preselected, and sent with the project bri
     email: "event@example.com",
     projectType: "Landing page",
     selectedPackage: "starter",
-    budget: "Starter / landing page — CAD $950+",
+    budget: "Starter / landing page — CAD $495–$895",
     timeline: "1–2 weeks",
     pricingTimeline: "1–2 weeks",
     addOns: "Project source: Event Launch | Design reference: Signal Live Event"
@@ -195,4 +195,45 @@ test("the account entry points carry the selected project into the portal", asyn
     const link = page.getByRole("link", { name: label, exact: true });
     await expect(link).toHaveAttribute("href", `${pathname}?${new URLSearchParams({ next: destination })}`);
   }
+});
+
+test("pricing cards and account links carry the same CAD estimate", async ({ page }) => {
+  await page.goto("/pricing");
+  const cases = [
+    ["starter", "495", "895", "$495–$895"],
+    ["launch", "995", "1695", "$995–$1,695"],
+    ["growth", "2495", "3995", "$2,495–$3,995"],
+    ["custom", "3995", null, "$3,995+"]
+  ] as const;
+
+  for (const [id, low, high, range] of cases) {
+    await expect(page.getByText(`CAD ${range}`, { exact: true }).filter({ visible: true })).toHaveCount(1);
+    const link = page.locator(`a[href^="/start-project?package=${id}&"]:visible`);
+    const params = new URL(await link.getAttribute("href") ?? "", page.url()).searchParams;
+    expect(params.get("estimateLow")).toBe(low);
+    expect(params.get("estimateHigh")).toBe(high);
+  }
+
+  const custom = page.locator('a[href^="/start-project?package=custom&"]:visible');
+  await page.goto((await custom.getAttribute("href"))!);
+  await activateProjectForm(page);
+  await expect(page.getByLabel("Estimated investment")).toHaveValue("Custom portal / system — CAD $3,995+");
+  for (const label of ["Sign in", "Start in your workspace"]) {
+    const href = await page.getByRole("link", { name: label, exact: true }).getAttribute("href");
+    const next = new URL(href!, page.url()).searchParams.get("next");
+    const params = new URL(next!, page.url()).searchParams;
+    expect(params.get("package")).toBe("custom");
+    expect(params.get("estimateLow")).toBe("3995");
+    expect(params.has("estimateHigh")).toBe(false);
+  }
+});
+
+test("care requests use monthly pricing", async ({ page }) => {
+  await page.goto("/services/care-plans");
+  await expect(page.getByText("From CAD $65/mo", { exact: true })).toBeVisible();
+  const link = page.locator('a[href="/start-project?source=care-plans"]').first();
+  await page.goto((await link.getAttribute("href"))!);
+  await activateProjectForm(page);
+  await expect(page.getByLabel("Estimated investment")).toHaveValue("Website care — from CAD $65/mo");
+  await expect(page.getByLabel("Selected package")).toHaveValue("");
 });

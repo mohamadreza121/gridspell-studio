@@ -1,5 +1,6 @@
 "use client";
 
+import { useInsightMotion } from "./useInsightMotion";
 import { useRef, type ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -19,7 +20,6 @@ import {
 } from "lucide-react";
 import {
   motion,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform
@@ -103,19 +103,11 @@ function Reveal({
   className?: string;
   delay?: number;
 }) {
-  const reduceMotion = useReducedMotion();
+  if (!useInsightMotion()) return <div className={className}>{children}</div>;
 
   return (
     <motion.div
-      initial={
-        reduceMotion
-          ? false
-          : {
-              opacity: 0,
-              y: 34,
-              filter: "blur(10px)"
-            }
-      }
+      initial={{ opacity: 0, y: 34, filter: "blur(10px)" }}
       whileInView={{
         opacity: 1,
         y: 0,
@@ -137,8 +129,65 @@ function Reveal({
   );
 }
 
+const panelClass = "absolute right-[-9rem] top-[7rem] h-[45rem] w-[45rem] max-w-none max-lg:right-[-17rem] max-lg:top-[9rem] max-lg:h-[38rem] max-lg:w-[38rem] max-md:right-[-20rem] max-md:h-[34rem] max-md:w-[34rem] max-sm:right-[-17rem] max-sm:top-[8rem] max-sm:h-[29rem] max-sm:w-[29rem]";
+
+function DecisionPanel() {
+  return (
+    <>
+      <div className="absolute inset-0 rounded-[4rem] border border-white/[0.08] bg-[linear-gradient(145deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012))] lg:shadow-[0_0_150px_rgba(124,92,255,0.16)] lg:backdrop-blur-[2px]" />
+      <div className="absolute inset-8 rounded-[3rem] border border-[#8be9ff]/12" />
+      <div className="absolute left-1/2 top-10 bottom-10 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#8be9ff]/22 to-transparent" />
+
+      <div className="absolute left-12 top-16 rounded-full border border-[#8be9ff]/18 bg-[#8be9ff]/7 px-4 py-2 text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-[#8be9ff]">
+        Template
+      </div>
+      <div className="absolute right-12 top-16 rounded-full border border-[#a99aff]/20 bg-[#7c5cff]/10 px-4 py-2 text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-[#a99aff]">
+        Custom
+      </div>
+
+      <div className="absolute left-12 top-36 grid w-[38%] gap-4">
+        <div className="h-24 rounded-[1.4rem] border border-white/[0.08] bg-white/[0.025]" />
+        <div className="grid grid-cols-2 gap-3">
+          <div className="h-24 rounded-[1.1rem] border border-white/[0.08] bg-white/[0.02]" />
+          <div className="h-24 rounded-[1.1rem] border border-white/[0.08] bg-white/[0.02]" />
+        </div>
+        <div className="h-20 rounded-[1.2rem] border border-[#8be9ff]/16 bg-[#8be9ff]/[0.035]" />
+      </div>
+
+      <div className="absolute right-12 top-36 h-[22rem] w-[38%]">
+        <div className="absolute left-[12%] top-[4%] h-24 w-24 rounded-[1.4rem] border border-[#a99aff]/25 bg-[#7c5cff]/[0.07] shadow-[0_0_55px_rgba(124,92,255,0.16)]" />
+        <div className="absolute right-[4%] top-[30%] h-20 w-20 rounded-full border border-[#8be9ff]/24 bg-[#8be9ff]/[0.06]" />
+        <div className="absolute left-[26%] bottom-[10%] h-28 w-28 rounded-[2rem] border border-white/[0.1] bg-white/[0.025]" />
+        <div className="absolute left-[34%] top-[30%] h-px w-[36%] rotate-[28deg] bg-[#8be9ff]/18" />
+        <div className="absolute right-[27%] top-[49%] h-px w-[40%] -rotate-[38deg] bg-[#a99aff]/18" />
+        <span className="absolute left-[19%] top-[18%] h-2.5 w-2.5 rounded-full bg-[#a99aff] shadow-[0_0_20px_rgba(169,154,255,0.9)]" />
+        <span className="absolute right-[20%] top-[43%] h-2.5 w-2.5 rounded-full bg-[#8be9ff] shadow-[0_0_20px_rgba(139,233,255,0.9)]" />
+        <span className="absolute left-[45%] bottom-[22%] h-2.5 w-2.5 rounded-full bg-white/75 shadow-[0_0_20px_rgba(255,255,255,0.45)]" />
+      </div>
+
+      <div className="absolute bottom-14 left-14 right-14 hidden lg:flex items-center gap-4 text-[0.58rem] font-semibold uppercase tracking-[0.2em] text-white/34">
+        <span>Fast start</span>
+        <span className="h-px flex-1 bg-gradient-to-r from-[#8be9ff]/35 via-white/[0.08] to-[#7c5cff]/35" />
+        <span>Ownable system</span>
+      </div>
+    </>
+  );
+}
+
 function DecisionObject() {
-  const reduceMotion = useReducedMotion();
+  if (useInsightMotion()) return <AnimatedDecisionObject />;
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-svh overflow-hidden bg-[radial-gradient(circle_at_right,rgba(124,92,255,0.12),transparent_70%)]">
+      <div className="page-grid absolute inset-0 opacity-30" />
+      <div className={`${panelClass} -rotate-[8deg]`}>
+        <DecisionPanel />
+      </div>
+    </div>
+  );
+}
+
+function AnimatedDecisionObject() {
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 110,
@@ -156,7 +205,7 @@ function DecisionObject() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       style={{
-        y: reduceMotion ? 0 : y
+        y
       }}
     >
       <div className="absolute inset-0 bg-[#07080c]" />
@@ -165,57 +214,56 @@ function DecisionObject() {
       <div className="absolute right-[-16rem] top-[8rem] h-[38rem] w-[38rem] rounded-full bg-[#7c5cff]/10 blur-[160px]" />
 
       <motion.div
-        className="absolute right-[-9rem] top-[7rem] h-[45rem] w-[45rem] max-w-none max-lg:right-[-17rem] max-lg:top-[9rem] max-lg:h-[38rem] max-lg:w-[38rem] max-md:right-[-20rem] max-md:h-[34rem] max-md:w-[34rem] max-sm:right-[-17rem] max-sm:top-[8rem] max-sm:h-[29rem] max-sm:w-[29rem]"
+        className={panelClass}
         style={{
-          x: reduceMotion ? 0 : x,
-          rotate: reduceMotion ? 0 : rotate,
-          scale: reduceMotion ? 1 : scale
+          x,
+          rotate,
+          scale
         }}
       >
-        <div className="absolute inset-0 rounded-[4rem] border border-white/[0.08] bg-[linear-gradient(145deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012))] shadow-[0_0_150px_rgba(124,92,255,0.16)] backdrop-blur-[2px]" />
-        <div className="absolute inset-8 rounded-[3rem] border border-[#8be9ff]/12" />
-        <div className="absolute left-1/2 top-10 bottom-10 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#8be9ff]/22 to-transparent" />
-
-        <div className="absolute left-12 top-16 rounded-full border border-[#8be9ff]/18 bg-[#8be9ff]/7 px-4 py-2 text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-[#8be9ff]">
-          Template
-        </div>
-        <div className="absolute right-12 top-16 rounded-full border border-[#a99aff]/20 bg-[#7c5cff]/10 px-4 py-2 text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-[#a99aff]">
-          Custom
-        </div>
-
-        <div className="absolute left-12 top-36 grid w-[38%] gap-4">
-          <div className="h-24 rounded-[1.4rem] border border-white/[0.08] bg-white/[0.025]" />
-          <div className="grid grid-cols-2 gap-3">
-            <div className="h-24 rounded-[1.1rem] border border-white/[0.08] bg-white/[0.02]" />
-            <div className="h-24 rounded-[1.1rem] border border-white/[0.08] bg-white/[0.02]" />
-          </div>
-          <div className="h-20 rounded-[1.2rem] border border-[#8be9ff]/16 bg-[#8be9ff]/[0.035]" />
-        </div>
-
-        <div className="absolute right-12 top-36 h-[22rem] w-[38%]">
-          <div className="absolute left-[12%] top-[4%] h-24 w-24 rounded-[1.4rem] border border-[#a99aff]/25 bg-[#7c5cff]/[0.07] shadow-[0_0_55px_rgba(124,92,255,0.16)]" />
-          <div className="absolute right-[4%] top-[30%] h-20 w-20 rounded-full border border-[#8be9ff]/24 bg-[#8be9ff]/[0.06]" />
-          <div className="absolute left-[26%] bottom-[10%] h-28 w-28 rounded-[2rem] border border-white/[0.1] bg-white/[0.025]" />
-          <div className="absolute left-[34%] top-[30%] h-px w-[36%] rotate-[28deg] bg-[#8be9ff]/18" />
-          <div className="absolute right-[27%] top-[49%] h-px w-[40%] -rotate-[38deg] bg-[#a99aff]/18" />
-          <span className="absolute left-[19%] top-[18%] h-2.5 w-2.5 rounded-full bg-[#a99aff] shadow-[0_0_20px_rgba(169,154,255,0.9)]" />
-          <span className="absolute right-[20%] top-[43%] h-2.5 w-2.5 rounded-full bg-[#8be9ff] shadow-[0_0_20px_rgba(139,233,255,0.9)]" />
-          <span className="absolute left-[45%] bottom-[22%] h-2.5 w-2.5 rounded-full bg-white/75 shadow-[0_0_20px_rgba(255,255,255,0.45)]" />
-        </div>
-
-        <div className="absolute bottom-14 left-14 right-14 flex items-center gap-4 text-[0.58rem] font-semibold uppercase tracking-[0.2em] text-white/34">
-          <span>Fast start</span>
-          <span className="h-px flex-1 bg-gradient-to-r from-[#8be9ff]/35 via-white/[0.08] to-[#7c5cff]/35" />
-          <span>Ownable system</span>
-        </div>
+        <DecisionPanel />
       </motion.div>
     </motion.div>
   );
 }
 
+function Waves() {
+  return (
+    <>
+      <path
+        d="M0 94 C160 28 314 154 520 86 C742 12 888 148 1096 82 C1248 34 1362 54 1440 22"
+        fill="none"
+        stroke="rgba(139,233,255,0.38)"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M0 122 C210 52 340 166 575 112 C790 62 928 158 1140 108 C1280 76 1374 76 1440 56"
+        fill="none"
+        stroke="rgba(169,154,255,0.28)"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M0 70 C235 6 385 122 608 72 C820 24 984 116 1180 72 C1320 40 1390 42 1440 36"
+        fill="none"
+        stroke="rgba(255,255,255,0.13)"
+        strokeWidth="1"
+      />
+    </>
+  );
+}
+
 function WarpDivider({ solid = false }: { solid?: boolean }) {
+  if (useInsightMotion()) return <AnimatedWarpDivider solid={solid} />;
+
+  return (
+    <svg aria-hidden="true" viewBox="0 0 1440 180" preserveAspectRatio="none" className="block h-16 w-full bg-[radial-gradient(ellipse,rgba(124,92,255,0.13),transparent_70%)]">
+      <Waves />
+    </svg>
+  );
+}
+
+function AnimatedWarpDivider({ solid }: { solid: boolean }) {
   const dividerRef = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: dividerRef,
     offset: ["start 92%", "end 8%"]
@@ -241,14 +289,14 @@ function WarpDivider({ solid = false }: { solid?: boolean }) {
         className={
           solid
             ? "absolute -left-24 -right-24 top-1/2 h-36 origin-center bg-[#0b0d13] shadow-[0_-45px_130px_rgba(124,92,255,0.12),0_45px_130px_rgba(41,214,255,0.1)]"
-            : "absolute -left-24 -right-24 top-1/2 h-36 origin-center border-y border-white/[0.07] bg-[#07080c]/35 shadow-[0_-40px_120px_rgba(41,214,255,0.1),0_40px_120px_rgba(124,92,255,0.1)] backdrop-blur-[2px]"
+            : "absolute -left-24 -right-24 top-1/2 h-36 origin-center border-y border-white/[0.07] bg-[#07080c]/35 shadow-[0_-40px_120px_rgba(41,214,255,0.1),0_40px_120px_rgba(124,92,255,0.1)] lg:backdrop-blur-[2px]"
         }
         style={{
-          y: reduceMotion ? 0 : y,
-          skewY: reduceMotion ? 0 : skewY,
-          rotate: reduceMotion ? 0 : rotate,
-          scaleX: reduceMotion ? 1 : scaleX,
-          scaleY: reduceMotion ? 1 : scaleY,
+          y,
+          skewY,
+          rotate,
+          scaleX,
+          scaleY,
           clipPath:
             "polygon(0 30%, 12% 18%, 29% 34%, 44% 18%, 62% 34%, 79% 16%, 100% 30%, 100% 70%, 84% 84%, 65% 66%, 48% 84%, 30% 67%, 12% 84%, 0 70%)"
         }}
@@ -257,9 +305,9 @@ function WarpDivider({ solid = false }: { solid?: boolean }) {
       <motion.div
         className="absolute left-1/2 top-1/2 h-40 w-[120vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(139,233,255,0.16),rgba(124,92,255,0.1)_36%,transparent_68%)] blur-2xl"
         style={{
-          y: reduceMotion ? 0 : counterY,
-          opacity: reduceMotion ? 0.55 : glowOpacity,
-          scaleX: reduceMotion ? 1 : scaleX
+          y: counterY,
+          opacity: glowOpacity,
+          scaleX
         }}
       />
 
@@ -269,35 +317,18 @@ function WarpDivider({ solid = false }: { solid?: boolean }) {
         preserveAspectRatio="none"
         className="absolute inset-x-0 top-1/2 h-40 -translate-y-1/2 opacity-95"
         style={{
-          y: reduceMotion ? 0 : waveY,
-          scaleX: reduceMotion ? 1 : scaleX
+          y: waveY,
+          scaleX
         }}
       >
-        <path
-          d="M0 94 C160 28 314 154 520 86 C742 12 888 148 1096 82 C1248 34 1362 54 1440 22"
-          fill="none"
-          stroke="rgba(139,233,255,0.38)"
-          strokeWidth="1.5"
-        />
-        <path
-          d="M0 122 C210 52 340 166 575 112 C790 62 928 158 1140 108 C1280 76 1374 76 1440 56"
-          fill="none"
-          stroke="rgba(169,154,255,0.28)"
-          strokeWidth="1.5"
-        />
-        <path
-          d="M0 70 C235 6 385 122 608 72 C820 24 984 116 1180 72 C1320 40 1390 42 1440 36"
-          fill="none"
-          stroke="rgba(255,255,255,0.13)"
-          strokeWidth="1"
-        />
+        <Waves />
       </motion.svg>
 
       <motion.div
         className="absolute inset-x-0 top-1/2 h-px bg-gradient-to-r from-transparent via-[#8be9ff]/60 to-transparent"
         style={{
-          y: reduceMotion ? 0 : counterY,
-          opacity: reduceMotion ? 0.65 : glowOpacity
+          y: counterY,
+          opacity: glowOpacity
         }}
       />
     </div>
@@ -326,7 +357,7 @@ function CutCard({
 
 export function TemplateVsCustomArticle() {
   return (
-    <main className="relative overflow-hidden bg-[#07080c] text-white">
+    <main className="relative overflow-x-clip bg-[#07080c] text-white">
       <DecisionObject />
 
       <section className="relative z-10 min-h-svh bg-transparent pb-20 pt-32 sm:pt-40">
@@ -350,7 +381,7 @@ export function TemplateVsCustomArticle() {
                 A clear guide for business owners choosing between a fast template setup and a custom website built for branding, SEO, leads, integrations, and long-term growth.
               </p>
               <div className="mt-8 flex flex-wrap gap-3 text-xs text-white/38">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.025] px-4 py-2.5 backdrop-blur-md">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.025] px-4 py-2.5 lg:backdrop-blur-md">
                   <Clock3 className="h-3.5 w-3.5 text-[#8be9ff]" />
                   10 min read
                 </span>
@@ -365,7 +396,7 @@ export function TemplateVsCustomArticle() {
 
       <WarpDivider solid />
 
-      <section className="relative z-10 border-y border-white/[0.07] bg-[#0b0d13]/94 py-24 backdrop-blur-xl sm:py-32">
+      <section className="relative z-10 border-y border-white/[0.07] bg-[#0b0d13]/94 py-24 lg:backdrop-blur-xl sm:py-32">
         <Container>
           <div className="grid gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
             <Reveal>
@@ -443,7 +474,7 @@ export function TemplateVsCustomArticle() {
 
       <WarpDivider solid />
 
-      <section className="relative z-10 border-y border-white/[0.07] bg-[#0b0d13]/94 py-24 backdrop-blur-xl sm:py-32">
+      <section className="relative z-10 border-y border-white/[0.07] bg-[#0b0d13]/94 py-24 lg:backdrop-blur-xl sm:py-32">
         <Container>
           <Reveal className="max-w-4xl">
             <p className="text-[0.64rem] font-semibold uppercase tracking-[0.34em] text-[#8be9ff]">Comparison</p>
@@ -503,7 +534,7 @@ export function TemplateVsCustomArticle() {
 
       <WarpDivider solid />
 
-      <section className="relative z-10 border-y border-white/[0.07] bg-[#0b0d13]/94 py-24 backdrop-blur-xl sm:py-32">
+      <section className="relative z-10 border-y border-white/[0.07] bg-[#0b0d13]/94 py-24 lg:backdrop-blur-xl sm:py-32">
         <Container>
           <div className="grid gap-12 lg:grid-cols-2">
             <Reveal>
@@ -570,7 +601,7 @@ export function TemplateVsCustomArticle() {
 
       <WarpDivider solid />
 
-      <section className="relative z-10 border-y border-white/[0.07] bg-[#0b0d13]/94 py-24 backdrop-blur-xl sm:py-32">
+      <section className="relative z-10 border-y border-white/[0.07] bg-[#0b0d13]/94 py-24 lg:backdrop-blur-xl sm:py-32">
         <Container>
           <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
             <Reveal>
@@ -603,7 +634,7 @@ export function TemplateVsCustomArticle() {
       <section className="relative z-10 bg-transparent py-24 sm:py-32">
         <Container>
           <Reveal>
-            <div className="relative overflow-hidden border border-[#8be9ff]/18 bg-[linear-gradient(145deg,rgba(124,92,255,0.13),rgba(41,214,255,0.04))] p-8 text-center backdrop-blur-md sm:p-12 lg:p-16" style={{ clipPath: "polygon(0 0, calc(100% - 3rem) 0, 100% 3rem, 100% 100%, 3rem 100%, 0 calc(100% - 3rem))" }}>
+            <div className="relative overflow-hidden border border-[#8be9ff]/18 bg-[linear-gradient(145deg,rgba(124,92,255,0.13),rgba(41,214,255,0.04))] p-8 text-center lg:backdrop-blur-md sm:p-12 lg:p-16" style={{ clipPath: "polygon(0 0, calc(100% - 3rem) 0, 100% 3rem, 100% 100%, 3rem 100%, 0 calc(100% - 3rem))" }}>
               <div className="absolute left-1/2 top-0 h-px w-3/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#8be9ff]/60 to-transparent" />
               <Sparkles className="mx-auto h-7 w-7 text-[#8be9ff]" />
               <p className="mt-7 text-[0.62rem] font-semibold uppercase tracking-[0.32em] text-[#8be9ff]">Apply this to your project</p>

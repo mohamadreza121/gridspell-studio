@@ -35,6 +35,8 @@ import {
 import { ActionLink, actionControlClassName } from "@/components/ui/ActionControl";
 import { Container } from "@/components/ui/Container";
 import {
+  addOnPrices,
+  monthlyCareRates,
   packages,
   type PricingPackage,
   type PricingPackageId
@@ -52,7 +54,6 @@ type AddOn = {
   name: string;
   description: string;
   price: number;
-  priceLabel: string;
   weeks: number;
   icon: IconComponent;
 };
@@ -62,8 +63,7 @@ const addOns: readonly AddOn[] = [
     id: "additional-page",
     name: "Additional page",
     description: "A new strategic page using the approved design system.",
-    price: 200,
-    priceLabel: "From $200",
+    price: addOnPrices["additional-page"],
     weeks: 0,
     icon: LayoutTemplate
   },
@@ -71,8 +71,7 @@ const addOns: readonly AddOn[] = [
     id: "copywriting",
     name: "Conversion copywriting",
     description: "Structured website copy shaped around clarity and action.",
-    price: 650,
-    priceLabel: "From $650",
+    price: addOnPrices["copywriting"],
     weeks: 1,
     icon: FilePenLine
   },
@@ -80,8 +79,7 @@ const addOns: readonly AddOn[] = [
     id: "reviews",
     name: "Google reviews integration",
     description: "A branded review feed with reliable fallback content.",
-    price: 250,
-    priceLabel: "From $250",
+    price: addOnPrices["reviews"],
     weeks: 0,
     icon: BadgeCheck
   },
@@ -89,8 +87,7 @@ const addOns: readonly AddOn[] = [
     id: "multilingual",
     name: "Multilingual setup",
     description: "Language routing and reusable translated page structure.",
-    price: 450,
-    priceLabel: "From $450",
+    price: addOnPrices["multilingual"],
     weeks: 1,
     icon: Languages
   },
@@ -98,8 +95,7 @@ const addOns: readonly AddOn[] = [
     id: "motion",
     name: "Advanced motion direction",
     description: "A more cinematic interaction system beyond core transitions.",
-    price: 500,
-    priceLabel: "From $500",
+    price: addOnPrices["motion"],
     weeks: 1,
     icon: Sparkles
   },
@@ -107,8 +103,7 @@ const addOns: readonly AddOn[] = [
     id: "brand-refinement",
     name: "Brand refinement",
     description: "A focused visual polish for typography, colour, and digital usage.",
-    price: 450,
-    priceLabel: "From $450",
+    price: addOnPrices["brand-refinement"],
     weeks: 1,
     icon: WandSparkles
   }
@@ -117,7 +112,7 @@ const addOns: readonly AddOn[] = [
 const carePlans = [
   {
     name: "Essential Care",
-    monthlyPrice: 99,
+    monthlyPrice: monthlyCareRates.essential,
     summary: "Reliable maintenance for a focused business website.",
     features: [
       "Software and dependency updates",
@@ -129,7 +124,7 @@ const carePlans = [
   },
   {
     name: "Growth Care",
-    monthlyPrice: 199,
+    monthlyPrice: monthlyCareRates.growth,
     summary: "Ongoing improvement for a website actively generating leads.",
     features: [
       "Everything in Essential Care",
@@ -141,7 +136,7 @@ const carePlans = [
   },
   {
     name: "Custom Care",
-    monthlyPrice: 399,
+    monthlyPrice: monthlyCareRates.custom,
     summary: "A flexible development partnership for evolving platforms.",
     features: [
       "Ongoing feature development",
@@ -211,49 +206,49 @@ function getScopeAdjustment(
 
   if (packageId === "launch") {
     if (pages === "6-10") {
-      price += 1000;
+      price += 650;
       weeks += 2;
     }
     if (pages === "10+") {
-      price += 2500;
+      price += 1625;
       weeks += 4;
     }
-    if (cms) price += 500;
-    if (integration === "booking") price += 350;
+    if (cms) price += 325;
+    if (integration === "booking") price += 225;
     if (integration === "crm") {
-      price += 900;
+      price += 575;
       weeks += 1;
     }
     if (custom === "moderate") {
-      price += 1200;
+      price += 775;
       weeks += 2;
     }
     if (custom === "advanced") {
-      price += 2500;
+      price += 1625;
       weeks += 4;
     }
   }
 
   if (packageId === "growth") {
     if (pages === "10+") {
-      price += 1900;
+      price += 1225;
       weeks += 3;
     }
-    if (integration === "crm") price += 500;
+    if (integration === "crm") price += 325;
     if (custom === "moderate") {
-      price += 1000;
+      price += 650;
       weeks += 2;
     }
     if (custom === "advanced") {
-      price += 2500;
+      price += 1625;
       weeks += 4;
     }
   }
 
   if (packageId === "custom") {
-    if (integration === "crm") price += 500;
+    if (integration === "crm") price += 325;
     if (custom === "advanced") {
-      price += 1500;
+      price += 975;
       weeks += 2;
     }
   }
@@ -664,7 +659,7 @@ export function PricingExperience() {
   );
   const estimateLow = activePackage.startingPrice + scopeAdjustment.price + addOnTotal;
   const estimateHigh =
-    estimateLow + Math.max(700, Math.round((estimateLow * 0.15) / 50) * 50);
+    (activePackage.estimateHigh ?? Math.round(activePackage.startingPrice * 1.15)) + scopeAdjustment.price + addOnTotal;
   const [baseLowWeeks, baseHighWeeks] = getBaseTimeline(activePackage.id);
   const timelineLow = baseLowWeeks + scopeAdjustment.weeks + addOnWeeks;
   const timelineHigh = baseHighWeeks + scopeAdjustment.weeks + addOnWeeks;
@@ -1320,7 +1315,7 @@ export function PricingExperience() {
                       {item.name}
                     </h3>
                     <p className="mt-3 text-sm leading-7 text-white/38">{item.description}</p>
-                    <p className="mt-auto pt-6 text-xs font-semibold text-[#8be9ff]">{item.priceLabel}</p>
+                    <p className="mt-auto pt-6 text-xs font-semibold text-[#8be9ff]">From {formatCurrency(item.price)}</p>
                   </motion.button>
                 </Reveal>
               );

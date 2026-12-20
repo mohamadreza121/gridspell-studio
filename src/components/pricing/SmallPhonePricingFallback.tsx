@@ -2,28 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
-import { packages } from "@/config/packages";
-
-const formatter = new Intl.NumberFormat("en-CA", {
-  style: "currency",
-  currency: "CAD",
-  maximumFractionDigits: 0
-});
-
-function highRange(startingPrice: number) {
-  return startingPrice + Math.max(700, Math.round((startingPrice * 0.15) / 50) * 50);
-}
-
-function startProjectHref(item: (typeof packages)[number], high: number) {
-  const params = new URLSearchParams({
-    package: item.id,
-    estimateLow: String(item.startingPrice),
-    estimateHigh: String(high),
-    timeline: item.timeline
-  });
-
-  return `/start-project?${params.toString()}`;
-}
+import { packages, startProjectHref } from "@/config/packages";
 
 export function SmallPhonePricingFallback() {
   return (
@@ -54,7 +33,6 @@ export function SmallPhonePricingFallback() {
 
         <div className="mt-10 grid gap-4">
           {packages.map((item, index) => {
-            const high = highRange(item.startingPrice);
 
             return (
               <article
@@ -76,8 +54,8 @@ export function SmallPhonePricingFallback() {
                   <p className="text-[0.54rem] font-bold uppercase tracking-[0.19em] text-white/28">
                     Planning range
                   </p>
-                  <p className="mt-3 font-display text-3xl font-semibold tracking-[-0.065em] text-white">
-                    {formatter.format(item.startingPrice)}–{formatter.format(high)}
+                  <p className="mt-3 font-display text-[clamp(1.25rem,6.6vw,1.875rem)] font-semibold tracking-[-0.065em] text-white">
+                    CAD {item.range}
                   </p>
                   <p className="mt-2 text-sm text-[#8be9ff]">{item.timeline}</p>
                 </div>
@@ -94,7 +72,7 @@ export function SmallPhonePricingFallback() {
                 </ul>
 
                 <Link prefetch={false}
-                  href={startProjectHref(item, high)}
+                  href={startProjectHref(item)}
                   className="mt-7 flex min-h-12 items-center justify-between border-t border-[#8be9ff]/35 pt-5 text-sm font-semibold text-white"
                 >
                   Start with {item.name}

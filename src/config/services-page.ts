@@ -1,4 +1,4 @@
-import { packages } from "@/config/packages";
+import { carePrices, packages } from "@/config/packages";
 import type { Service } from "@/config/services";
 
 const packageById = new Map(packages.map((item) => [item.id, item]));
@@ -76,7 +76,7 @@ export const serviceReadinessItems = [
 export function getServiceCommercialDetails(service: Service) {
   if (service.slug === "care-plans") {
     return {
-      price: "Monthly scope after a site audit",
+      price: `From ${carePrices.essential}`,
       timeline: "Ongoing support",
       packageName: "Care plan"
     };

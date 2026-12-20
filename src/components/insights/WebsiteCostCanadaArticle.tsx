@@ -20,14 +20,15 @@ import {
   useTransform
 } from "motion/react";
 
+import { packagePrices } from "@/config/packages";
 import { Container } from "@/components/ui/Container";
 
 const costBands = [
   ["DIY builder", "$200–$1,500/yr", "Cheap platform fee, but strategy, copy, SEO, layout, and testing stay on the owner."],
-  ["Template setup", "$750–$2,500", "Useful for a simple presence when the business does not need custom structure."],
-  ["Professional site", "$1,800–$5,000", "Best starting range for a polished small business website with trust and lead flow."],
-  ["Custom service site", "$4,500–$10,000", "Separate service pages, stronger copy, conversion strategy, SEO structure, and integrations."],
-  ["Portal or web app", "$7,500–$30,000+", "Software scope: logins, dashboards, data, permissions, workflows, and connected systems."]
+  ["Starter page", packagePrices.starter.range, "A focused landing page for one offer and one clear next step."],
+  ["Professional site", packagePrices.launch.range, "Best starting range for a polished small business website with trust and lead flow."],
+  ["Custom service site", packagePrices.growth.range, "Separate service pages, stronger copy, conversion strategy, SEO structure, and integrations."],
+  ["Portal or web app", packagePrices.custom.range, "Software scope: logins, dashboards, data, permissions, workflows, and connected systems."]
 ] as const;
 
 const routes = [
@@ -46,16 +47,16 @@ const scopeDrivers = [
 ] as const;
 
 const budgetGuides = [
-  ["Under $1,000", "Use a DIY builder or a very simple setup if the goal is only to get online."],
-  ["$1,800–$3,000", "Plan for a focused launch website or a clean 3–5 page business presence."],
-  ["$4,500–$7,500", "Budget for stronger service pages, copy, proof, tracking, and conversion structure."],
-  ["$7,500+", "Expect custom systems, portals, ecommerce, dashboards, integrations, or deeper strategic work."]
+  [packagePrices.starter.range, "Start with a single page for a campaign, a local service, or a new offer."],
+  [packagePrices.launch.range, "Plan for a focused launch website or a clean 3–5 page business presence."],
+  [packagePrices.growth.range, "Budget for stronger service pages, copy, proof, tracking, and conversion structure."],
+  [packagePrices.custom.range, "Expect custom systems, portals, ecommerce, dashboards, integrations, or deeper strategic work."]
 ] as const;
 
 const faqs = [
-  ["How much does a basic website cost in Canada?", "A basic DIY website can cost a few hundred dollars per year in platform fees. A professionally built starter website usually begins closer to $1,800–$3,000."],
+  ["How much does a basic website cost in Canada?", `DIY builders charge ongoing platform fees. At GridSpell, a single landing page typically costs CAD ${packagePrices.starter.range}.`],
   ["Is Wix or Squarespace bad for business?", "No. They can be useful for a simple temporary presence. They become limiting when the business needs custom service structure, better trust, tracking, SEO, or integrations."],
-  ["What should most small businesses budget?", "Most small businesses should plan around $1,800–$5,000 for a professional site, or $4,500+ when the website needs stronger service pages and conversion strategy."],
+  ["What should most small businesses budget?", `At GridSpell, a focused business site typically costs CAD ${packagePrices.launch.range}. Plan for CAD ${packagePrices.growth.range} if you need more service pages, tracking, and integrations.`],
   ["What costs extra after launch?", "Common extras include hosting, domain renewal, care plans, new pages, SEO campaigns, ad tracking, integrations, ecommerce apps, and ongoing improvements."]
 ] as const;
 
@@ -302,7 +303,7 @@ export function WebsiteCostCanadaArticle() {
             <div className="grid gap-7 text-lg leading-9 text-white/52">
               <Reveal>
                 <p>
-                  A professional website in Canada usually costs $1,800–$5,000 for a focused small business site, $4,500–$10,000 for a stronger custom service website, and $7,500–$30,000+ for ecommerce, portals, dashboards, or full-stack systems.
+                  GridSpell’s planning ranges in Canadian dollars start with {packagePrices.starter.range} for one landing page. A small business site typically costs {packagePrices.launch.range}, while a larger service site runs {packagePrices.growth.range}. We quote portals and web apps individually, starting at {packagePrices.custom.range}.
                 </p>
               </Reveal>
               <Reveal delay={0.08}>

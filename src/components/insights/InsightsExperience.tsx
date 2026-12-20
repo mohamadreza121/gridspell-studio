@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import Image from "next/image";
+import { useInsightMotion } from "./useInsightMotion";
+import { useRef, type RefObject } from "react";
 import {
   motion,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform
@@ -261,7 +262,7 @@ function FeaturedArticle({
 }: {
   article: InsightArticle;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = !useInsightMotion();
 
   return (
     <motion.article
@@ -274,7 +275,7 @@ function FeaturedArticle({
               scale: 0.975
             }
       }
-      whileInView={{
+      whileInView={reduceMotion ? undefined : {
         opacity: 1,
         y: 0,
         scale: 1
@@ -291,17 +292,28 @@ function FeaturedArticle({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-[#7c5cff]/14 blur-[130px]"
+        className="pointer-events-none absolute -right-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-[#7c5cff]/14 hidden blur-[130px] lg:block"
       />
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-56 left-[25%] h-[30rem] w-[30rem] rounded-full bg-[#29d6ff]/8 blur-[130px]"
+        className="pointer-events-none absolute -bottom-56 left-[25%] h-[30rem] w-[30rem] rounded-full bg-[#29d6ff]/8 hidden blur-[130px] lg:block"
       />
 
       <div className="relative grid min-h-[620px] lg:grid-cols-[0.88fr_1.12fr]">
         <div className="flex items-center border-b border-white/[0.08] p-7 sm:p-10 lg:border-b-0 lg:border-r lg:p-12">
-          <InsightGlyph />
+          {reduceMotion ? (
+            <Image
+              src={`/images/insights/still/${article.slug}.webp`}
+              alt=""
+              unoptimized
+              width={720}
+              height={720}
+              className="relative mx-auto aspect-square w-full max-w-[520px]"
+            />
+          ) : (
+            <InsightGlyph />
+          )}
         </div>
 
         <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-12 xl:p-16">
@@ -339,6 +351,7 @@ function FeaturedArticle({
           </div>
 
           <Link
+            prefetch={reduceMotion ? false : null}
             href={`/insights/${article.slug}`}
             className="group mt-9 inline-flex min-h-13 w-fit items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#08090d] transition duration-300 hover:-translate-y-0.5"
           >
@@ -359,7 +372,7 @@ function ArticleRow({
   article: InsightArticle;
   index: number;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = !useInsightMotion();
   const accent = accentStyles[article.accent];
 
   return (
@@ -372,7 +385,7 @@ function ArticleRow({
               y: 75
             }
       }
-      whileInView={{
+      whileInView={reduceMotion ? undefined : {
         opacity: 1,
         y: 0
       }}
@@ -393,12 +406,13 @@ function ArticleRow({
       <div
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute right-[8%] top-1/2 h-72 w-72 -translate-y-1/2 rounded-full opacity-0 blur-[110px] transition-opacity duration-700 group-hover:opacity-100",
+          "pointer-events-none absolute right-[8%] top-1/2 h-72 w-72 -translate-y-1/2 rounded-full opacity-0 hidden blur-[110px] lg:block transition-opacity duration-700 group-hover:opacity-100",
           accent.glow
         )}
       />
 
       <Link
+        prefetch={reduceMotion ? false : null}
         href={`/insights/${article.slug}`}
         className="relative grid gap-8 py-10 sm:py-12 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)_3rem] lg:items-stretch lg:gap-12 lg:py-16"
       >
@@ -426,7 +440,18 @@ function ArticleRow({
             </span>
           </div>
 
-          <DeferredInsightRowVisual article={article} />
+          {reduceMotion ? (
+            <Image
+              src={`/images/insights/still/${article.slug}.webp`}
+              alt=""
+              unoptimized
+              width={720}
+              height={504}
+              className="h-[260px] w-full object-contain sm:h-[300px] lg:h-[330px]"
+            />
+          ) : (
+            <DeferredInsightRowVisual article={article} />
+          )}
 
           <div
             aria-hidden="true"
@@ -468,7 +493,7 @@ function ArticleRow({
 
 export function InsightsExperience() {
   const pageRef = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = !useInsightMotion();
 
   const featuredArticle =
     insightArticles.find((article) => article.featured) ??
@@ -478,63 +503,22 @@ export function InsightsExperience() {
     (article) => article.slug !== featuredArticle.slug
   );
 
-  const { scrollYProgress } = useScroll({
-    target: pageRef,
-    offset: [
-      "start start",
-      "end end"
-    ]
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 130,
-    damping: 34,
-    mass: 0.28,
-    restDelta: 0.0005
-  });
-
-  const backgroundY = useTransform(
-    smoothProgress,
-    [0, 1],
-    ["0%", "-9%"]
-  );
-
   return (
     <div
       ref={pageRef}
-      className="relative overflow-hidden bg-transparent"
+      className="relative overflow-x-clip bg-transparent"
     >
-      <motion.div
-        aria-hidden="true"
-        className="page-grid pointer-events-none absolute inset-0 opacity-35"
-        style={{
-          y: reduceMotion ? 0 : backgroundY
-        }}
-      />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-[6%] top-[4%] h-[44rem] w-[44rem] rounded-full bg-[#7c5cff]/8 blur-[170px]"
-      />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-[-14rem] top-[30%] h-[42rem] w-[42rem] rounded-full bg-[#29d6ff]/6 blur-[170px]"
-      />
-
-      <motion.div
-        aria-hidden="true"
-        className="fixed bottom-0 left-0 top-0 z-40 hidden w-px origin-top bg-gradient-to-b from-[#7c5cff] via-[#8be9ff] to-[#29d6ff] xl:block"
-        style={{
-          scaleY: smoothProgress
-        }}
-      />
+      {reduceMotion ? (
+        <div aria-hidden="true" className="page-grid pointer-events-none absolute inset-0 opacity-35" />
+      ) : (
+        <AnimatedBackdrop pageRef={pageRef} />
+      )}
 
       <main className="relative">
         <section className="min-h-svh pt-27">
           <Container className="flex min-h-[calc(100svh-7rem)] flex-col justify-center py-16">
             <h1
-              className="max-w-[12ch] text-balance font-display text-[clamp(4.4rem,9vw,10.5rem)] font-semibold leading-[0.78] tracking-[-0.082em] text-white"
+              className="max-w-[12ch] text-balance font-display text-[clamp(min(17vw,4.4rem),9vw,10.5rem)] font-semibold leading-[0.78] tracking-[-0.082em] text-white"
             >
               Practical thinking for better digital decisions.
             </h1>
@@ -594,7 +578,7 @@ export function InsightsExperience() {
                         y: 35
                       }
                 }
-                whileInView={{
+                whileInView={reduceMotion ? undefined : {
                   opacity: 1,
                   y: 0
                 }}
@@ -641,7 +625,7 @@ export function InsightsExperience() {
                       scale: 0.98
                     }
               }
-              whileInView={{
+              whileInView={reduceMotion ? undefined : {
                 opacity: 1,
                 y: 0,
                 scale: 1
@@ -658,7 +642,7 @@ export function InsightsExperience() {
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-[#7c5cff]/14 blur-[100px]"
+                className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-[#7c5cff]/14 hidden blur-[100px] lg:block"
               />
 
               <div className="relative grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
@@ -678,6 +662,7 @@ export function InsightsExperience() {
                   </p>
 
                   <Link
+                    prefetch={reduceMotion ? false : null}
                     href="/start-project"
                     className="group mt-7 inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#08090d] transition duration-300 hover:-translate-y-0.5"
                   >
@@ -692,5 +677,58 @@ export function InsightsExperience() {
         </section>
       </main>
     </div>
+  );
+}
+
+function AnimatedBackdrop({ pageRef }: { pageRef: RefObject<HTMLDivElement | null> }) {
+  const { scrollYProgress } = useScroll({
+    target: pageRef,
+    offset: [
+      "start start",
+      "end end"
+    ]
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 130,
+    damping: 34,
+    mass: 0.28,
+    restDelta: 0.0005
+  });
+
+  const backgroundY = useTransform(
+    smoothProgress,
+    [0, 1],
+    ["0%", "-9%"]
+  );
+
+  return (
+    <>
+      <motion.div
+        aria-hidden="true"
+        className="page-grid pointer-events-none absolute inset-0 opacity-35"
+        style={{
+          y: backgroundY
+        }}
+      />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-[6%] top-[4%] h-[44rem] w-[44rem] rounded-full bg-[#7c5cff]/8 blur-[170px]"
+      />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[-14rem] top-[30%] h-[42rem] w-[42rem] rounded-full bg-[#29d6ff]/6 blur-[170px]"
+      />
+
+      <motion.div
+        aria-hidden="true"
+        className="fixed bottom-0 left-0 top-0 z-40 hidden w-px origin-top bg-gradient-to-b from-[#7c5cff] via-[#8be9ff] to-[#29d6ff] xl:block"
+        style={{
+          scaleY: smoothProgress
+        }}
+      />
+    </>
   );
 }
