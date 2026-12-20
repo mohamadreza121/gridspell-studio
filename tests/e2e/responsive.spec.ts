@@ -159,3 +159,35 @@ test.describe("responsive marketing pages", () => {
     });
   }
 });
+
+test("phone navigation scrolls vertically without drifting sideways", async ({ page }) => {
+  const width = page.viewportSize()?.width ?? 0;
+  test.skip(!width || width >= 768, "Phone menus only");
+  await page.goto("/");
+
+  const tiny = width < 380;
+  const menu = page.locator(tiny ? ".tiny-phone-nav__panel" : "#gridspell-menu");
+  const open = tiny
+    ? page.locator(".tiny-phone-nav__button")
+    : page.getByRole("button", { name: "Open navigation" });
+  await open.tap();
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveCSS("overflow-x", "hidden");
+  await expect(menu).toHaveCSS("overscroll-behavior-x", "none");
+
+  // A decorative glow used to add 112px of horizontal travel inside the dialog.
+  const offset = await menu.evaluate((panel) => {
+    panel.scrollTo({ left: 150, top: panel.scrollHeight, behavior: "instant" });
+    return { extraWidth: panel.scrollWidth - panel.clientWidth, x: panel.scrollLeft, y: panel.scrollTop };
+  });
+  expect(offset.extraWidth).toBe(0);
+  expect(offset.x).toBe(0);
+  expect(offset.y).toBeGreaterThan(0);
+  await expect(menu.getByRole("link", { name: /Start a project/i })).toBeInViewport();
+
+  const close = tiny
+    ? page.locator(".tiny-phone-nav__close")
+    : page.getByRole("button", { name: "Close navigation" });
+  await close.tap();
+  await expect(menu).toBeHidden();
+});

@@ -505,7 +505,7 @@ export function Navbar({
                 : desktopRevealTransition
             }
             className={[
-              "fixed inset-0 z-[90] h-screen h-[100dvh] overflow-y-auto overscroll-contain bg-[#07080c] text-white",
+              "fixed inset-0 z-[90] h-screen h-[100dvh] overflow-x-hidden overflow-y-auto overscroll-x-none overscroll-y-contain bg-[#07080c] text-white",
               "touch-pan-y transform-gpu focus:outline-none",
               "[-webkit-overflow-scrolling:touch]",
               compactMenu
@@ -532,57 +532,58 @@ export function Navbar({
               className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#07080c] via-[#07080c]/80 to-transparent sm:h-40"
             />
 
-            {/* Cyan ambience */}
-            <motion.div
-              aria-hidden="true"
-              initial={{
-                opacity: 0,
-                scale: 0.9
-              }}
-              animate={{
-                opacity: 1,
-                scale: 1
-              }}
-              exit={{
-                opacity: 0
-              }}
-              transition={{
-                delay: compactMenu ? 0.04 : 0.16,
-                duration: compactMenu ? 0.45 : 0.9
-              }}
-              className={[
-                "pointer-events-none absolute rounded-full bg-[#29d6ff]/10",
-                compactMenu
-                  ? "-right-28 top-12 h-80 w-80 blur-[90px]"
-                  : "-right-48 top-4 h-[42rem] w-[42rem] bg-[#29d6ff]/12 blur-[150px]"
-              ].join(" ")}
-            />
+            {/* Keep the off-screen glows out of the menu's horizontal scroll area. */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-x-clip">
+              {/* Cyan ambience */}
+              <motion.div
+                initial={{
+                  opacity: 0,
+                  scale: 0.9
+                }}
+                animate={{
+                  opacity: 1,
+                  scale: 1
+                }}
+                exit={{
+                  opacity: 0
+                }}
+                transition={{
+                  delay: compactMenu ? 0.04 : 0.16,
+                  duration: compactMenu ? 0.45 : 0.9
+                }}
+                className={[
+                  "absolute rounded-full bg-[#29d6ff]/10",
+                  compactMenu
+                    ? "-right-28 top-12 h-80 w-80 blur-[90px]"
+                    : "-right-48 top-4 h-[42rem] w-[42rem] bg-[#29d6ff]/12 blur-[150px]"
+                ].join(" ")}
+              />
 
-            {/* Violet ambience */}
-            <motion.div
-              aria-hidden="true"
-              initial={{
-                opacity: 0,
-                scale: 0.9
-              }}
-              animate={{
-                opacity: 1,
-                scale: 1
-              }}
-              exit={{
-                opacity: 0
-              }}
-              transition={{
-                delay: compactMenu ? 0.02 : 0.1,
-                duration: compactMenu ? 0.45 : 0.9
-              }}
-              className={[
-                "pointer-events-none absolute rounded-full bg-[#7c5cff]/13",
-                compactMenu
-                  ? "-bottom-40 left-[-5rem] h-80 w-80 blur-[95px]"
-                  : "-bottom-72 left-[15%] h-[46rem] w-[46rem] bg-[#7c5cff]/17 blur-[160px]"
-              ].join(" ")}
-            />
+              {/* Violet ambience */}
+              <motion.div
+                initial={{
+                  opacity: 0,
+                  scale: 0.9
+                }}
+                animate={{
+                  opacity: 1,
+                  scale: 1
+                }}
+                exit={{
+                  opacity: 0
+                }}
+                transition={{
+                  delay: compactMenu ? 0.02 : 0.1,
+                  duration: compactMenu ? 0.45 : 0.9
+                }}
+                className={[
+                  "absolute rounded-full bg-[#7c5cff]/13",
+                  compactMenu
+                    ? "-bottom-40 left-[-5rem] h-80 w-80 blur-[95px]"
+                    : "-bottom-72 left-[15%] h-[46rem] w-[46rem] bg-[#7c5cff]/17 blur-[160px]"
+                ].join(" ")}
+              />
+            </div>
 
             <div className="relative mx-auto flex min-h-screen min-h-[100dvh] w-full max-w-[1920px] flex-col px-4 pb-6 pt-24 min-[380px]:px-5 min-[380px]:pb-7 min-[380px]:pt-28 sm:px-8 sm:pb-8 sm:pt-32 lg:px-12 lg:pb-12">
               <div className="grid flex-1 gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(20rem,0.6fr)] lg:gap-20">
