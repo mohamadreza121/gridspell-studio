@@ -35,9 +35,6 @@
 .row span { justify-content: center; color: #08785a; }
 .blue { padding: var(--pad); background: radial-gradient(ellipse at 90% -20%,#5db7ff,transparent 57%), linear-gradient(145deg,#255aff,#1231d1); color: white; border-radius: var(--radius); }
 .bars { display: flex; gap: 4%; justify-content: space-between; height: 194px; background: linear-gradient(#ffffff27 1px,transparent 1px) 0 0/100% 25%; }
-.bars div { display: flex; flex: 1; justify-content: end; flex-direction: column; text-align: center; font-size: 12px; gap: 8px; }
-.bars i { background: linear-gradient(white,#ffffff68); border-radius: 8px; transition: height .35s ease; }
-.bars div:nth-child(5) i { background: #bbffed; }
 .strip { display: flex; gap: 4px; height: 44px; margin: 30px 0 18px; }
 .strip i { background: var(--key); border-radius: 6px; }
 .strip i + i,.mix .stage + .stage i { background: #53dac2; }
@@ -49,7 +46,50 @@
   .row strong { text-align: right; }
   .row select { min-height: 42px; }
   .bars { gap: 2%; }
-  .bars div { font-size: clamp(9px,2.45vw,12px); }
   .months span:nth-child(even):nth-last-child(n+2) { font-size: 0; }
 }
 @media(prefers-reduced-motion: reduce) { .bars i { transition: none; } }
+.row .when {justify-content:flex-start;color:var(--dim);font-size:12px}
+.row .when[data-due="true"] {color:#ffbf86}
+.row {padding-block:9px}
+.row > * {min-width:0}
+.row b i {flex-shrink:0}
+.donut strong {font-size:clamp(18px,2vw,26px);max-width:130px;line-height:1.1}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr) minmax(105px,auto)}.row button{font-size:12px;padding-inline:5px}.row select{width:100%}}
+.dot,.projected {position:absolute;right:0;translate:50% 50%;width:11px;height:11px;border-radius:50%;background:#b58fff;border:2px solid white;box-shadow:0 0 12px #a287ff}
+.projected,.legend .future::before {background:#6affc3;box-shadow:0 0 12px #6affc388}
+.legend {flex-wrap:wrap;gap:8px 14px}
+.plot {margin-right:10px}
+.monthReadout,.change {display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;border-top:1px solid var(--rule);padding-top:13px;margin-top:16px;font-size:13px;color:var(--dim)}
+.monthReadout b,.change b {color:var(--ink);margin-left:5px;font-weight:600}
+.monthReadout span:last-child b,.change span:last-of-type b {color:#6affc3}
+.change {padding:12px 0}
+button.stage {width:100%;margin-top:1px;min-height:37px;padding-inline:6px;border-radius:8px}
+button.stage:is(:hover,[aria-pressed=true]) {background:var(--rule);color:white}
+.goal {display:flex;align-items:center;gap:18px 36px;flex-wrap:wrap;margin-top:20px;padding-block:18px}
+.goal > div {flex:2 1 380px;min-width:0}
+.track {margin:12px 0 8px;height:10px;border-radius:10px;overflow:hidden;display:flex;background:#ffffff15}
+.track i {flex:none;background:linear-gradient(to right,#7957ff,#bf9fff)}
+.track i+i {background:repeating-linear-gradient(115deg,#6affc3 0 4px,#53d6aa 4px 7px)}
+.lever,.scenario {display:grid;text-align:left;gap:5px;flex:1 1 250px;padding:14px 18px;border-radius:14px;background:linear-gradient(110deg,#9576ff26,#78ffd60a);border:1px solid #b4a8ff42}
+.lever:hover {border-color:var(--key)}
+.lever b {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.scenario {font-size:13px;color:#a3ffdb}
+.scenario b {font-size:32px;letter-spacing:-.04em;color:white}
+@media(max-width:550px){.legend{font-size:10px}.monthReadout span{display:grid}.monthReadout b{margin:0}.plot{height:145px}.guide span{top:30%;font-size:10px;white-space:normal;width:110px}.goal{padding:14px}.amount{font-size:clamp(28px,7vw,36px)}}
+@media(prefers-reduced-motion:no-preference){.track i,.dot,.projected,.donut circle,.plot path{transition:width .25s,bottom .25s,stroke-dasharray .25s,stroke-dashoffset .25s,d .25s}}
+.bars {gap:1%}
+.bars button {flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:8px;gap:7px;font-size:clamp(10px,1.1vw,13px);padding:6px 0}
+.bars button:hover,.bars button[aria-pressed=true]{background:#ffffff25}
+.bars button > i {width:76%;border-radius:6px;overflow:hidden;background:linear-gradient(#fff,#b2c4ff);min-height:2px}
+.bars i i {display:block;background:#58ffdc}
+.shipKey {display:flex;gap:8px 22px;justify-content:center;flex-wrap:wrap;margin-top:15px;font-size:13px}
+.shipKey span:before {content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#fff}
+.shipKey span+span:before{background:#58ffdc}
+@media(max-width:440px){.bars button{font-size:9px}.shipKey{font-size:11px}}
+@media(prefers-reduced-motion:no-preference){.bars i {transition:height .3s ease}}
+.monthReadout,.detail {width:100%;text-align:left}
+.monthReadout:hover,.detail:hover {color:var(--key)}
+.donut circle {cursor:pointer;pointer-events:visibleStroke}
+.donut circle:hover {stroke-width:15}
+.detail span {color:#6affc3}

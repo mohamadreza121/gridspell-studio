@@ -1,7 +1,7 @@
 .maison h1,.maison h2,.maison > div:first-child strong { font-family: Georgia, "Times New Roman", serif; font-weight: normal; letter-spacing: -.045em; }
 .maison h1 { font-size: clamp(41px,5vw,74px); font-style: italic; }
 .maison h2 { font-size: 23px; }
-.summary,.calendar,.specialist h2,.specialist button,.checklist,.checklist label,.gantt strong,.gantt button > span:first-of-type { display: flex; align-items: center; }
+.summary,.calendar,.specialist h2,.specialist button,.gantt strong,.gantt button > span:first-of-type { display: flex; align-items: center; }
 .summary { gap: 14px; padding: 16px 0; border-block: 1px solid var(--rule); flex-wrap: wrap; color: var(--key); }
 .summary p { margin-left: auto; color: var(--dim); }
 .calendar { gap: 16px; }
@@ -27,21 +27,11 @@
 .gantt button > span:first-of-type { position: relative; justify-content: space-between; margin-inline: 3px; padding: 0 14px; border-radius: 8px; height: 46px; color: #191a20; font-size: 13px; }
 .gantt button[aria-pressed=true] > span:first-of-type { outline: 1px solid white; outline-offset: 3px; }
 .gantt button span span { font-family: var(--font-mono); font-size: 12px; }
-.checklist { margin-top: 26px; flex-wrap: wrap; gap: 14px; }
-.checklist > div { margin-right: auto; }
-.checklist h2 { font-size: 28px; }
-.checklist label { cursor: pointer; gap: 10px; padding: 15px; border-radius: var(--radius); border: 1px solid var(--rule); }
-.checklist label:hover { border-color: var(--key); }
-.checklist input { position: absolute; opacity: 0; }
-.checklist span { border: 1px solid var(--dim); color: transparent; padding: 2px; border-radius: 5px; }
-.checklist input:checked + span { background: var(--key); border-color: var(--key); color: var(--on-key); }
-.checklist input:focus-visible + span { outline: 2px solid var(--key); outline-offset: 4px; }
 @media(max-width: 860px) {
   .gantt { --team: 20%; }
   .gantt button span b,.gantt i { display: none; }
   .gantt button > span:first-of-type { justify-content: center; }
   .gantt strong { padding-left: 8px; font-size: 12px; }
-  .checklist > * { width: 100%; }
   .summary p { width: 100%; }
   .times { padding-right: 0; }
 }
@@ -59,4 +49,42 @@
   .gantt small { font-size: 10px; }
   .gantt strong { font-size: 11px; padding-left: 5px; }
   .gantt button > span:first-of-type { height: 36px; }
+}
+.specialist {min-width:0;grid-template-columns:minmax(0,1fr)}
+.specialist .session {display:grid;justify-content:start;text-align:left;gap:1px;color:var(--tone);border:0;border-left:3px solid;overflow:hidden}
+.session strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.session {grid-template-columns:minmax(0,1fr)}
+.tasks {margin-top:18px;padding-block:5px}
+.tasks label {cursor:pointer;display:flex;align-items:center;gap:10px;min-height:42px;width:30%;font-size:15px}
+.tasks input {accent-color:var(--key);width:18px;height:18px;cursor:pointer;flex:none}
+.tasks [data-alert="true"] {color:#ffba92;background:#ff99521a}
+.tasks label + div {max-width:38%;margin-right:auto}
+.gantt small.today {color:var(--key);font-weight:800}
+@media(max-width:700px){
+ .tasks label,.tasks label + div {width:100%;max-width:none}
+ .tasks label + div {width:100%;order:3}
+ .tasks label {min-height:30px}
+ .maison .session {padding-inline:3px}
+}
+.week,.balances,.people {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.week button,.balances button,.people button {display:grid;gap:5px;min-width:0;border:1px solid var(--rule);border-radius:10px;text-align:left;padding:12px 16px;background:var(--panel);font-size:13px}
+.week button[aria-pressed=true],.balances button[aria-pressed=true] {background:var(--key);color:white}
+.week button:hover,.balances button:hover,.people button:hover,.people button[aria-pressed=true]{border-color:var(--key)}
+.week i,.people i {display:block;height:5px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.week i i {background:currentColor}
+.week button>span:first-of-type {font:24px Georgia,serif;letter-spacing:-.03em}
+.week button>span:last-of-type {opacity:.86}
+.specialist .performance {display:block;font:12px var(--font-sans, sans-serif);letter-spacing:0}
+.workload {margin-top:18px;padding-block:16px}
+.workload>div:first-child {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.people {margin:14px 0 0}
+.people button {background:#ffffff05;gap:8px;padding:12px}
+.people button small {font-size:12px}
+@media(max-width:760px){
+ .people {grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}
+ .week,.balances {gap:3px}
+ .maison .week button,.maison .balances button{padding:9px 3px;text-align:center;font-size:clamp(10px,2.7vw,13px)}
+ .week button>span:first-of-type{font-size:clamp(14px,4vw,21px)}
+ .week span span{display:none}
+ .specialist .performance{font-size:10px;margin-top:5px}
 }
