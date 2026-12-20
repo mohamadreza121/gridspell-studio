@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { WorkBar, Sheet, Search, useWorkspace } from "./Workspace";
 import w from "./Workspace.module.css";
 import {
   ArrowUpRight,
+  SlidersHorizontal,
+  ChevronRight,
   Check,
   Orbit as OrbitIcon,
   Package,
@@ -16,7 +18,10 @@ import s from "./Demo.module.css";
 import c from "./Sales.module.css";
 
 const money = (n: number) => "$" + n.toLocaleString("en-CA");
-const history = [22, 36, 29, 46, 40, 55, 38, 57, 49, 74, 62, 86];
+// Closed ledger in CAD. December excludes every editable opportunity, including Forma.
+const ledger = [
+  22000, 36000, 29000, 46000, 40000, 55000, 38000, 57000, 49000, 74000, 62000, 74400
+];
 const prior = [10, 24, 16, 31, 27, 42, 24, 32, 28, 45, 40, 52];
 const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
@@ -31,19 +36,34 @@ function curve(values: number[]) {
   }, "");
 }
 
-function Revenue() {
+function Revenue({
+  won,
+  forecast,
+  explain
+}: {
+  won: number;
+  forecast: number;
+  explain: () => void;
+}) {
   const [period, setPeriod] = useState(1);
   const count = period ? 12 : 6;
-  const current = history.slice(-count);
-  const previous = prior.slice(-count);
-  const [month, setMonth] = useState(9);
+  const current = ledger.slice(-count);
+  current[current.length - 1] += won;
+  const booked = current[current.length - 1];
+  const projection = booked + forecast;
+  const ceiling = Math.ceil(Math.max(...current, projection) / 20000) * 20000;
+  const height = (n: number) => (n / ceiling) * 100;
+  const amount = sum(current);
+  const previous = prior.slice(-count).map((n) => n * 1000);
+  const [month, setMonth] = useState(11);
   const active = Math.max(month, 12 - count);
   const percent = ((active - (12 - count)) / (count - 1)) * 100;
-  const path = curve(current);
+  const path = curve(current.map(height));
+  const position = active - (12 - count);
   return (
     <section className={s.panel}>
       <div className={c.between}>
-        <h2>Revenue history</h2>
+        <h2>Booked revenue</h2>
         <Switcher
           label="Revenue period"
           options={["6 months", "12 months"]}
@@ -52,17 +72,19 @@ function Revenue() {
         />
       </div>
       <div className={c.amount}>
-        {money(sum(current) * 1000)}
+        <b style={{ fontWeight: "inherit" }}>{money(amount)}</b>
         <span>
           <ArrowUpRight size={16} />
-          {Math.round(100 * (sum(current) / sum(previous) - 1))}% YoY
+          {Math.round(100 * (amount / sum(previous) - 1))}% YoY
         </span>
       </div>
       <div className={c.plot}>
         <div>
-          {["$100k", "$75k", "$50k", "$25k", "$0"].map((v) => (
-            <span key={v}>{v}</span>
-          ))}
+          {[4, 3, 2, 1, 0]
+            .map((i) => (i ? "$" + (i * ceiling) / 4000 + "k" : "$0"))
+            .map((v) => (
+              <span key={v}>{v}</span>
+            ))}
         </div>
         <svg viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">
           <defs>
@@ -73,7 +95,7 @@ function Revenue() {
           </defs>
           <path d={`${path} L700 100 H0 Z`} fill="url(#violet)" />
           <path
-            d={curve(previous)}
+            d={curve(previous.map(height))}
             stroke="#57e5ff"
             strokeWidth="2"
             fill="none"
@@ -86,7 +108,18 @@ function Revenue() {
             fill="none"
             vectorEffect="non-scaling-stroke"
           />
+          <path
+            d={`M700 ${100 - height(booked)} V${100 - height(projection)}`}
+            stroke="#6affc3"
+            strokeWidth="3"
+            strokeDasharray="3 3"
+            vectorEffect="non-scaling-stroke"
+          />
         </svg>
+        <i className={c.dot} style={{ bottom: height(booked) + "%" }} />
+        {forecast > 0 && (
+          <i className={c.projected} style={{ bottom: height(projection) + "%" }} />
+        )}
         <input
           className={c.scrubber}
           type="range"
@@ -94,7 +127,7 @@ function Revenue() {
           max={11}
           value={active}
           aria-label="Inspect monthly revenue"
-          aria-valuetext={`${months[active]} · ${money(history[active] * 1000)} this year, ${money(prior[active] * 1000)} last year`}
+          aria-valuetext={`${months[active]} · ${money(current[position])} this year, ${money(previous[position])} last year`}
           onChange={(e) => setMonth(Number(e.target.value))}
           onPointerMove={(event) => {
             if (event.pointerType !== "mouse") return;
@@ -107,10 +140,10 @@ function Revenue() {
           }}
         />
         <div aria-hidden="true" className={c.guide} style={{ left: percent + "%" }}>
-          <i style={{ top: 100 - history[active] + "%" }} />
-          <i style={{ top: 100 - prior[active] + "%" }} />
+          <i style={{ top: 100 - height(current[position]) + "%" }} />
+          <i style={{ top: 100 - height(previous[position]) + "%" }} />
           <span style={percent > 50 ? { right: 9 } : { left: 9 }}>
-            {months[active]} · $${history[active]}k vs $${prior[active]}k
+            {months[active]} · {money(current[position])} vs {money(previous[position])}
           </span>
         </div>
         <div className={c.months}>
@@ -119,8 +152,7 @@ function Revenue() {
               {month}
               <span className="sr-only">
                 {" "}
-                This year {money(current[i] * 1000)}, last year{" "}
-                {money(previous[i] * 1000)}
+                This year {money(current[i])}, last year {money(previous[i])}
               </span>
             </span>
           ))}
@@ -128,8 +160,23 @@ function Revenue() {
       </div>
       <div className={c.legend}>
         <span>This year</span>
+        <span className={c.future}>Forecast</span>
         <span>Last year</span>
       </div>
+      <button
+        className={c.monthReadout}
+        aria-live="polite"
+        aria-label="December breakdown"
+        onClick={explain}
+      >
+        <span>
+          Dec booked <b>{money(booked)}</b>
+        </span>
+        <span>
+          Projected <b>{money(projection)}</b>{" "}
+          <ArrowUpRight style={{ display: "inline" }} size={15} />
+        </span>
+      </button>
     </section>
   );
 }
@@ -252,9 +299,89 @@ function DealEditor({
     </Sheet>
   );
 }
+const defaults = { target: 120000, qualified: 30, proposal: 70 };
+type Model = typeof defaults;
+const estimate = (totals: number[], model: Model) =>
+  Math.round((totals[0] * model.qualified + totals[1] * model.proposal) / 100);
+
+function Scenario({
+  model,
+  totals,
+  close,
+  apply
+}: {
+  model: Model;
+  totals: number[];
+  close: () => void;
+  apply: (m: Model) => void;
+}) {
+  const [draft, setDraft] = useState(model);
+  const booked = ledger[11] + totals[2];
+  const projected = booked + estimate(totals, draft);
+  const change = estimate(totals, draft) - estimate(totals, model);
+  return (
+    <Sheet title="Model December sales" onDismiss={close}>
+      <p>
+        Set the monthly target and the share of open deals you expect to win. Booked sales
+        stay fixed.
+      </p>
+      <div className={c.scenario}>
+        <small>Projected close</small>
+        <b>{money(projected)}</b>
+        <span>
+          {change > 0 ? "+" : ""}
+          {money(change)} vs current plan · {money(Math.abs(draft.target - projected))}{" "}
+          {draft.target > projected ? "short" : "above target"}
+        </span>
+      </div>
+      {(["target", "qualified", "proposal"] as const).map((key) => (
+        <label key={key}>
+          <span className={c.between}>
+            {key === "target"
+              ? "December goal"
+              : key === "qualified"
+                ? "Qualified win rate"
+                : "Proposal win rate"}{" "}
+            <b>{key === "target" ? money(draft[key]) : draft[key] + "%"}</b>
+          </span>
+          <input
+            type="range"
+            aria-label={
+              key === "target"
+                ? "December goal"
+                : key === "qualified"
+                  ? "Qualified win rate"
+                  : "Proposal win rate"
+            }
+            min={key === "target" ? 50000 : 0}
+            max={key === "target" ? 300000 : 100}
+            step={key === "target" ? 5000 : 5}
+            value={draft[key]}
+            onChange={(e) => setDraft({ ...draft, [key]: Number(e.target.value) })}
+          />
+        </label>
+      ))}
+      <div className={w.actions}>
+        <button className={w.subtle} onClick={() => setDraft(defaults)}>
+          Defaults
+        </button>
+        <button className={s.action} onClick={() => apply(draft)}>
+          Apply forecast
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
 export function Orbit() {
-  const workspace = useWorkspace(deals);
-  const { data, commit } = workspace;
+  const workspace = useWorkspace({ deals, model: defaults });
+  const {
+    data: { deals: data, model },
+    commit
+  } = workspace;
+  const [breakdown, setBreakdown] = useState(false);
+  const [simulate, setSimulate] = useState(false);
+  const queue = useRef<HTMLElement>(null);
   const [edit, setEdit] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All stages");
@@ -262,7 +389,29 @@ export function Orbit() {
     sum(data.filter((d) => d.stage === i).map((d) => d.value))
   );
   const total = sum(totals);
-  const forecast = Math.round(totals[0] * 0.3 + totals[1] * 0.7);
+  const forecast = estimate(totals, model);
+  const booked = ledger[11] + totals[2];
+  const expected = booked + forecast;
+  const gap = model.target - expected;
+  const best = data
+    .map((d, i) => ({
+      i,
+      name: d.name,
+      uplift:
+        d.stage < 2
+          ? Math.round(
+              (d.value * (100 - (d.stage ? model.proposal : model.qualified))) / 100
+            )
+          : 0
+    }))
+    .sort((a, b) => b.uplift - a.uplift)[0];
+  function drill(stage: string) {
+    setQuery("");
+    setFilter(stage === filter ? "All stages" : stage);
+    requestAnimationFrame(() =>
+      queue.current?.scrollIntoView({ block: "start", behavior: "instant" })
+    );
+  }
   const due = (d: Deal) => d.stage < 2 && d.due <= today;
   const urgent = data.filter(due);
   const shown = data
@@ -280,7 +429,7 @@ export function Orbit() {
     const next = [...data];
     next[i] = deal;
     commit(
-      next,
+      { deals: next, model },
       `${deal.name} · ${stages[deal.stage]} · ${money(deal.value)} · ${deal.owner}`
     );
   }
@@ -301,14 +450,87 @@ export function Orbit() {
           ...shown.map((d) => [d.name, d.owner, d.value, stages[d.stage], d.due, d.note])
         ]}
         title={money(forecast) + " weighted forecast"}
-        detail={`30% of qualified + 70% of proposals · ${urgent.length} follow-ups due`}
+        detail={`${model.qualified}% of qualified + ${model.proposal}% of proposals · ${urgent.length} follow-up${urgent.length === 1 ? "" : "s"} due`}
       >
+        <button className={w.subtle} onClick={() => setSimulate(true)}>
+          <SlidersHorizontal size={16} /> Model forecast
+        </button>
         <button className={s.action} onClick={() => setEdit(data.length)}>
           <Plus size={16} /> Add deal
         </button>
       </WorkBar>
       <div className={s.split}>
-        <Revenue />
+        <Revenue won={totals[2]} forecast={forecast} explain={() => setBreakdown(true)} />
+        {breakdown && (
+          <Sheet title="December breakdown" onDismiss={() => setBreakdown(false)}>
+            <p>
+              Booked revenue includes earlier sales and won deals. The projection adds
+              open deals at your selected win rates.
+            </p>
+            <div>
+              <div className={w.line}>
+                <b>Earlier December sales</b>
+                <b>{money(ledger[11])}</b>
+              </div>
+              {data.map(
+                (deal, i) =>
+                  deal.stage === 2 && (
+                    <button
+                      className={w.line + " " + c.detail}
+                      key={i}
+                      onClick={() => {
+                        setBreakdown(false);
+                        setEdit(i);
+                      }}
+                    >
+                      <b>{deal.name} ↗</b>
+                      <span>{money(deal.value)}</span>
+                      <small>Won · {deal.owner}</small>
+                    </button>
+                  )
+              )}
+              <div className={w.line}>
+                <b>Booked</b>
+                <b>{money(booked)}</b>
+              </div>
+            </div>
+            <div>
+              {data.map((deal, i) => {
+                if (deal.stage >= 2) return null;
+                const rate = deal.stage === 1 ? model.proposal : model.qualified;
+                return (
+                  <button
+                    className={w.line + " " + c.detail}
+                    key={i}
+                    onClick={() => {
+                      setBreakdown(false);
+                      setEdit(i);
+                    }}
+                  >
+                    <b>{deal.name} ↗</b>
+                    <span>{money((deal.value * rate) / 100)}</span>
+                    <small>
+                      {stages[deal.stage]} · {money(deal.value)} × {rate}%
+                    </small>
+                  </button>
+                );
+              })}
+              <div className={w.line}>
+                <b>Projected total</b>
+                <b>{money(expected)}</b>
+              </div>
+            </div>
+            <button
+              className={s.action}
+              onClick={() => {
+                setBreakdown(false);
+                setSimulate(true);
+              }}
+            >
+              Adjust win rates
+            </button>
+          </Sheet>
+        )}
         <section className={s.panel}>
           <h2>Deal value by stage</h2>
           <div className={c.donut}>
@@ -321,6 +543,8 @@ export function Orbit() {
                   r="49"
                   pathLength="100"
                   stroke={colors[i]}
+                  onClick={() => drill(stages[i])}
+                  opacity={stages.includes(filter) && filter !== stages[i] ? 0.4 : 1}
                   fill="none"
                   strokeWidth="13"
                   strokeDasharray={`${Math.max(0, (v / total) * 100 - 1)} 100`}
@@ -332,15 +556,60 @@ export function Orbit() {
             <strong aria-live="polite">{money(totals[0] + totals[1])}</strong>
           </div>
           {stages.map((stage, i) => (
-            <div className={c.stage} key={stage}>
+            <button
+              className={c.stage}
+              key={stage}
+              aria-pressed={filter === stage}
+              aria-label={`Show ${stage} deals`}
+              onClick={() => drill(stage)}
+            >
               <i style={{ background: colors[i] }} />
               {stage}
               <strong>{money(totals[i])}</strong>
-            </div>
+              <ChevronRight size={14} />
+            </button>
           ))}
         </section>
       </div>
-      <section className={`${s.panel} ${c.queue}`}>
+      <section className={s.panel + " " + c.goal}>
+        <div>
+          <div className={c.between}>
+            <h2>December goal · {money(model.target)}</h2>
+            <b>{Math.round((100 * booked) / model.target)}% booked</b>
+          </div>
+          <div className={c.track}>
+            <i style={{ width: (100 * booked) / model.target + "%" }} />
+            <i style={{ width: (100 * forecast) / model.target + "%" }} />
+          </div>
+          <small>
+            {money(Math.abs(gap))} {gap > 0 ? "short of" : "above"} target at current win
+            rates
+          </small>
+        </div>
+        {best.uplift > 0 && (
+          <button className={c.lever} onClick={() => setEdit(best.i)}>
+            <small>Biggest upside · {best.name}</small>
+            <b>
+              +{money(best.uplift)} vs forecast if won <ArrowUpRight size={16} />
+            </b>
+          </button>
+        )}
+      </section>
+      {simulate && (
+        <Scenario
+          model={model}
+          totals={totals}
+          close={() => setSimulate(false)}
+          apply={(draft) => {
+            commit(
+              { deals: data, model: draft },
+              `Forecast · ${money(estimate(totals, draft))} open · ${money(draft.target)} goal`
+            );
+            setSimulate(false);
+          }}
+        />
+      )}
+      <section ref={queue} className={`${s.panel} ${c.queue}`}>
         <div className={c.between}>
           <h2>Opportunities · {shown.length}</h2>
           <small>
@@ -348,6 +617,12 @@ export function Orbit() {
           </small>
         </div>
         <div className={w.actions}>
+          <button
+            className={filter === "Due now" ? s.action : w.subtle}
+            onClick={() => drill("Due now")}
+          >
+            Due now · {urgent.length}
+          </button>
           <Search label="Search deals or owners" value={query} onChange={setQuery} />
           <select
             aria-label="Filter pipeline"
@@ -359,6 +634,22 @@ export function Orbit() {
             ))}
           </select>
         </div>
+        {!!workspace.log.length && (
+          <div className={c.change} aria-live="polite">
+            <span>
+              Dec booked <b>{money(booked)}</b>
+            </span>
+            <span>
+              Open <b>{money(totals[0] + totals[1])}</b>
+            </span>
+            <span>
+              Projected <b>{money(expected)}</b>
+            </span>
+            <button className={w.subtle} onClick={workspace.undo}>
+              Undo edit
+            </button>
+          </div>
+        )}
         {!shown.length && (
           <p className={w.line}>
             No matching opportunities. Try a different stage or name.
@@ -416,13 +707,11 @@ export function Orbit() {
   );
 }
 const channels = ["All channels", "Online", "Retail"];
-const daily = [
-  [420, 650, 310, 740, 920, 610, 810],
-  [230, 110, 365, 280, 520, 460, 290]
-];
+const days = "Mon Tue Wed Thu Fri Sat Sun".split(" ");
 const orders = [
   {
     id: "TS-9024",
+    day: 6,
     item: "Ribbed cotton tee",
     city: "Toronto",
     source: 1,
@@ -435,6 +724,7 @@ const orders = [
   },
   {
     id: "TS-9023",
+    day: 5,
     item: "Canvas daypack",
     city: "Montreal",
     source: 1,
@@ -447,6 +737,7 @@ const orders = [
   },
   {
     id: "TS-9022",
+    day: 6,
     item: "Oversized hoodie",
     city: "Ottawa",
     source: 2,
@@ -459,6 +750,7 @@ const orders = [
   },
   {
     id: "TS-9021",
+    day: 4,
     item: "Classic crewneck",
     city: "Calgary",
     source: 1,
@@ -472,18 +764,122 @@ const orders = [
 ];
 const carriers = ["Canada Post", "Purolator", "UPS"];
 const tracking = (id: string) => "DEMO-" + id.slice(3) + "-CA";
+type Order = (typeof orders)[number];
+const paid = (list: Order[]) => sum(list.map((o) => o.qty * o.unit));
+const shippedOrders = [2, 4, 1, 3, 5, 2, 3].map((qty, i) => {
+  const item = orders[i % orders.length];
+  return { ...item, id: "TS-" + (9014 + i), qty, day: i, state: "Shipped" };
+});
+function NewOrder({
+  channel,
+  save,
+  close
+}: {
+  channel: number;
+  save: (o: Omit<Order, "id">) => void;
+  close: () => void;
+}) {
+  const [product, setProduct] = useState(0);
+  const [count, setCount] = useState("1");
+  const { item, unit, variant } = orders[product];
+  return (
+    <Sheet title="New paid order" onDismiss={close}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const fields = new FormData(e.currentTarget);
+          save({
+            item,
+            unit,
+            variant,
+            qty: Number(count),
+            city: String(fields.get("city")).trim(),
+            customer: String(fields.get("customer")).trim(),
+            source: Number(fields.get("channel")),
+            day: 6,
+            state: "Ready",
+            carrier: carriers[0]
+          });
+        }}
+      >
+        <label>
+          Customer
+          <input
+            required
+            maxLength={36}
+            name="customer"
+            pattern=".*\S.*"
+            defaultValue="Casey D."
+          />
+        </label>
+        <label>
+          Destination city
+          <input
+            required
+            maxLength={30}
+            name="city"
+            pattern=".*\S.*"
+            defaultValue="Toronto"
+          />
+        </label>
+        <label>
+          Channel
+          <select name="channel" defaultValue={channel || 1}>
+            {channels.slice(1).map((name, i) => (
+              <option key={name} value={i + 1}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Product
+          <select value={product} onChange={(e) => setProduct(Number(e.target.value))}>
+            {orders.map((o, i) => (
+              <option key={o.item} value={i}>
+                {o.item} · {o.variant}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Units
+          <input
+            type="number"
+            required
+            min="1"
+            max="99"
+            value={count}
+            onChange={(e) => setCount(e.target.value)}
+          />
+        </label>
+        <p>Sunday · {money(unit)} per unit · Sample payment</p>
+        <button className={s.action}>Add order · {money(unit * Number(count))}</button>
+      </form>
+    </Sheet>
+  );
+}
 export function Tide() {
   const [channel, setChannel] = useState(0);
   const [focus, setFocus] = useState("");
   const [filter, setFilter] = useState("All orders");
   const [query, setQuery] = useState("");
-  const workspace = useWorkspace(orders);
+  const workspace = useWorkspace([...orders, ...shippedOrders]);
+  const [creating, setCreating] = useState(false);
+  const [day, setDay] = useState<number | null>(null);
+  const list = useRef<HTMLElement>(null);
+  function resetList() {
+    setQuery("");
+    setFilter("All orders");
+    setDay(null);
+  }
   const filtered = workspace.data.filter((o) => !channel || o.source === channel);
   const queue = filtered.filter((o) => o.state !== "Shipped");
   const pending = queue.length;
   const held = queue.filter((o) => o.state === "Hold");
   const shown = filtered.filter(
     (o) =>
+      (day === null || o.day === day) &&
       (filter === "All orders" || filter === o.state) &&
       [o.id, o.city, o.item, o.customer]
         .join(" ")
@@ -491,7 +887,12 @@ export function Tide() {
         .includes(query.trim().toLowerCase())
   );
   const order = filtered.find((o) => o.id === focus);
-  const sales = channel ? daily[channel - 1] : daily[0].map((v, i) => v + daily[1][i]);
+  const sales = days.map((_, i) => paid(filtered.filter((o) => o.day === i)));
+  const waiting = days.map((_, i) => paid(queue.filter((o) => o.day === i)));
+  const peak = Math.max(...sales, 1);
+  const mix = channels
+    .slice(1)
+    .map((_, i) => paid(workspace.data.filter((o) => o.source === i + 1)));
   function update(id: string, state: string, carrier?: string) {
     workspace.commit(
       workspace.data.map((o) =>
@@ -511,7 +912,10 @@ export function Tide() {
           label="Sales channel"
           options={channels}
           current={channel}
-          onSelect={setChannel}
+          onSelect={(i) => {
+            setChannel(i);
+            resetList();
+          }}
         />
       </div>
       <WorkBar
@@ -535,7 +939,8 @@ export function Tide() {
             "Destination",
             "Carrier",
             "Status",
-            "Tracking"
+            "Tracking",
+            "Day"
           ],
           ...shown.map((o) => [
             o.id,
@@ -548,10 +953,14 @@ export function Tide() {
             o.city,
             o.carrier,
             o.state,
-            o.state === "Shipped" ? tracking(o.id) : ""
+            o.state === "Shipped" ? tracking(o.id) : "",
+            days[o.day]
           ])
         ]}
       >
+        <button className={w.subtle} onClick={() => setCreating(true)}>
+          <Plus size={16} /> New order
+        </button>
         {pending > 0 && (
           <button className={s.action} onClick={() => setFocus((held[0] ?? queue[0]).id)}>
             <PackageCheck size={17} />
@@ -567,28 +976,54 @@ export function Tide() {
           </div>
           <div className={c.amount}>{money(sum(sales))}</div>
           <div className={c.bars}>
-            {sales.map((day, i) => (
-              <div key={i}>
-                <strong>{money(day)}</strong>
-                <i style={{ height: `${(day / 1500) * 80}%` }} />
-                {"Mon Tue Wed Thu Fri Sat Sun".split(" ")[i]}
-              </div>
+            {sales.map((amount, i) => (
+              <button
+                key={i}
+                aria-label={
+                  days[i] +
+                  " orders · " +
+                  money(amount) +
+                  " paid · " +
+                  money(waiting[i]) +
+                  " waiting"
+                }
+                aria-pressed={i === day}
+                onClick={() => {
+                  resetList();
+                  setDay(day === i ? null : i);
+                  requestAnimationFrame(() =>
+                    list.current?.scrollIntoView({ block: "start", behavior: "instant" })
+                  );
+                }}
+              >
+                <strong>{money(amount)}</strong>
+                <i style={{ height: (amount / peak) * 72 + "%" }}>
+                  <i
+                    style={{ height: (amount ? (waiting[i] / amount) * 100 : 0) + "%" }}
+                  />
+                </i>
+                {days[i]}
+              </button>
             ))}
+          </div>
+          <div className={c.shipKey}>
+            <span>Shipped · {money(paid(filtered) - paid(queue))}</span>
+            <span>Waiting · {money(paid(queue))}</span>
           </div>
         </section>
         <section className={`${s.panel} ${c.mix}`}>
           <h2>Channel mix</h2>
           <small>All sales this week</small>
           <div className={c.strip}>
-            {daily.map((values, i) => (
-              <i key={i} style={{ flex: sum(values) }} />
+            {mix.map((value, i) => (
+              <i key={i} style={{ flex: value }} />
             ))}
           </div>
-          {daily.map((values, i) => (
+          {mix.map((value, i) => (
             <div className={c.stage} key={i}>
               <i />
               {channels[i + 1]}
-              <strong>{money(sum(values))}</strong>
+              <strong>{money(value)}</strong>
             </div>
           ))}
           <div className={c.pending} role="status">
@@ -597,12 +1032,35 @@ export function Tide() {
           </div>
         </section>
       </div>
-      <section className={`${s.panel} ${c.queue}`}>
+      {creating && (
+        <NewOrder
+          channel={channel}
+          close={() => setCreating(false)}
+          save={(order) => {
+            const id =
+              "TS-" +
+              (9025 + workspace.data.length - orders.length - shippedOrders.length);
+            workspace.commit(
+              [{ ...order, id }, ...workspace.data],
+              id + " · Paid " + money(order.unit * order.qty) + " · " + order.city
+            );
+            resetList();
+            if (channel) setChannel(order.source);
+            setCreating(false);
+          }}
+        />
+      )}
+      <section ref={list} className={`${s.panel} ${c.queue}`}>
         <div className={c.between}>
           <h2>Fulfilment · {shown.length}</h2>
           <small>{channels[channel]} · Paid orders</small>
         </div>
         <div className={w.actions}>
+          {day !== null && (
+            <button className={s.action} onClick={() => setDay(null)}>
+              {days[day]} · Clear day ×
+            </button>
+          )}
           <Search label="Find order, item or city" value={query} onChange={setQuery} />
           <select
             aria-label="Fulfilment status"
@@ -622,7 +1080,7 @@ export function Tide() {
               <ArrowUpRight size={15} />
             </button>
             <small>
-              #{o.id} · {o.city}
+              #{o.id} · {o.city} · {days[o.day]}
               <br />
               {channels[o.source]} · {o.state}
             </small>

@@ -60,3 +60,4 @@
   .search {width:100%}
   .sheet input,.sheet textarea,.sheet select,.actions select,.field input,.field select,.search {font-size:16px}
 }
+.sheet input[type=range] {accent-color:var(--key);padding:0;cursor:pointer}

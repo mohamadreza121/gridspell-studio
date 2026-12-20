@@ -115,3 +115,93 @@ test("project risks and timeline reflect task changes", async ({ page }) => {
     page.getByRole("button", { name: /Design · Product pages, June 3 to 10/ })
   ).toBeVisible();
 });
+
+test("Orbit keeps closed revenue separate from projected sales, including undo", async ({
+  page
+}) => {
+  await page.goto("/dashboards/sales");
+  const chart = page.getByRole("slider", { name: "Inspect monthly revenue" });
+  await expect(chart).toHaveAttribute("aria-valuetext", /Dec.*86,000/);
+  await click(page, "Model forecast");
+  await page.getByRole("slider", { name: "Proposal win rate" }).press("End");
+  await expect(page.getByRole("dialog")).toContainText("$118,780");
+  await click(page, "Apply forecast");
+  await expect(page.getByText("$32,780 weighted forecast")).toBeVisible();
+  await expect(chart).toHaveAttribute("aria-valuetext", /Dec.*86,000/);
+  await page.getByLabel("Stage for Arc Studios").selectOption({ label: "Won" });
+  await expect(chart).toHaveAttribute("aria-valuetext", /Dec.*110,800/);
+  await expect(page.getByText("$618,800", { exact: true })).toBeVisible();
+  await expect(page.getByText("$7,980 weighted forecast")).toBeVisible();
+  await click(page, "December breakdown");
+  const panel = page.getByRole("dialog");
+  await expect(panel).toContainText("$74,400");
+  await expect(panel).toContainText("$24,800");
+  await expect(panel).toContainText("$110,800");
+  await click(page, "Close panel");
+  await click(page, "Show Won deals");
+  await expect(page.getByText("Opportunities · 2")).toBeVisible();
+  await click(page, "Undo edit");
+  await expect(chart).toHaveAttribute("aria-valuetext", /Dec.*86,000/);
+  await expect(page.getByText("Opportunities · 1")).toBeVisible();
+});
+
+test("Relay advances route time and checks the response deadline", async ({ page }) => {
+  await page.goto("/dashboards/field-service");
+  await click(page, "Dispatch Crew 04");
+  await click(page, "Advance 10 min");
+  await expect(page.getByText(/Crew 04 to Kingston Works/)).toContainText("6 min");
+  await click(page, "Advance 10 min");
+  await expect(page.getByRole("status")).toContainText("Crew 04 on site");
+  await expect(page.getByText("Arrived 09:26 · 4 min to spare")).toBeVisible();
+  await click(page, "Undo");
+  await expect(page.getByRole("status")).toContainText("en route");
+});
+
+test("Depot nets incoming units against demand by supplier", async ({ page }) => {
+  await page.goto("/dashboards/inventory");
+  await click(page, "Days left");
+  await expect(page.getByRole("button", { name: /Bin B02/ })).toContainText("2d");
+  await click(page, "Plan purchase");
+  await page.getByRole("combobox", { name: "Supplier" }).selectOption("Forge Hardware");
+  await click(page, "Order 2 items · $552");
+  await expect(page.getByRole("status")).toContainText("32 on order");
+  await click(page, "Plan purchase");
+  await expect(page.getByRole("button", { name: "Already covered" })).toBeDisabled();
+});
+
+test("Tide reconciles the chart with orders, shipping and day filters", async ({
+  page
+}) => {
+  await page.goto("/dashboards/orders");
+  await click(page, "New order");
+  await click(page, "Add order · $36");
+  const sunday = page.getByRole("button", { name: /Sun orders/ });
+  await expect(sunday).toHaveAccessibleName(/314 waiting/);
+  await sunday.click();
+  await expect(page.getByText("Fulfilment · 4")).toBeVisible();
+  await click(page, "Ship order TS-9025");
+  await expect(sunday).toHaveAccessibleName(/278 waiting/);
+});
+
+test("Maison reconciles payments and the weekly statement", async ({ page }) => {
+  await page.goto("/dashboards/bookings");
+  const balances = page.getByRole("button", { name: /Review balances/ });
+  const initial = await balances.innerText();
+  await balances.click();
+  await page.getByRole("button", { name: "Review $85" }).first().click();
+  await click(page, "Record $85 payment");
+  await expect(balances).not.toHaveText(initial);
+  await expect(page.getByText(/booked · \$85 collected/)).toBeVisible();
+  await click(page, "Undo");
+  await expect(balances).toHaveText(initial);
+});
+
+test("Phase rebalances outstanding tasks between people", async ({ page }) => {
+  await page.goto("/dashboards/projects");
+  await page.getByRole("button", { name: /Elena Patel.*2 open/ }).click();
+  await click(page, "Edit Hand off designs");
+  await page.getByRole("combobox", { name: "Assignee" }).selectOption("Ruby Li");
+  await click(page, "Save task");
+  await page.getByRole("button", { name: /Ruby Li.*1 open/ }).click();
+  await expect(page.getByText("Hand off designs", { exact: true })).toBeVisible();
+});

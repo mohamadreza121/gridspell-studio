@@ -3,6 +3,8 @@ import w from "./Workspace.module.css";
 import { useRef, useState } from "react";
 import {
   Boxes,
+  FastForward,
+  ClipboardList,
   Check,
   Compass,
   Navigation,
@@ -10,7 +12,7 @@ import {
   RadioTower,
   Truck
 } from "lucide-react";
-import { Brand, Metrics } from "./Controls";
+import { Brand, Metrics, Switcher } from "./Controls";
 import s from "./Demo.module.css";
 import c from "./Operations.module.css";
 
@@ -62,7 +64,7 @@ const calls = [
 ];
 const crews = ["Crew 04", "Crew 12", "Crew 06", "Crew 08"];
 
-function Streets({ route }: { route: string }) {
+function Streets({ route, progress }: { route: string; progress: number | null }) {
   return (
     <svg
       className={c.streets}
@@ -136,17 +138,50 @@ function Streets({ route }: { route: string }) {
         strokeDasharray="8 16"
         d={route}
       />
+      {progress !== null && (
+        <>
+          <path
+            d={route}
+            pathLength={100}
+            stroke="#7ceaba"
+            strokeWidth="9"
+            fill="none"
+            strokeDasharray={progress + " 101"}
+          />
+          <path
+            d={route}
+            pathLength={100}
+            stroke="white"
+            strokeWidth="19"
+            strokeLinecap="round"
+            fill="none"
+            strokeDasharray="0 101"
+            strokeDashoffset={-progress}
+          />
+        </>
+      )}
     </svg>
   );
 }
 
 const phases = ["Queued", "En route", "On site", "Complete"];
 const leads = ["M. Chen", "L. Patel", "A. Santos", "S. Walker"];
+const clock = (minute: number) =>
+  String(Math.floor(minute / 60)).padStart(2, "0") +
+  ":" +
+  String(minute % 60).padStart(2, "0");
+const deadlines = calls.map((call) => {
+  const [h, m] = call.deadline.split(":").map(Number);
+  return h * 60 + m;
+});
 export function Relay() {
   const [focus, setFocus] = useState(0);
   const [choice, setChoice] = useState("");
-  const workspace = useWorkspace(calls.map(() => ({ crew: "", phase: 0 })));
-  const jobs = workspace.data;
+  const workspace = useWorkspace({
+    now: 550,
+    jobs: calls.map(() => ({ crew: "", phase: 0, arrival: 0, start: 0 }))
+  });
+  const { jobs, now } = workspace.data;
   const free = crews.filter(
     (crew) => !jobs.some((j) => j.crew === crew && j.phase > 0 && j.phase < 3)
   );
@@ -156,6 +191,25 @@ export function Relay() {
   const queued = jobs.findIndex((j) => j.phase === 0);
   const completed = jobs.filter((j) => j.phase === 3).length;
   const eta = (crew: string, i: number) => calls[i].minutes + crews.indexOf(crew) * 3;
+  function advanceClock() {
+    const time = now + 10;
+    const arrived = jobs.filter((j) => j.phase === 1 && j.arrival <= time);
+    workspace.commit(
+      {
+        now: time,
+        jobs: jobs.map((j) => (arrived.includes(j) ? { ...j, phase: 2 } : j))
+      },
+      clock(time) +
+        " · " +
+        (arrived.length
+          ? arrived.map((j) => j.crew + " on site").join(", ")
+          : "Shift advanced by 10 min")
+    );
+  }
+  function arrival(i: number) {
+    return jobs[i].phase ? jobs[i].arrival : now + eta(i === focus ? next : free[0], i);
+  }
+  const delayed = jobs.filter((_, i) => arrival(i) > deadlines[i]).length;
   const assignment = useRef<HTMLDivElement>(null);
   function focusJob(i: number) {
     assignment.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
@@ -165,7 +219,20 @@ export function Relay() {
   function advance(phase: number) {
     const crew = phase === 0 ? "" : phase === 1 ? next : job.crew;
     workspace.commit(
-      jobs.map((prev, i) => (i === focus ? { phase, crew } : prev)),
+      {
+        now,
+        jobs: jobs.map((prev, i) =>
+          i === focus
+            ? {
+                phase,
+                crew,
+                start: phase === 1 ? now : prev.start,
+                arrival:
+                  phase === 1 ? now + eta(crew, i) : phase === 2 ? now : prev.arrival
+              }
+            : prev
+        )
+      },
       `${call.site} · ${crew || "Assignment cancelled"} · ${phases[phase]}`
     );
     setChoice("");
@@ -201,7 +268,17 @@ export function Relay() {
         }
         report="relay-work-orders"
         rows={[
-          ["Site", "Address", "Work", "Priority", "Respond by", "Crew", "Status"],
+          [
+            "Site",
+            "Address",
+            "Work",
+            "Priority",
+            "Respond by",
+            "Crew",
+            "Status",
+            "Arrival or ETA",
+            "Deadline"
+          ],
           ...calls.map((c, i) => [
             c.site,
             c.address,
@@ -209,10 +286,15 @@ export function Relay() {
             c.priority,
             c.deadline,
             jobs[i].crew,
-            phases[jobs[i].phase]
+            phases[jobs[i].phase],
+            clock(arrival(i)),
+            arrival(i) > deadlines[i] ? "Late" : "On time"
           ])
         ]}
       >
+        <button className={w.subtle} disabled={now >= 17 * 60} onClick={advanceClock}>
+          <FastForward size={15} /> Advance 10 min
+        </button>
         {queued >= 0 && queued !== focus && (
           <button className={s.action} onClick={() => focusJob(queued)}>
             Locate next call
@@ -221,7 +303,17 @@ export function Relay() {
       </WorkBar>
       <div className={s.split}>
         <div className={c.map} role="group" aria-label="Service area map">
-          <Streets route={job.phase >= 2 ? "" : call.route} />
+          <Streets
+            route={job.phase >= 2 ? "" : call.route}
+            progress={
+              job.phase === 1
+                ? (100 * (now - job.start)) / (job.arrival - job.start)
+                : null
+            }
+          />
+          <div className={c.clock}>
+            <b>{clock(now)}</b> · {delayed ? delayed + " late or at risk" : "All on time"}
+          </div>
           <span>West End</span>
           <span>Midtown</span>
           <span>Harbour</span>
@@ -239,13 +331,18 @@ export function Relay() {
               onClick={() => focusJob(i)}
               aria-label={`Locate ${item.site}`}
             >
-              {i + 1}
+              {jobs[i].phase === 3 ? <Check size={17} /> : i + 1}
             </button>
           ))}
           <div className={c.mapLabel}>
             <Navigation size={16} />{" "}
             {job.phase < 2
-              ? "Depot to " + call.site + " · " + eta(job.crew || next, focus) + " min"
+              ? (job.phase ? job.crew : "Depot") +
+                " to " +
+                call.site +
+                " · " +
+                (arrival(focus) - now) +
+                " min"
               : call.site + " · " + phases[job.phase]}
           </div>
         </div>
@@ -261,15 +358,30 @@ export function Relay() {
               <span>{i + 1}</span>
               <b>
                 {item.site}
-                <small>{item.task}</small>
+                <small>
+                  {item.task} · {clock(arrival(i))}
+                </small>
               </b>
-              <em>{jobs[i].phase ? phases[jobs[i].phase] : item.priority}</em>
+              <em data-late={arrival(i) > deadlines[i]}>
+                {jobs[i].phase ? phases[jobs[i].phase] : item.priority}
+                {arrival(i) > deadlines[i] && (
+                  <>
+                    <br />
+                    {jobs[i].phase >= 2 ? "Late" : "At risk"}
+                  </>
+                )}
+              </em>
             </button>
           ))}
           <div ref={assignment} className={c.assignment}>
             <small>
               {call.address} · {call.priority} · By {call.deadline}
             </small>
+            <div className={c.eta} data-late={arrival(focus) > deadlines[focus]}>
+              {job.phase >= 2 ? "Arrived" : "ETA"} {clock(arrival(focus))} ·{" "}
+              {Math.abs(deadlines[focus] - arrival(focus))} min{" "}
+              {arrival(focus) > deadlines[focus] ? "late" : "to spare"}
+            </div>
             {job.phase === 0 && (
               <label className={w.field}>
                 Available crew
@@ -356,7 +468,12 @@ const bin = (i: number) => `${"ABCD"[Math.floor(i / 4)]}0${(i % 4) + 1}`;
 const unitCosts = [2, 7, 13, 4, 15, 6, 1, 3, 11, 4, 9, 6, 12, 25, 18, 22];
 const vendors = ["North Supply", "Forge Hardware", "Westline", "Summit Tools"];
 const dollars = (n: number) => "$" + n.toLocaleString("en-CA");
+const dailyUse = [4, 3, 5, 2, 6, 4, 5, 2, 7, 5, 4, 2, 6, 4, 3, 5];
 export function Depot() {
+  const [mode, setMode] = useState(0);
+  const [plan, setPlan] = useState(false);
+  const [horizon, setHorizon] = useState(10);
+  const [supplier, setSupplier] = useState("All suppliers");
   const [selected, setSelected] = useState(5);
   const [query, setQuery] = useState("");
   const [lowOnly, setLowOnly] = useState(false);
@@ -387,6 +504,26 @@ export function Depot() {
           .toLowerCase()
           .includes(query.trim().toLowerCase())
     );
+  const proposed = workspace.data
+    .map((it, i) => ({
+      ...it,
+      i,
+      units: Math.max(0, Math.min(100, horizon * dailyUse[i]) - it.qty - it.ordered)
+    }))
+    .filter(
+      (it) => it.units > 0 && (supplier === "All suppliers" || supplier === it.vendor)
+    );
+  const purchaseCost = proposed.reduce((n, it) => n + it.units * it.cost, 0);
+  function purchase() {
+    const next = [...workspace.data];
+    for (const { i, units } of proposed)
+      next[i] = { ...next[i], ordered: next[i].ordered + units };
+    workspace.commit(
+      next,
+      `Ordered ${horizon} days of cover · ${supplier} · ${dollars(purchaseCost)}`
+    );
+    setPlan(false);
+  }
   function adjust(amount: number) {
     const next = {
       ...item,
@@ -441,6 +578,9 @@ export function Depot() {
           ])
         ]}
       >
+        <button className={w.subtle} onClick={() => setPlan(true)}>
+          <ClipboardList size={16} /> Plan purchase
+        </button>
         {need.length > 0 && (
           <button className={s.action} onClick={replenish}>
             Reorder low stock ·{" "}
@@ -455,6 +595,14 @@ export function Depot() {
             <small>Low · under 20</small>
             <small>In stock</small>
           </div>
+          <div className={c.mode}>
+            <Switcher
+              label="Bin metric"
+              options={["Units", "Days left", "Value"]}
+              current={mode}
+              onSelect={setMode}
+            />
+          </div>
           <div className={c.floor}>
             {stock.map((value, i) => (
               <button
@@ -465,9 +613,24 @@ export function Depot() {
                 aria-label={`Bin ${bin(i)}, ${inventory[i][0]}, ${value} units`}
               >
                 {bin(i)}
-                <strong>{value}</strong>
+                <strong>
+                  {mode === 0
+                    ? value
+                    : mode === 1
+                      ? Math.floor(value / dailyUse[i]) + "d"
+                      : dollars(value * unitCosts[i])}
+                </strong>
                 <span>
-                  <i style={{ width: value + "%" }} />
+                  <i
+                    style={{
+                      width:
+                        (mode === 0
+                          ? value
+                          : mode === 1
+                            ? Math.min(100, (value / dailyUse[i] / 30) * 100)
+                            : (value * unitCosts[i]) / 25) + "%"
+                    }}
+                  />
                 </span>
               </button>
             ))}
@@ -500,6 +663,10 @@ export function Depot() {
           <p role="status">
             {qty} of 100 units · Minimum 20
             {item.ordered > 0 ? " · " + item.ordered + " on order" : ""}
+          </p>
+          <p>
+            {Math.floor(qty / dailyUse[selected])} full days left at {dailyUse[selected]}
+            /day · {dollars(qty * item.cost)}
           </p>
           {shipment ? (
             <button className={s.action} onClick={() => adjust(shipment)}>
@@ -554,6 +721,52 @@ export function Depot() {
           </div>
         ))}
       </section>
+      {plan && (
+        <Sheet title="Plan a purchase" onDismiss={() => setPlan(false)}>
+          <p>
+            Cover estimated daily use after stock on hand and incoming orders. Each bin
+            holds up to 100 units.
+          </p>
+          <label>
+            Supplier
+            <select value={supplier} onChange={(e) => setSupplier(e.target.value)}>
+              {["All suppliers", ...vendors].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Days of supply · {horizon}
+            <input
+              type="range"
+              aria-label="Days of supply"
+              min={3}
+              max={14}
+              value={horizon}
+              onChange={(e) => setHorizon(Number(e.target.value))}
+            />
+          </label>
+          <button className={s.action} disabled={!proposed.length} onClick={purchase}>
+            {proposed.length
+              ? "Order " + proposed.length + " items · " + dollars(purchaseCost)
+              : "Already covered"}
+          </button>
+          <div>
+            {proposed.map((it) => (
+              <div className={w.line} key={it.i}>
+                <b>
+                  {it.name} × {it.units}
+                </b>
+                <b>{dollars(it.units * it.cost)}</b>
+                <small>
+                  {it.vendor} · {dailyUse[it.i]}/day · {it.qty} available · {it.ordered}{" "}
+                  incoming
+                </small>
+              </div>
+            ))}
+          </div>
+        </Sheet>
+      )}
       {movement && (
         <Sheet
           title={bin(selected) + " · " + item.name}

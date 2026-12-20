@@ -59,3 +59,11 @@
 .roster b {display:block;margin-top:5px}
 .bin button + button {margin-top:8px;background:transparent;color:white;border-color:#ffffff66}
 .bin > svg {max-height:260px}
+.clock {position:absolute;top:14px;left:14px;background:#0e141cee;display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:9px;border:1px solid var(--rule);font-size:13px}
+.clock b {font-family:var(--font-mono);color:#ff9c68}
+.eta {font-size:13px;margin-top:5px;color:#7ceaba}
+.call em[data-late=true],.eta[data-late=true] {color:#ffa8a8}
+.pin[data-phase="1"]:not([aria-pressed=true]) {background:#3260b4}
+.pin[data-phase="2"]:not([aria-pressed=true]) {background:#16685c}
+.mode {margin-top:14px;display:flex}
+@media(max-width:650px){.floor strong{font-size:clamp(14px,4.4vw,22px)}.mode button{padding-inline:7px}.mapLabel{font-size:11px;max-width:90%}}

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { WorkBar, Sheet, useWorkspace } from "./Workspace";
 import w from "./Workspace.module.css";
 import { CalendarDays, Flower2, Layers, Plus } from "lucide-react";
-import { Brand, Metrics, Switcher } from "./Controls";
+import { Brand, Metrics } from "./Controls";
 import s from "./Demo.module.css";
 import c from "./Planning.module.css";
 
@@ -47,19 +47,21 @@ export function Maison() {
   const workspace = useWorkspace({ calendar, waiting });
   const { calendar: book, waiting: list } = workspace.data;
   const [edit, setEdit] = useState<number | null>(null);
+  const [balances, setBalances] = useState(false);
   const [selectedGuest, setGuest] = useState("");
   const guest = list.includes(selectedGuest) ? selectedGuest : list[0];
   const appointments = book.filter((slot) => slot.day === day);
   const free = appointments.filter((slot) => !slot.guest).length;
   const current = edit === null ? null : book[edit];
-  const paid = appointments.reduce(
-    (n, slot) => n + (slot.paid ? fees[slot.member] : 0),
-    0
-  );
-  const revenue = appointments.reduce(
-    (n, slot) => n + (slot.guest ? fees[slot.member] : 0),
-    0
-  );
+  function totals(group: typeof book) {
+    const visits = group.filter((slot) => slot.guest);
+    const booked = visits.reduce((n, v) => n + fees[v.member], 0);
+    const collected = visits.reduce((n, v) => n + (v.paid ? fees[v.member] : 0), 0);
+    return { booked, collected, due: booked - collected, count: visits.length };
+  }
+  const week = totals(book);
+  const { booked: revenue, collected: paid } = totals(appointments);
+  const outstanding = appointments.filter((slot) => slot.guest && !slot.paid);
   function reserve(index: number, name: string) {
     const slot = book[index];
     if (slot.guest) return;
@@ -103,12 +105,31 @@ export function Maison() {
       </Brand>
       <div className={s.heading}>
         <h1>Appointments</h1>
-        <Switcher
-          label="Appointment day"
-          options={weekdays}
-          current={day}
-          onSelect={setDay}
-        />
+        <button className={w.subtle} onClick={() => setBalances(true)}>
+          Review balances · ${week.due} this week
+        </button>
+      </div>
+      <div className={c.week} role="group" aria-label="Appointment day">
+        {weekdays.map((label, d) => {
+          const stats = totals(book.filter((v) => v.day === d));
+          return (
+            <button
+              key={d}
+              aria-label={label}
+              aria-pressed={day === d}
+              onClick={() => setDay(d)}
+            >
+              <b>{label}</b>
+              <span>${stats.booked}</span>
+              <i>
+                <i style={{ width: (100 * stats.count) / slots.length + "%" }} />
+              </i>
+              <span>
+                {stats.count}/{slots.length} <span>booked</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
       <WorkBar
         workspace={workspace}
@@ -155,6 +176,47 @@ export function Maison() {
           </>
         )}
       </WorkBar>
+      {balances && (
+        <Sheet title="Weekly balances" onDismiss={() => setBalances(false)}>
+          <p>
+            ${week.booked} booked · ${week.collected} collected · ${week.due} outstanding
+          </p>
+          <div className={c.balances}>
+            {weekdays.map((label, d) => {
+              const stats = totals(book.filter((v) => v.day === d));
+              return (
+                <button key={label} aria-pressed={day === d} onClick={() => setDay(d)}>
+                  <b>{label}</b>
+                  <span>${stats.due}</span>
+                </button>
+              );
+            })}
+          </div>
+          <h2>
+            {weekdays[day]} · {outstanding.length} unpaid visits
+          </h2>
+          <div>
+            {outstanding.map((v) => (
+              <div className={w.line} key={v.label}>
+                <b>{v.guest}</b>
+                <button
+                  className={w.subtle}
+                  onClick={() => {
+                    setBalances(false);
+                    setEdit(book.indexOf(v));
+                  }}
+                >
+                  Review ${fees[v.member]}
+                </button>
+                <small>
+                  {v.time} · {team[v.member]} · {services[v.member]}
+                </small>
+              </div>
+            ))}
+            {!outstanding.length && <p>All booked visits for this day are paid.</p>}
+          </div>
+        </Sheet>
+      )}
       <div className={c.summary}>
         <CalendarDays size={20} />
         <strong>{weekdays[day]} Nov</strong>
@@ -176,7 +238,12 @@ export function Maison() {
           <div key={name} className={c.specialist}>
             <h2>
               <i>{name[0]}</i>
-              {name}
+              <span>
+                {name}
+                <small className={c.performance}>
+                  ${totals(appointments.filter((v) => v.member === member)).booked} booked
+                </small>
+              </span>
             </h2>
             {times.map((time, i) => {
               const index = day * slots.length + i * team.length + member;
@@ -346,10 +413,21 @@ export function Phase() {
   const overdue = tasks.filter(late);
   const risks = tasks.filter((t) => t.blocker || late(t));
   const item = edit !== null ? tasks[edit] : null;
+  const [assignee, setAssignee] = useState("");
+  const load = owners.map((name) => {
+    const open = tasks.filter((t) => t.owner === name && !t.done);
+    return { name, open: open.length, urgent: open.filter((t) => t.due <= today).length };
+  });
   const [onlyRisk, setOnlyRisk] = useState(false);
   const visible = tasks
     .map((t, i) => ({ ...t, index: i }))
-    .filter((t) => (onlyRisk ? t.blocker || late(t) : t.team === focus));
+    .filter((t) =>
+      assignee
+        ? t.owner === assignee && !t.done
+        : onlyRisk
+          ? t.blocker || late(t)
+          : t.team === focus
+    );
   function save(i: number, task: Task, action: string) {
     const next = [...tasks];
     next[i] = task;
@@ -366,6 +444,7 @@ export function Phase() {
     showTasks();
     setFocus(i);
     setOnlyRisk(false);
+    setAssignee("");
   }
   return (
     <>
@@ -408,6 +487,7 @@ export function Phase() {
         <button
           className={s.action}
           onClick={() => {
+            setAssignee("");
             setOnlyRisk(!onlyRisk);
             showTasks();
           }}
@@ -434,7 +514,7 @@ export function Phase() {
             <button
               key={row.team}
               onClick={() => select(i)}
-              aria-pressed={!onlyRisk && focus === i}
+              aria-pressed={!assignee && !onlyRisk && focus === i}
               aria-label={`${row.team} · ${row.title}, June ${row.from} to ${end}`}
             >
               <strong>
@@ -456,14 +536,56 @@ export function Phase() {
           );
         })}
       </section>
+      <section className={s.panel + " " + c.workload}>
+        <div>
+          <h2>Team workload</h2>
+          <small>Select a person to review and reassign open tasks.</small>
+        </div>
+        <div className={c.people}>
+          {load.map(({ name, open, urgent }, i) => (
+            <button
+              key={name}
+              aria-pressed={assignee === name}
+              onClick={() => {
+                setOnlyRisk(false);
+                setAssignee(assignee === name ? "" : name);
+                showTasks();
+              }}
+            >
+              <b>{name}</b>
+              <small>
+                {open} open · {urgent} due now
+              </small>
+              <i>
+                <i
+                  style={{
+                    width:
+                      (open / Math.max(3, ...load.map((person) => person.open))) * 100 +
+                      "%",
+                    background: schedule[i].color
+                  }}
+                />
+              </i>
+            </button>
+          ))}
+        </div>
+      </section>
       <section ref={taskPanel} className={s.panel + " " + c.tasks}>
         <div className={w.actions}>
-          <h2>{onlyRisk ? "Launch risks" : current.title}</h2>
+          <h2>{assignee || (onlyRisk ? "Launch risks" : current.title)}</h2>
           <small>
-            {onlyRisk ? "Across all teams" : current.team} · {visible.length} tasks
+            {onlyRisk || assignee ? "Across all teams" : current.team} · {visible.length}{" "}
+            tasks
           </small>
         </div>
-        {!visible.length && <p>No blocked or overdue tasks.</p>}
+        {assignee && (
+          <button className={w.subtle} onClick={() => setAssignee("")}>
+            Back to {current.team}
+          </button>
+        )}
+        {!visible.length && (
+          <p>{assignee ? "No open tasks assigned." : "No blocked or overdue tasks."}</p>
+        )}
         {visible.map((t) => (
           <div className={w.line} key={t.index}>
             <label>
@@ -483,7 +605,7 @@ export function Phase() {
             </label>
             <div>
               <small>
-                {t.owner} · June {t.due}
+                {assignee ? schedule[t.team].team : t.owner} · June {t.due}
               </small>
               {t.blocker && <small>{t.blocker}</small>}
             </div>
@@ -546,9 +668,14 @@ export function Phase() {
             </label>
             <label>
               Assignee
-              <select name="owner" defaultValue={item?.owner ?? owners[focus]}>
-                {owners.map((name) => (
-                  <option key={name}>{name}</option>
+              <select
+                name="owner"
+                defaultValue={item?.owner ?? (assignee || owners[focus])}
+              >
+                {load.map(({ name, open, urgent }) => (
+                  <option key={name} value={name}>
+                    {name} · {open} open · {urgent} due now
+                  </option>
                 ))}
               </select>
             </label>

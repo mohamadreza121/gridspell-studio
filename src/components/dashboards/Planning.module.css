@@ -66,3 +66,25 @@
  .tasks label {min-height:30px}
  .maison .session {padding-inline:3px}
 }
+.week,.balances,.people {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.week button,.balances button,.people button {display:grid;gap:5px;min-width:0;border:1px solid var(--rule);border-radius:10px;text-align:left;padding:12px 16px;background:var(--panel);font-size:13px}
+.week button[aria-pressed=true],.balances button[aria-pressed=true] {background:var(--key);color:white}
+.week button:hover,.balances button:hover,.people button:hover,.people button[aria-pressed=true]{border-color:var(--key)}
+.week i,.people i {display:block;height:5px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.week i i {background:currentColor}
+.week button>span:first-of-type {font:24px Georgia,serif;letter-spacing:-.03em}
+.week button>span:last-of-type {opacity:.86}
+.specialist .performance {display:block;font:12px var(--font-sans, sans-serif);letter-spacing:0}
+.workload {margin-top:18px;padding-block:16px}
+.workload>div:first-child {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.people {margin:14px 0 0}
+.people button {background:#ffffff05;gap:8px;padding:12px}
+.people button small {font-size:12px}
+@media(max-width:760px){
+ .people {grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}
+ .week,.balances {gap:3px}
+ .maison .week button,.maison .balances button{padding:9px 3px;text-align:center;font-size:clamp(10px,2.7vw,13px)}
+ .week button>span:first-of-type{font-size:clamp(14px,4vw,21px)}
+ .week span span{display:none}
+ .specialist .performance{font-size:10px;margin-top:5px}
+}
