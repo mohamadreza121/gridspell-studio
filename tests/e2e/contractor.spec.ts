@@ -129,3 +129,24 @@ test("contractor accordion switches drawings and sends the matching footprint to
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
+
+test("contractor logo loads alongside the estimate link at every viewport", async ({
+  page
+}) => {
+  await page.goto("/demo/contractor-pro");
+  const cover = page.locator("[data-contractor-cover]");
+  const brand = cover.getByRole("link", { name: "True North", exact: true });
+  await expect(brand).toHaveAttribute("href", "#truenorth");
+  const logo = brand.getByRole("img");
+  await logo.evaluate((image: HTMLImageElement) => image.decode());
+  await expect(logo).toBeInViewport({ ratio: 1 });
+  const estimate = cover.getByRole("link", { name: "Get an estimate" });
+  await expect(estimate).toBeInViewport({ ratio: 1 });
+  const image = (await logo.boundingBox())!;
+  const button = (await estimate.boundingBox())!;
+  expect(image.width).toBeGreaterThanOrEqual(120);
+  expect(image.x + image.width).toBeLessThan(button.x);
+  expect(
+    Math.abs(image.y + image.height / 2 - button.y - button.height / 2)
+  ).toBeLessThan(2);
+});

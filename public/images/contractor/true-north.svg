@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 304 96" width="304" height="96" role="img" aria-labelledby="name">
+  <title id="name">True North</title>
+  <path fill="#EB2F33" d="M55 0 67 20 79 15 71 48 87 32 91 42 109 37 102 57 110 62 92 78 92 86 55 53 18 86 18 78 0 62 8 57 1 37 19 42 23 32 39 48 31 15 43 20Z"/>
+  <g fill="#F8FAFC">
+    <path d="M18 85 55 52 92 85V96L55 64 18 96ZM47.5 78h6v6h-6zm9 0h6v6h-6zm-9 9h6v6h-6zm9 0h6v6h-6z"/>
+    <!-- TRUE -->
+    <path d="M116 9h36v10h-12v29h-12V19h-12z"/>
+    <path fill-rule="evenodd" d="M156 9h32l6 6v14l-6 6h-4l13 13h-15l-14-15v15h-12zm12 10v7h14v-7z"/>
+    <path d="M199 9h12v28h17V9h12v33l-6 6h-29l-6-6zM244 9h36v10h-24v5h20v9h-20v5h24v10h-36z"/>
+    <!-- NORTH -->
+    <path d="M116 53h11l15 21V53h11v40h-11l-15-21v21h-11z"/>
+    <path fill-rule="evenodd" d="M163 53h26l6 6v28l-6 6h-26l-6-6V59zm13 6-12 12h7v13h10V71h7z"/>
+    <path fill-rule="evenodd" d="M199 53h29l6 6v14l-5 5h-4l13 15h-14l-14-17v17h-11zm11 10v6h13v-6z"/>
+    <path d="M237 53h32v10h-10v30h-12V63h-10zM273 53h11v14h9V53h11v40h-11V77h-9v16h-11z"/>
+  </g>
+</svg>
