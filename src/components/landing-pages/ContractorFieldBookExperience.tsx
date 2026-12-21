@@ -144,14 +144,14 @@ const reviews = [
 function Brand() {
   return (
     <a href="#truenorth" className={s.brand}>
-      <svg viewBox="0 0 50 42" width="46" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M0 24 23 1l24 23v11L23 12 0 35zM14 30l9-9 9 9v11h-7V31l-4 4v6h-7z"
-        />
-        <path fill="#eb2f33" d="M35 2h8v13L35 7z" />
-      </svg>
-      TrueNorth
+      <Image
+        src="/images/contractor/true-north.svg"
+        width={304}
+        height={96}
+        priority
+        unoptimized
+        alt="True North"
+      />
     </a>
   );
 }
