@@ -25,7 +25,7 @@ import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { ActionButton } from "@/components/ui/ActionControl";
 import { bookingBudget, bookingFeatures, bookingType, monthlySelection, monthlyServices, monthlyType, type MonthlyId, carePrices, packagePrices, packages, type PricingPackageId } from "@/config/packages";
 import { trackAnalyticsEvent } from "@/lib/analytics-client";
-import { contractorOptions, contractorPlans } from "@/config/construction";
+import { contractorOptions, contractorDefaults } from "@/config/construction";
 import { dashboards, dashboardFeatures, dashboardLabel, dashboardProjectType } from "@/config/dashboards";
 import { leadSchema, type LeadField } from "@/validations/lead";
 
@@ -601,7 +601,7 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
                 <p className="mt-4 text-sm leading-6 text-[#c7cadd]">
                   Which features would you like from {dashboard.name}? Select any that apply.
                 </p>
-                {serviceChoices(dashboardFeatures[dashboard.slug], projectSource === "construction" && dashboard.slug === "field-service" ? [0, 1] : [])}
+                {serviceChoices(dashboardFeatures[dashboard.slug])}
               </div>
             )}
           </fieldset>
@@ -611,7 +611,7 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
           <fieldset key={packageChoice} className="project-brief-step">
             <legend>Contractor website features</legend>
             <p className="mt-4 text-sm leading-7 text-white/70">Edit this list to fit your trade. We’ll confirm any additional costs before you commit.</p>
-            {serviceChoices(contractorOptions, contractorPlans[packageChoice as PricingPackageId]?.features)}
+            {serviceChoices(contractorOptions, contractorDefaults[packageChoice as PricingPackageId])}
           </fieldset>
         )}
 

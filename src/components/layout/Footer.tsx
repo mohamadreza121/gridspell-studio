@@ -29,9 +29,6 @@ export function Footer() {
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.34em] text-white/68">Explore</p>
               <div className="mt-6 grid gap-3">
-                <Link href="/industries/construction" className="text-sm text-white/68 transition hover:text-white">
-                  For contractors
-                </Link>
                 {marketingNavigation.map((item) => (
                   <Link
                     key={item.href}

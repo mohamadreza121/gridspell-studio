@@ -12,12 +12,13 @@ test("contractor comparison reveals both stages of the same room", async ({ page
   await expect(slider).toHaveValue("50");
   await slider.press("ArrowRight");
   await expect(slider).toHaveValue("51");
-  for (const [name, value] of [
-    ["After", "0"],
-    ["Before", "100"],
-    ["Split", "50"]
+  await expect(page.locator("#proof button")).toHaveCount(0);
+  await expect(page.locator("#proof")).not.toContainText(/before|after|split/i);
+  for (const [key, value] of [
+    ["Home", "0"],
+    ["End", "100"]
   ]) {
-    await page.getByRole("button", { name, exact: true }).click();
+    await slider.press(key);
     await expect(slider).toHaveValue(value);
     await expect(photos.last()).toHaveCSS(
       "clip-path",
@@ -33,7 +34,19 @@ test("contractor project selection, area check and sample brief work locally", a
   page
 }) => {
   await page.goto("/demo/contractor-pro");
-  await page.locator("#projects article").nth(2).getByRole("link").click();
+  const selector = page.getByRole("button", { name: "A quieter downstairs" });
+  if (page.viewportSize()!.width > 760) {
+    await selector.click();
+    await expect(selector).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#projects article:visible")).toHaveCount(1);
+  } else {
+    await expect(page.locator("#projects article:visible")).toHaveCount(4);
+  }
+  await page
+    .locator("#projects article")
+    .filter({ hasText: "A quieter downstairs" })
+    .getByRole("link")
+    .click();
   await expect(page.getByLabel("Type of work").locator("option:checked")).toHaveText(
     "Basement finishing"
   );
@@ -61,4 +74,17 @@ test("contractor project selection, area check and sample brief work locally", a
     await page.getByRole("button", { name: "Check availability" }).click();
     await expect(page.locator("#areas").getByRole("status")).toContainText(message);
   }
+});
+
+test("contractor headline keeps accessible text and respects reduced motion", async ({
+  page
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/demo/contractor-pro");
+  const title = page.getByRole("heading", { level: 1, name: "Built for real life." });
+  const canvas = title.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-painted", "true");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(canvas).toBeHidden();
+  await expect(title.getByText("Built for", { exact: true })).toHaveCSS("opacity", "1");
 });

@@ -15,6 +15,7 @@ import {
   Plus
 } from "lucide-react";
 import { contractorBrief } from "@/config/construction";
+import { TechText } from "./TechText";
 import s from "./Contractor.module.css";
 
 // Illustrative renovation rates only. Never pass this estimate into GridSpell pricing.
@@ -65,36 +66,36 @@ const trades = [
 
 const projects = [
   {
+    image: "addition",
+    title: "Out to the garden",
+    alt: "Cedar and glass addition on a brick house seen from the garden",
+    trade: 4,
+    detail:
+      "A narrow back room in the Junction cut the kitchen off from the yard. A cedar addition now opens onto the terrace through a wall of sliding glass."
+  },
+  {
     image: "attic",
     title: "Under the rafters",
-    location: "North York",
+    alt: "Bedroom with exposed timber beams, built-in drawers and a skylight",
     trade: 1,
     detail:
-      "The roofline left little room for furniture. We insulated the sloped ceiling and tucked drawers under the eaves so the centre of the guest room stayed open."
+      "In this North York attic, the roofline left little room for furniture. We insulated the sloped ceiling and tucked drawers under the eaves so the centre of the guest room stayed open."
   },
   {
     image: "bakery",
     title: "The corner bakery",
-    location: "Leslieville",
+    alt: "Oak bakery counter with pendant lamps and red stools",
     trade: 2,
     detail:
-      "The morning queue blocked the entrance. A longer counter now separates pickup from ordering, with space for a display case and a window seat."
+      "The morning queue at this Leslieville bakery blocked the door. A longer counter now separates pickup from ordering, with space for a display case and a window seat."
   },
   {
     image: "basement",
     title: "A quieter downstairs",
-    location: "Etobicoke",
+    alt: "Den with a navy sofa and built-in oak shelves beneath high windows",
     trade: 3,
     detail:
-      "The family needed a den below the bedrooms. Sound insulation went in before drywall, and low shelving keeps both windows clear."
-  },
-  {
-    image: "addition",
-    title: "Out to the garden",
-    location: "The Junction",
-    trade: 4,
-    detail:
-      "A narrow back room cut the kitchen off from the yard. A cedar addition now opens onto the terrace through a wall of sliding glass."
+      "An Etobicoke family wanted a den below the bedrooms. Sound insulation went in before drywall, and low shelving keeps both windows clear."
   }
 ];
 
@@ -147,20 +148,70 @@ function Brand() {
   );
 }
 
+function Projects({ choose }: { choose: (trade: number) => void }) {
+  const [selected, setSelected] = useState(0);
+  return (
+    <section className={s.journal} id="projects" aria-labelledby="project-title">
+      <h2 id="project-title">Projects.</h2>
+      <div className={s.thumbs} role="group" aria-label="Choose a project">
+        {projects.map((project, index) => (
+          <button
+            key={project.image}
+            type="button"
+            aria-label={project.title}
+            aria-pressed={selected === index}
+            aria-controls="project-spread"
+            onClick={() => setSelected(index)}
+          >
+            <Image
+              unoptimized
+              width={150}
+              height={150}
+              src={`/images/contractor/${project.image}.webp`}
+              alt=""
+            />
+          </button>
+        ))}
+      </div>
+      <div id="project-spread" className={s.spread} aria-live="polite">
+        {projects.map((project, index) => (
+          <article key={project.image} data-selected={selected === index}>
+            <Image
+              unoptimized
+              width={623}
+              height={623}
+              src={`/images/contractor/${project.image}.webp`}
+              alt={project.alt}
+            />
+            <div>
+              <h3>
+                <em>{project.title}</em>
+              </h3>
+              <p>{project.detail}</p>
+              <a href="#calculator" onClick={() => choose(project.trade)}>
+                Price a similar job <ArrowDownRight size={20} />
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Comparison() {
   const [position, setPosition] = useState(50);
   return (
     <section id="proof" className={s.section}>
       <div className={s.intro}>
         <div>
-          <span className={s.label}>01 / Site journal</span>
           <h2>
             From studs to <em>stone.</em>
           </h2>
         </div>
         <p>
-          A dark kitchen opened up to the garden. We kept the oak beam and fitted a stone
-          island where the workbench stood. Drag the divider to see what changed.
+          In Riverdale, we opened the kitchen to the garden, kept the oak beam and fitted
+          a stone island where the workbench stood.
         </p>
       </div>
       <div className={s.compare}>
@@ -177,13 +228,9 @@ function Comparison() {
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
           alt="Same room during framing, with bare studs and an unfinished staircase"
         />
-        {position >= 32 && <span className={s.before}>Before</span>}
-        {position <= 68 && <span className={s.after}>After</span>}
-        {position > 0 && position < 100 && (
-          <div className={s.seam} style={{ left: `${position}%` }}>
-            <ChevronsLeftRight aria-hidden="true" />
-          </div>
-        )}
+        <div className={s.seam} style={{ left: `${position}%` }}>
+          <ChevronsLeftRight aria-hidden="true" />
+        </div>
         <input
           type="range"
           min="0"
@@ -193,21 +240,6 @@ function Comparison() {
           aria-label="Compare framing and finished kitchen"
           aria-valuetext={`${position}% before, ${100 - position}% after`}
         />
-      </div>
-      <div className={s.caption}>
-        <span>Riverdale / Main floor</span>
-        <div>
-          {[100, 50, 0].map((n, i) => (
-            <button
-              type="button"
-              key={n}
-              aria-pressed={position === n}
-              onClick={() => setPosition(n)}
-            >
-              {["Before", "Split", "After"][i]}
-            </button>
-          ))}
-        </div>
       </div>
     </section>
   );
@@ -432,7 +464,7 @@ export function ContractorFieldBookExperience() {
         <div className={s.mast}>
           <Brand />
           <nav aria-label="TrueNorth">
-            <a href="#proof">Before &amp; after</a>
+            <a href="#proof">Renovation</a>
             <a href="#projects">Projects</a>
             <a href="#services">Services</a>
             <a href="#process">Process</a>
@@ -442,11 +474,8 @@ export function ContractorFieldBookExperience() {
           </a>
         </div>
         <div className={s.cover}>
-          <span className={s.label}>General contractors / Toronto + GTA</span>
           <h1>
-            Built for
-            <br />
-            <em>real life.</em>
+            <TechText text="Built for" /> <em>real life.</em>
           </h1>
           <p>
             We renovate homes and build additions across Toronto. One crew takes you from
@@ -457,58 +486,21 @@ export function ContractorFieldBookExperience() {
               Plan my project <ArrowUpRight size={19} />
             </a>
             <a href="#proof">
-              See the transformation <ArrowDown size={17} />
+              See the renovation <ArrowDown size={17} />
             </a>
           </div>
         </div>
         <div className={s.folio}>
           <span>TrueNorth / Demo</span>
           <i />
-          <span>Site 01 &nbsp; · &nbsp; Toronto, ON</span>
+          <span>Toronto, ON</span>
         </div>
       </header>
       <Comparison />
-      <section className={s.journal} id="projects">
-        <div className={s.section}>
-          <div className={s.intro}>
-            <div>
-              <span className={s.label}>02 / Selected projects</span>
-              <h2>
-                Inside the <em>work.</em>
-              </h2>
-            </div>
-            <p>
-              Four sample projects, each with a different constraint. Choose a similar job
-              to start a planning estimate.
-            </p>
-          </div>
-          <div className={s.gallery}>
-            {projects.map((project) => (
-              <article key={project.image}>
-                <Image
-                  unoptimized
-                  width={623}
-                  height={623}
-                  src={`/images/contractor/${project.image}.webp`}
-                  alt={project.title}
-                />
-                <span className={s.label}>
-                  {project.location} / {trades[project.trade].name}
-                </span>
-                <h3>{project.title}</h3>
-                <p>{project.detail}</p>
-                <a href="#calculator" onClick={() => choose(project.trade)}>
-                  Price a similar job <ArrowDownRight size={17} />
-                </a>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Projects choose={choose} />
       <section className={s.section} id="services">
         <div className={s.columns}>
           <div>
-            <span className={s.label}>03 / Services</span>
             <h2>
               What we <em>build.</em>
             </h2>
@@ -537,10 +529,11 @@ export function ContractorFieldBookExperience() {
       </section>
       <section className={s.drawings} id="process">
         <div className={s.section}>
-          <span className={s.label}>04 / On site</span>
-          <h2>
-            How the job <em>runs.</em>
-          </h2>
+          <div className={s.elevation}>
+            <h2>
+              How the job <em>runs.</em>
+            </h2>
+          </div>
           <div className={s.steps}>
             {handover.map(([name, detail], i) => (
               <div key={name}>
@@ -551,7 +544,6 @@ export function ContractorFieldBookExperience() {
             ))}
           </div>
           <div className={s.review}>
-            <span className={s.label}>Sample homeowner &amp; client notes</span>
             <div aria-live="polite">
               <blockquote>“{reviews[review][0]}”</blockquote>
               <p>{reviews[review][1]}</p>
@@ -576,7 +568,6 @@ export function ContractorFieldBookExperience() {
       <section id="estimate" className={s.section}>
         <div className={s.columns}>
           <div>
-            <span className={s.label}>05 / Estimate builder</span>
             <h2>
               Plan your <em>project.</em>
             </h2>
@@ -626,19 +617,15 @@ export function ContractorFieldBookExperience() {
         </div>
       </section>
       <aside className={s.outro}>
-        <span className={s.label}>GridSpell / Contractor demo</span>
         <h2>
           Build this for <em>your crew.</em>
         </h2>
         <p>
-          TrueNorth is a fictional company. Explore the website, quote tools and dispatch
-          options available for your business.
+          TrueNorth is a sample site. GridSpell can tailor the gallery, service area and
+          estimate calculator to your trade.
         </p>
         <div className={s.actions}>
-          <Link href="/industries/construction" className={s.paper}>
-            Compare options <ArrowUpRight size={18} />
-          </Link>
-          <Link href={contractorBrief("growth")}>
+          <Link href={contractorBrief("growth")} className={s.paper}>
             Request this setup <ArrowRight size={18} />
           </Link>
         </div>

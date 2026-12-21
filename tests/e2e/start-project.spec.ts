@@ -339,9 +339,14 @@ test("booking demo and quote keep monthly support separate from setup", async ({
   });
 });
 
-test("construction pricing opens an editable contractor brief and submits selected features", async ({ page }) => {
-  await page.goto("/industries/construction");
-  await page.locator("#pricing").getByRole("link", { name: /Estimate workflow/ }).click();
+test("contractor demo opens an editable brief and submits selected features", async ({ page }) => {
+  await page.goto("/demo/contractor-pro");
+  await page.getByRole("link", { name: "Request this setup" }).click();
+  const href = await page.getByRole("link", { name: "Sign in", exact: true }).getAttribute("href");
+  const next = new URL(href!, page.url()).searchParams.get("next")!;
+  const params = new URL(next, page.url()).searchParams;
+  expect(params.get("source")).toBe("construction");
+  expect(params.get("design")).toBe("TrueNorth Contractor Pro");
   await activateProjectForm(page);
   await expect(page.getByLabel("Selected package")).toHaveValue("growth");
   await expect(page.getByLabel("Estimate calculator")).toBeChecked();
@@ -354,17 +359,4 @@ test("construction pricing opens an editable contractor brief and submits select
   });
   expect(data.addOns).toContain("Project source: Construction");
   expect(data.addOns).toContain("TrueNorth Contractor Pro");
-});
-
-test("construction dispatch links carry the Relay dashboard into the workspace", async ({ page }) => {
-  await page.goto("/industries/construction");
-  await page.locator("#pricing").getByRole("link", { name: /Crew dashboard/ }).click();
-  await activateProjectForm(page);
-  await expect(page.getByLabel("Dashboard example")).toHaveValue("field-service");
-  await expect(page.getByLabel("Crew assignments")).toBeChecked();
-  const href = await page.getByRole("link", { name: "Sign in", exact: true }).getAttribute("href");
-  const next = new URL(href!, page.url()).searchParams.get("next")!;
-  const params = new URL(next, page.url()).searchParams;
-  expect(params.get("source")).toBe("construction");
-  expect(params.get("dashboard")).toBe("field-service");
 });

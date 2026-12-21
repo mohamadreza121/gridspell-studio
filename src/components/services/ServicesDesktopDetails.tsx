@@ -218,10 +218,6 @@ export function ServicesDesktopDetails() {
           </article>
         </section>
 
-        <Link href="/industries/construction" className="mt-10 flex flex-wrap items-center justify-between gap-4 border-y border-white/15 py-7">
-          <span className="text-2xl font-semibold tracking-tight text-white">Building a website for your trade?</span>
-          <span className="flex items-center gap-2 font-semibold text-[#8be9ff]">Contractor demos &amp; pricing <ArrowUpRight size={18} /></span>
-        </Link>
         <MonthlySection />
 
         <section className="mt-28">
