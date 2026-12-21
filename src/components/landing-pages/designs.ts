@@ -60,10 +60,10 @@ const themes: Record<string, ReturnType<typeof theme>> = {
   "contractor-pro": theme(
     "TrueNorth",
     HardHat,
-    "#fe5f22",
-    "#ff9557",
-    "#92c9ff",
-    "Homeowners can check past projects, confirm service areas and request an estimate."
+    "#2C99D6",
+    "#eb2f33",
+    "#F8FAFC",
+    "Slide from framing to finishes, check the service area and price a sample renovation."
   ),
   "saas-modern": theme(
     "FlowPilot AI",

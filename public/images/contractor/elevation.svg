@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 365" fill="none" stroke="#b8e8ff" stroke-width="1.15">
+  <defs>
+    <pattern id="siding" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 0v7" stroke-width=".9"/></pattern>
+    <pattern id="brick" width="18" height="8" patternUnits="userSpaceOnUse"><path d="M0 0H18M0 4h18M5 0v4m9 0v4" opacity=".5"/></pattern>
+    <pattern id="soil" width="10" height="8" patternUnits="userSpaceOnUse"><path d="m-2 6 8-8m-4 12 10-10" stroke-width=".8"/></pattern>
+    <g id="window">
+      <path d="M0 0h73v76H0zM4 4h65v68H4zM0 22h73M0 25h73M35 25v47m3 0V25M-3 76h79v4H-3z"/>
+      <path d="m16 52 11-16m-7 18 5-7m19 10 12-18m-6 16 11-16" opacity=".6"/>
+    </g>
+    <g id="glass">
+      <path d="M0 0h71v91H0zM3 3h65v85H3zM62 40v14M7 40v14"/>
+      <path d="m23 61 23-34m-16 35 13-19m-27 12 9-13" opacity=".6"/>
+    </g>
+    <g id="axis"><circle r="10"/><path d="M0 10v293" stroke-dasharray="11 4 2 4" opacity=".5"/></g>
+    <path id="tick" d="m-5 5 10-10" stroke-width="2"/>
+  </defs>
+  <g opacity=".83">
+    <use href="#axis" x="90" y="19"/><use href="#axis" x="390" y="19"/><use href="#axis" x="730" y="19"/>
+    <path d="M45 292H800M45 280H800M45 182H800M45 79H425M45 42H425" stroke-dasharray="18 4 3 4" opacity=".45"/>
+    <path d="M58 33v271M71 292h724M90 297v55m300-55v55m340-55v55M80 316h660M80 344h660M775 292V165m-41 5h51m-51 110h51"/>
+    <use href="#tick" x="58" y="42"/><use href="#tick" x="58" y="182"/><use href="#tick" x="58" y="292"/>
+    <use href="#tick" x="90" y="316"/><use href="#tick" x="390" y="316"/><use href="#tick" x="730" y="316"/>
+    <use href="#tick" x="90" y="344"/><use href="#tick" x="730" y="344"/><use href="#tick" x="775" y="170"/><use href="#tick" x="775" y="280"/>
+  </g>
+  <path d="M90 280V93l150-43 150 43v187z" fill="url(#brick)" stroke-width="2"/>
+  <path d="M72 90 240 41l168 49v8L240 50 72 98zM315 62V32h30v39m-34-39v-5h38v5z" stroke-width="2.5"/>
+  <g fill="#073c66" stroke-width="1.6">
+    <use href="#window" x="126" y="94"/><use href="#window" x="275" y="94"/>
+    <path d="M116 281v-91h93v91M241 281v-91h118v91"/>
+  </g>
+  <path d="M121 281v-86h83v86m-16 0v-86m-49 0v86m42-45v14m62-43h115m-77 1v72m39 0v-72m-194 73h88v4h-88m-9 0h103v4H117"/>
+  <path d="M383 170h358v12H383zM390 182h340v98H390zM390 280h340v5H390z" fill="url(#siding)" stroke-width="2"/>
+  <g fill="#073c66">
+    <use href="#glass" x="417" y="189"/><use href="#glass" x="488" y="189"/><use href="#glass" x="559" y="189"/><use href="#glass" x="630" y="189"/>
+  </g>
+  <path d="M81 292v-12h27m126 0h155m-13 0v12m353 0v-12h15v12M71 292h685v9H71z" fill="url(#soil)"/>
+  <path d="M240 26v250M739 182h38" stroke-dasharray="8 5" opacity=".6"/>
+  <g font-family="monospace" font-size="12" fill="#d5f2ff" stroke="none" text-anchor="middle">
+    <text x="90" y="23">A</text><text x="390" y="23">B</text><text x="730" y="23">C</text>
+    <text x="240" y="312">6 000</text><text x="560" y="312">6 800</text><text x="410" y="340">12 800</text>
+    <text transform="translate(770 225) rotate(-90)">2 200</text><text transform="translate(52 112) rotate(-90)">2 800</text>
+    <text transform="translate(52 237) rotate(-90)">2 200</text>
+  </g>
+  <g stroke="#ff5553" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M620 70q-46 11-68 85l-3-23m3 23 16-18M514 185q35-4 81-2m-79 5 63-2"/>
+  </g>
+</svg>

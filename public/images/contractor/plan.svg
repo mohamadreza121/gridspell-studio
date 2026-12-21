@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 520" stroke="#8ddbff" fill="none" stroke-width="1.5">
+  <defs>
+    <pattern id="stairs" width="12" height="80" patternUnits="userSpaceOnUse"><path d="M0 0v80" stroke-width="2"/></pattern>
+    <g id="seat"><rect width="32" height="29" rx="5"/><path d="M2 0v25h28V0"/></g>
+    <g id="door"><path d="M0 0v53h3V0M3 53A53 53 0 0 0 53 0" stroke-width="1.5"/></g>
+    <g id="bed"><rect width="116" height="133" rx="3"/><path d="M0 40h116M9 7h45v24H9zM62 7h45v24H62zM0 47h116M-30 0h25v25h-25zM121 0h25v25h-25z"/></g>
+    <path id="tick" d="M-5 5 5-5" stroke-width="2"/>
+  </defs>
+  <path d="M80 52V22m228 30V22m198 30V22m254 30V22M64 34h719M80 449v48m680-48v48M64 480h720M69 64H34m35 203H34M69 438H34M45 44v410"/>
+  <use href="#tick" x="80" y="34"/><use href="#tick" x="308" y="34"/><use href="#tick" x="506" y="34"/><use href="#tick" x="760" y="34"/><use href="#tick" x="80" y="480"/><use href="#tick" x="760" y="480"/>
+  <path d="M80 64h680v374H80zM308 64v203H80m426-203v170h254M308 141h198M308 334h198v104M308 438V334"/>
+  <path d="M80 140V64h59m115 0h100m115 0h68m159 0h64v50m0 65v107m0 98v54h-75m-114 0H466m-120 0H220m-80 0H80V224" stroke-width="11"/>
+  <path d="M80 267h162m53 0h13V64m198 0v170h20m53 0h181M308 141h198M308 438V334h66m53 0h79v104" stroke-width="6"/>
+  <use href="#door" transform="translate(242 267) scale(1 -1)"/><use href="#door" transform="translate(526 234) scale(1 -1)"/><use href="#door" x="374" y="334"/>
+  <use href="#bed" x="135" y="71"/><use href="#bed" x="581" y="71"/>
+  <path d="M314 71h185v63H314z" fill="url(#stairs)"/><path d="M326 104h159l-12-6m12 6-12 6M118 320h129v62H118z"/>
+  <use href="#seat" x="125" y="380"/><use href="#seat" x="166" y="380"/><use href="#seat" x="207" y="380"/>
+  <use href="#seat" transform="translate(157 322) rotate(180)"/><use href="#seat" transform="translate(198 322) rotate(180)"/><use href="#seat" transform="translate(239 322) rotate(180)"/>
+  <path d="M544 278h153v42H544zM545 286h151m-100 0v34m49 0v-34M608 348h54v38h-54zM551 398h146v31H551z"/>
+  <circle cx="491" cy="260" r="37"/><path d="M433 260h116m-58-60v120M30 250h780M410 20v482" stroke-dasharray="12 6 2 6"/>
+</svg>

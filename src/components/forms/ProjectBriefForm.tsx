@@ -25,6 +25,7 @@ import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { ActionButton } from "@/components/ui/ActionControl";
 import { bookingBudget, bookingFeatures, bookingType, monthlySelection, monthlyServices, monthlyType, type MonthlyId, carePrices, packagePrices, packages, type PricingPackageId } from "@/config/packages";
 import { trackAnalyticsEvent } from "@/lib/analytics-client";
+import { contractorOptions, contractorDefaults } from "@/config/construction";
 import { dashboards, dashboardFeatures, dashboardLabel, dashboardProjectType } from "@/config/dashboards";
 import { leadSchema, type LeadField } from "@/validations/lead";
 
@@ -354,12 +355,12 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
     );
   }
 
-  function serviceChoices(options: readonly string[]) {
+  function serviceChoices(options: readonly string[], defaults: readonly number[] = []) {
     return (
       <div className="project-services-grid">
-        {options.map((option) => (
+        {options.map((option, index) => (
           <label key={option} className="project-service-option">
-            <input type="checkbox" name="servicesNeeded" value={option} className="peer sr-only" onChange={() => clearFieldError("servicesNeeded")} />
+            <input type="checkbox" name="servicesNeeded" value={option} defaultChecked={defaults.includes(index)} className="peer sr-only" onChange={() => clearFieldError("servicesNeeded")} />
             <span className="project-checkmark"><Check className="h-3.5 w-3.5" /></span>
             <span className="relative z-10">{option}</span>
           </label>
@@ -603,6 +604,14 @@ export function ProjectBriefForm({ workspace }: { workspace?: WorkspaceBrief }) 
                 {serviceChoices(dashboardFeatures[dashboard.slug])}
               </div>
             )}
+          </fieldset>
+        )}
+
+        {projectSource === "construction" && !standalone && projectType !== dashboardProjectType && (
+          <fieldset key={packageChoice} className="project-brief-step">
+            <legend>Contractor website features</legend>
+            <p className="mt-4 text-sm leading-7 text-white/70">Edit this list to fit your trade. We’ll confirm any additional costs before you commit.</p>
+            {serviceChoices(contractorOptions, contractorDefaults[packageChoice as PricingPackageId])}
           </fieldset>
         )}
 
