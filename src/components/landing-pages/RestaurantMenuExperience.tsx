@@ -1,3 +1,4 @@
+import { DemoLogo } from "@/components/landing-pages/DemoLogo";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -217,18 +218,18 @@ export function RestaurantMenuExperience({ startHref }: { startHref: string }) {
 
             <div className="relative pl-3 sm:pl-5 lg:pl-7">
               <header className="border-b border-[#4d2417]/12 px-5 py-5 sm:px-8 lg:px-12">
-                <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="grid grid-cols-[1fr_auto] items-center gap-3 md:grid-cols-[1fr_auto_1fr]">
                   <Link href="/landing-pages" className="inline-flex items-center gap-2 text-[0.62rem] font-black uppercase tracking-[0.22em] text-[#8d6042] transition hover:text-[#5e2d1e]">
                     <ArrowLeft className="h-4 w-4" />
                     Gallery
                   </Link>
 
-                  <div className="text-center">
-                    <p className="font-display text-3xl font-semibold tracking-[-0.055em] text-[#32160f] sm:text-4xl">Casa Ember</p>
+                  <div className="col-span-2 row-start-1 grid justify-items-center text-center md:col-span-1 md:col-start-2">
+                    <DemoLogo name="casa-ember" />
                     <p className="mt-1 text-[0.52rem] font-black uppercase tracking-[0.34em] text-[#9c6d46]">Wood-fired kitchen · Toronto</p>
                   </div>
 
-                  <nav className="flex items-center gap-1 text-[0.58rem] font-black uppercase tracking-[0.16em] text-[#7b5844]">
+                  <nav className="justify-self-end flex items-center gap-1 text-[0.58rem] font-black uppercase tracking-[0.16em] text-[#7b5844]">
                     <a href="#menu" className="rounded-full px-3 py-2 transition hover:bg-[#4d2417]/7">Menu</a>
                     <a href="#story" className="hidden rounded-full px-3 py-2 transition hover:bg-[#4d2417]/7 sm:inline-flex">Story</a>
                     <a href="#visit" className="rounded-full px-3 py-2 transition hover:bg-[#4d2417]/7">Visit</a>
@@ -494,7 +495,7 @@ export function RestaurantMenuExperience({ startHref }: { startHref: string }) {
 
                 <footer className="grid gap-6 px-2 pb-2 pt-10 sm:px-4 lg:grid-cols-[1fr_auto] lg:items-end">
                   <div>
-                    <p className="font-display text-4xl font-semibold tracking-[-0.06em]">Casa Ember</p>
+                    <DemoLogo name="casa-ember" />
                     <p className="mt-2 max-w-lg text-sm leading-7 text-[#7b5844]">Wood-fired kitchen, handmade pasta, seasonal plates, and a reservation flow that feels like part of the menu.</p>
                   </div>
                   <div className="flex flex-wrap gap-2 lg:justify-end">

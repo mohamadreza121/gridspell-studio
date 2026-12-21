@@ -79,10 +79,10 @@ export const landingPageConcepts: LandingPageConcept[] = [
     goal: "Preorders and waitlist",
     priceLabel: `Premium launch · ${fromPrice(895)}`,
     description:
-      "A Dota-inspired cinematic launch page with dimensional hero-filled lettering, a scroll-driven wordmark reveal, and an interactive hero collection.",
+      "Meet the crew of Veyrn through a scroll-driven 3D title reveal and an interactive gallery of five skyfarers.",
     tags: ["3D lettering", "Scroll reveal", "Gaming", "Cinematic"],
     palette: ["#c84b32", "#dcd4c3", "#12120f"],
-    sections: ["3D letter reveal", "The world", "Hero collection", "Launch CTA"],
+    sections: ["3D letter reveal", "The world", "Crew gallery", "Launch CTA"],
     recommendedFor: ["Product launches", "Tech devices", "Premium campaigns"],
     demoHref: "/demo/product-3d-launch"
   },

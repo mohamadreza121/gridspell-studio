@@ -2,86 +2,87 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowLeft, ArrowUpRight, ChevronUp, Crosshair, Pause, Play } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUpRight, ChevronUp, Crosshair } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-import styles from "./DotaCinematicExperience.module.css";
+import { DemoLogo } from "./DemoLogo";
+import styles from "./VeyrnCinematicExperience.module.css";
 
 const heroes = [
   {
-    letter: "D",
-    name: "Axe",
-    title: "The army of one.",
-    attribute: "Strength",
-    role: "Initiator · Durable",
-    image: "axe",
+    letter: "V",
+    name: "Oren",
+    title: "Last pilot out of the lowlands.",
+    attribute: "Wind",
+    role: "Captain · Helmsman",
+    image: "oren",
     color: "#cf5539",
     shade: "#281513",
     glow: "#743523",
-    letterArt: { x: -20, y: 12, size: 400 },
-    quote: "No army. No equal. No retreat."
+    letterArt: { x: -49, y: 10, size: 320 },
+    quote: "The clouds remember a way through."
   },
   {
-    letter: "O",
-    name: "Drow Ranger",
-    title: "Silence. Then the storm.",
-    attribute: "Agility",
-    role: "Carry · Disabler",
-    image: "drow_ranger",
+    letter: "E",
+    name: "Sela",
+    title: "She charts the stars that fell.",
+    attribute: "Starlight",
+    role: "Navigator · Cartographer",
+    image: "sela",
     color: "#82b8c6",
     shade: "#101d30",
     glow: "#355c81",
-    letterArt: { x: -134, y: -4, size: 460 },
-    quote: "A whisper from the woods. An arrow from the dark."
+    letterArt: { x: -65, y: 16, size: 320 },
+    quote: "I draw the islands where they’ll be tomorrow."
   },
   {
-    letter: "T",
-    name: "Terrorblade",
-    title: "Fear your reflection.",
-    attribute: "Agility",
-    role: "Carry · Pusher",
-    image: "terrorblade",
+    letter: "Y",
+    name: "Vesper",
+    title: "First to cross the thunder line.",
+    attribute: "Echo",
+    role: "Scout · Storm listener",
+    image: "vesper",
     color: "#70b7a7",
     shade: "#0d2429",
     glow: "#24676b",
-    letterArt: { x: -75, y: -65, size: 470 },
-    quote: "Even your darkest self has something to fear."
+    letterArt: { x: -10, y: 12, size: 320 },
+    quote: "Hear that? The sky is about to split."
   },
   {
-    letter: "A",
-    name: "Juggernaut",
-    title: "Beyond the blade.",
-    attribute: "Agility",
-    role: "Carry · Pusher",
-    image: "juggernaut",
+    letter: "R",
+    name: "Pella",
+    title: "She keeps the city aloft.",
+    attribute: "Ember",
+    role: "Engineer · Furnace keeper",
+    image: "pella",
     color: "#dca97b",
     shade: "#302016",
     glow: "#91603a",
-    letterArt: { x: -95, y: -2, size: 440 },
-    quote: "A single blade. A thousand possibilities."
+    letterArt: { x: -77, y: 9, size: 320 },
+    quote: "Give me a spark and one more minute."
   },
   {
-    letter: "2",
-    name: "Enigma",
-    title: "Embrace the void.",
-    attribute: "Universal",
-    role: "Disabler · Initiator",
-    image: "enigma",
+    letter: "N",
+    name: "Orineth",
+    title: "Keeper of the drowned bell.",
+    attribute: "Veil",
+    role: "Oracle · Keeper of names",
+    image: "orineth",
     color: "#b79cfa",
     shade: "#201440",
     glow: "#7553a8",
-    letterArt: { x: -44, y: -23, size: 430 },
-    quote: "All paths lead to the singularity."
-  }
+    letterArt: { x: -10, y: 12, size: 320 },
+    quote: "I know the names of every island we lost."
+  },
 ] as const;
 
-// Original vector letterforms. Even-odd counters remain transparent through the extrusion.
+// Each letter uses the same 300 x 340 drawing space for the face and its extrusion.
 const letterPaths = [
-  "M22 20H145C235 20 284 72 284 169C284 269 235 320 145 320H22V297H45V43H22ZM112 75V265H143C191 265 213 232 213 169C213 107 191 75 143 75Z",
-  "M150 14C239 14 285 73 285 170C285 267 239 326 150 326C61 326 15 267 15 170C15 73 61 14 150 14ZM150 74C106 74 88 108 88 170C88 232 106 266 150 266C194 266 212 232 212 170C212 108 194 74 150 74Z",
-  "M10 20H290V102H269L253 77H185V296H211V320H89V296H115V77H47L31 102H10Z",
-  "M120 20H182L277 296H296V320H174V296H198L181 244H104L87 296H111V320H4V296H23ZM143 112L119 192H167Z",
-  "M22 106C22 45 72 14 151 14C228 14 276 45 276 105C276 151 244 179 207 209L132 267H225L246 237H278V320H21V270L158 156C191 128 205 114 205 96C205 78 185 69 155 69C121 69 96 82 88 106L82 126H22Z"
+  "M2 20H130L108 47L158 216L207 47L187 20H298L277 47L165 327H135L23 47Z",
+  "M20 20H275V103L234 71H118V140H204L229 122V212L204 192H118V269H236L279 230V320H20L45 292V48Z",
+  "M0 20H129L110 46L156 142L205 46L186 20H299L271 48L186 196V290L215 320H86L114 290V196L28 48Z",
+  "M12 20H166Q274 20 274 112Q274 175 213 198L271 291L300 320H199L139 211H110V292L135 320H12L38 292V48ZM110 71V160H147Q200 160 200 115Q200 71 147 71Z",
+  "M4 20H99L213 205V47L189 20H297L276 47V320H212L87 124V293L111 320H4L25 293V47Z"
 ];
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -90,17 +91,6 @@ const ease = (n: number) => {
   const t = clamp(n);
   return t * t * (3 - 2 * t);
 };
-
-function AncientMark({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
-      <path
-        d="M3 2L34 4L32 34L2 32ZM9 7L6 13L25 30L30 24ZM7 22L6 29L15 30ZM23 7L30 15L30 7Z"
-        fillRule="evenodd"
-      />
-    </svg>
-  );
-}
 
 function HeroLetter({ index }: { index: number }) {
   const hero = heroes[index];
@@ -132,31 +122,31 @@ function HeroLetter({ index }: { index: number }) {
       ))}
       <svg className={styles.letterFace} viewBox="0 0 300 340" aria-hidden="true">
         <defs>
-          <clipPath id={`dota-letter-${index}`}>
+          <clipPath id={`veyrn-letter-${index}`}>
             <path d={letterPaths[index]} clipRule="evenodd" />
           </clipPath>
-          <radialGradient id={`dota-aura-${index}`} cx=".55" cy=".3" r=".85">
+          <radialGradient id={`veyrn-aura-${index}`} cx=".55" cy=".3" r=".85">
             <stop stopColor={hero.glow} />
             <stop offset=".65" stopColor={hero.shade} />
             <stop offset="1" stopColor="#0c1013" />
           </radialGradient>
-          <linearGradient id={`dota-light-${index}`} x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={`veyrn-light-${index}`} x1="0" y1="0" x2="1" y2="1">
             <stop stopColor="#eee0be" stopOpacity=".15" />
             <stop offset=".42" stopColor={hero.color} stopOpacity=".03" />
             <stop offset="1" stopColor="#090908" stopOpacity=".4" />
           </linearGradient>
         </defs>
-        <g clipPath={`url(#dota-letter-${index})`}>
-          <path d={letterPaths[index]} fill={`url(#dota-aura-${index})`} />
+        <g clipPath={`url(#veyrn-letter-${index})`}>
+          <path d={letterPaths[index]} fill={`url(#veyrn-aura-${index})`} />
           <image
-            href={`/images/dota/${hero.image}.webp`}
+            href={`/images/veyrn/${hero.image}.webp`}
             x={hero.letterArt.x}
             y={hero.letterArt.y}
             width={hero.letterArt.size}
             height={hero.letterArt.size}
             preserveAspectRatio="xMidYMid meet"
           />
-          <path d={letterPaths[index]} fill={`url(#dota-light-${index})`} />
+          <path d={letterPaths[index]} fill={`url(#veyrn-light-${index})`} />
           <path
             d="M0 86L300 32M0 88L300 34M0 269L300 215"
             stroke="#e4d2b2"
@@ -177,78 +167,7 @@ function HeroLetter({ index }: { index: number }) {
   );
 }
 
-function WorldBackground() {
-  const video = useRef<HTMLVideoElement>(null);
-  const [paused, setPaused] = useState(false);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const media = video.current;
-    if (!media) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false;
-
-    const syncPlayback = () => {
-      if (!visible || document.hidden || motion.matches || paused) {
-        media.pause();
-        return;
-      }
-      // Streamable's public MP4 endpoint resolves a fresh CDN URL on each load.
-      // No video request during the intro; the original MOV stays out of Git.
-      if (!media.getAttribute("src")) {
-        media.src = "https://api-f.streamable.com/api/v1/videos/6jy2g2/mp4";
-      }
-      void media.play().catch(() => {
-        // Keep the charcoal fallback if playback is unavailable or blocked.
-      });
-    };
-
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      syncPlayback();
-    });
-    observer.observe(media);
-    motion.addEventListener("change", syncPlayback);
-    document.addEventListener("visibilitychange", syncPlayback);
-    return () => {
-      observer.disconnect();
-      media.pause();
-      motion.removeEventListener("change", syncPlayback);
-      document.removeEventListener("visibilitychange", syncPlayback);
-    };
-  }, [paused]);
-
-  return (
-    <>
-      <div className={styles.worldMedia} aria-hidden="true">
-        <video
-          ref={video}
-          className={styles.worldVideo}
-          muted
-          loop
-          playsInline
-          preload="none"
-          tabIndex={-1}
-          onCanPlay={() => setReady(true)}
-          onError={() => setReady(false)}
-        />
-      </div>
-      {ready && (
-        <button
-          type="button"
-          className={styles.worldPlayback}
-          onClick={() => setPaused((value) => !value)}
-          aria-label={paused ? "Play background video" : "Pause background video"}
-        >
-          {paused ? <Play size={12} /> : <Pause size={12} />}
-          {paused ? "Play background" : "Pause background"}
-        </button>
-      )}
-    </>
-  );
-}
-
-export function DotaCinematicExperience() {
+export function VeyrnCinematicExperience() {
   const intro = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -334,21 +253,26 @@ export function DotaCinematicExperience() {
     if (!section || !scene) return;
     const top = section.getBoundingClientRect().top + window.scrollY;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setSelected(index);
+      document.getElementById("heroes")?.scrollIntoView({ behavior: "instant" });
+      return;
+    }
     window.scrollTo({
       top: top + Math.max(0, section.offsetHeight - scene.clientHeight) * index * 0.19,
-      behavior: reduced ? "instant" : "smooth"
+      behavior: "smooth"
     });
   }
 
   return (
-    <main id="dota-experience" className={styles.page}>
-      <a className={styles.skipLink} href="#dota-content">
+    <main id="veyrn-experience" className={styles.page}>
+      <a className={styles.skipLink} href="#veyrn-content">
         Skip to content
       </a>
       <section
         ref={intro}
         className={styles.intro}
-        aria-label="Dota 2 cinematic letter reveal"
+        aria-label="Veyrn cinematic letter reveal"
       >
         <div
           ref={stage}
@@ -357,17 +281,14 @@ export function DotaCinematicExperience() {
         >
           <header className={styles.header}>
             <a
-              href="#dota-content"
+              href="#veyrn-content"
               className={styles.brand}
-              aria-label="Dota 2 — explore the demo"
+              aria-label="Veyrn — explore the demo"
             >
-              <AncientMark />
-              <span>
-                DOTA <b>2</b>
-              </span>
+              <DemoLogo name="veyrn" />
             </a>
             <span className={styles.edition}>
-              THE ANCIENTS COLLECTION <i /> VOL. 01
+              THE SKYFARERS <i /> VOL. 01
             </span>
             <Link href="/landing-pages" className={styles.galleryLink}>
               <ArrowLeft size={14} />
@@ -384,25 +305,25 @@ export function DotaCinematicExperience() {
             ))}
           </div>
           <div className={styles.sideNote} aria-hidden="true">
-            RADIANT / DIRE <span>EST. IN THE ANCIENT WORLD</span>
+            THE KESTREL <span>FLIGHT LOG / 017</span>
           </div>
           <span className={styles.coordinate} aria-hidden="true">
-            5 HEROES.
+            5 SKYFARERS.
             <br />
-            ONE ANCIENT.
+            ONE AIRSHIP.
           </span>
 
           <div className={styles.chapter} data-assembled={assembled}>
             <p className={styles.eyebrow}>
               <span />
               {assembled
-                ? "THE BATTLE IS CALLING"
+                ? "THE LAST AIRSHIP"
                 : `${String(active + 1).padStart(2, "0")} / ${hero.attribute.toUpperCase()}`}
             </p>
-            <h1>{assembled ? "DEFEND THE ANCIENT." : hero.name.toUpperCase()}</h1>
+            <h1>{assembled ? "FIND THE LOST SKY." : hero.name.toUpperCase()}</h1>
             <p className={styles.chapterSub}>
               {assembled
-                ? "Every hero has a story. This one starts with you."
+                ? "Five strangers aboard a city’s last airship."
                 : hero.title}
             </p>
           </div>
@@ -420,48 +341,47 @@ export function DotaCinematicExperience() {
             ))}
           </div>
           <div className={styles.scrollHint}>
-            <span>{assembled ? "ENTER THE WORLD" : "SCROLL TO SUMMON"}</span>
+            <span>{assembled ? "ENTER THE WORLD" : "SCROLL TO REVEAL"}</span>
             <ArrowDown size={17} />
           </div>
           <div className={styles.stageFooter}>
-            <span>AN UNOFFICIAL DOTA 2 CONCEPT</span>
-            <a href="#dota-content">
+            <span>THE LOST SKY</span>
+            <a href="#veyrn-content">
               Skip intro <ArrowDown size={12} />
             </a>
             <span>
-              {assembled ? "DOTA 2" : `${String(active + 1).padStart(2, "0")} — 05`}
+              {assembled ? "VEYRN" : `${String(active + 1).padStart(2, "0")} — 05`}
             </span>
           </div>
           <div className={styles.progress} aria-hidden="true" />
         </div>
       </section>
 
-      <section id="dota-content" className={styles.manifesto}>
-        <WorldBackground />
+      <section id="veyrn-content" className={styles.manifesto}>
+        <div className={styles.worldMedia} aria-hidden="true" />
         <div className={styles.sectionTop}>
           <p className={styles.eyebrow}>01 / THE WORLD</p>
-          <span>STRATEGY. INSTINCT. IMMORTALITY.</span>
+          <span>THE DRIFTING ISLES</span>
         </div>
         <div className={styles.manifestoGrid}>
           <h2>
-            NOT JUST
-            <br />A GAME.
+            A CITY
+            <br />ABOVE
             <br />
             <em>
-              A WORLD
+              THE
               <br />
-              TO CONQUER.
+              STORM.
             </em>
           </h2>
           <div className={styles.manifestoAside}>
-            <AncientMark />
-            <p>Two sides. Five heroes. One objective.</p>
+            <Image src="/images/brands/veyrn.svg" width={156} height={46} alt="Veyrn" unoptimized />
+            <p>The islands are falling.</p>
             <p>
-              From the first clash to the final stand, every decision leaves its mark.
-              Find your hero. Forge your own way to the Ancient.
+              Every night another light slips below the clouds. Guide the last airship through the storm to find the engine that once held Veyrn in the sky.
             </p>
             <a href="#heroes" className={styles.textLink}>
-              Meet the collection <ArrowDown size={18} />
+              Meet the crew <ArrowDown size={18} />
             </a>
             <span className={styles.demoNote}>CONCEPT PREVIEW / DEMO CONTENT</span>
           </div>
@@ -470,26 +390,26 @@ export function DotaCinematicExperience() {
 
       <section id="heroes" className={styles.roster}>
         <div className={styles.sectionTop}>
-          <p className={styles.eyebrow}>02 / THE HEROES</p>
-          <span>CHOOSE YOUR NATURE</span>
+          <p className={styles.eyebrow}>02 / THE CREW</p>
+          <span>ABOARD THE KESTREL</span>
         </div>
         <div className={styles.rosterHeading}>
           <h2>
-            POWER HAS
+            ONE SHIP.
             <br />
-            <em>MANY FACES.</em>
+            <em>FIVE VOICES.</em>
           </h2>
           <span>
-            THE FIRST FIVE
+            SELECT A CREW MEMBER
             <br />
-            OF YOUR NEXT STORY.
+            FOR THEIR FIELD NOTES.
           </span>
         </div>
         <div className={styles.rosterGrid}>
           <div
             className={styles.rosterList}
             role="tablist"
-            aria-label="Explore the hero collection"
+            aria-label="Explore the crew"
             aria-orientation="vertical"
           >
             {heroes.map((h, index) => (
@@ -539,11 +459,11 @@ export function DotaCinematicExperience() {
           >
             <Image
               key={rosterHero.image}
-              src={`/images/dota/${rosterHero.image}.webp`}
-              width={1440}
-              height={1440}
-              alt={`${rosterHero.name} from Dota 2`}
-              sizes="(max-width: 700px) 100vw, 55vw"
+              src={`/images/veyrn/${rosterHero.image}.webp`}
+              width={510}
+              height={510}
+              alt={`${rosterHero.name} from Veyrn`}
+              unoptimized
             />
             <span className={styles.heroAttribute}>
               <Crosshair size={14} />
@@ -560,21 +480,21 @@ export function DotaCinematicExperience() {
       <section className={styles.battle} id="the-battle">
         <p className={styles.eyebrow}>03 / THE NEXT CHAPTER</p>
         <span className={styles.battleRune} aria-hidden="true">
-          II
+          V
         </span>
         <h2>
-          THE ANCIENT
+          WHERE WILL
           <br />
-          WON’T DEFEND
+          YOUR STORY
           <br />
-          <em>ITSELF.</em>
+          <em>TAKE YOU?</em>
         </h2>
         <p>
           Your next chapter belongs here.
           <br />A launch, a community, a new way to play.
         </p>
         <Link
-          href="/start-project?package=landing-page&source=product-3d-launch&design=DOTA+2+Cinematic"
+          href="/start-project?package=landing-page&source=product-3d-launch&design=Veyrn"
           className={styles.cta}
         >
           Build your own world <ArrowUpRight size={20} />
@@ -584,18 +504,13 @@ export function DotaCinematicExperience() {
         </span>
       </section>
       <footer className={styles.footer}>
-        <a href="#dota-experience" className={styles.brand}>
-          <AncientMark />
-          <span>
-            DOTA <b>2</b>
-          </span>
+        <a href="#veyrn-experience" className={styles.brand}>
+          <DemoLogo name="veyrn" />
         </a>
         <p>
-          Independent fan concept. Dota 2 and hero artwork © Valve Corporation.
-          <br />
-          Not affiliated with or endorsed by Valve. Demo content only.
+          Veyrn is a fictional game concept by GridSpell Studio.
         </p>
-        <a href="#dota-experience">
+        <a href="#veyrn-experience">
           Back to top <ChevronUp size={15} />
         </a>
       </footer>
