@@ -25,7 +25,7 @@ type ConceptTheme = {
 };
 
 const themes: Record<string, ConceptTheme> = {
-  "contractor-pro": { ink: "#0f172a", paper: "#f8fafc", accent: "#f97316", accent2: "#fbbf24" },
+  "contractor-pro": { ink: "#0a2034", paper: "#F8FAFC", accent: "#2C99D6", accent2: "#eb2f33" },
   "saas-modern": { ink: "#070514", paper: "#101027", accent: "#8b5cf6", accent2: "#22d3ee" },
   "restaurant-local": { ink: "#431407", paper: "#fff7ed", accent: "#b45309", accent2: "#efc27d" },
   "product-3d-launch": { ink: "#12120f", paper: "#1d1c17", accent: "#c84b32", accent2: "#dcd4c3" },

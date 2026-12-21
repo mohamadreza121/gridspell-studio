@@ -338,3 +338,33 @@ test("booking demo and quote keep monthly support separate from setup", async ({
     servicesNeeded: ["Appointment reminders"], monthlyServices: ["support"]
   });
 });
+
+test("construction pricing opens an editable contractor brief and submits selected features", async ({ page }) => {
+  await page.goto("/industries/construction");
+  await page.locator("#pricing").getByRole("link", { name: /Estimate workflow/ }).click();
+  await activateProjectForm(page);
+  await expect(page.getByLabel("Selected package")).toHaveValue("growth");
+  await expect(page.getByLabel("Estimate calculator")).toBeChecked();
+  await page.getByText("Job site photo uploads", { exact: true }).click();
+  const data = await submitBrief(page);
+  expect(data).toMatchObject({
+    projectType: "Business website",
+    selectedPackage: "growth",
+    servicesNeeded: ["Quote request form", "Project gallery", "Service area checker", "Estimate calculator", "Quote follow-up automation"]
+  });
+  expect(data.addOns).toContain("Project source: Construction");
+  expect(data.addOns).toContain("TrueNorth Contractor Pro");
+});
+
+test("construction dispatch links carry the Relay dashboard into the workspace", async ({ page }) => {
+  await page.goto("/industries/construction");
+  await page.locator("#pricing").getByRole("link", { name: /Crew dashboard/ }).click();
+  await activateProjectForm(page);
+  await expect(page.getByLabel("Dashboard example")).toHaveValue("field-service");
+  await expect(page.getByLabel("Crew assignments")).toBeChecked();
+  const href = await page.getByRole("link", { name: "Sign in", exact: true }).getAttribute("href");
+  const next = new URL(href!, page.url()).searchParams.get("next")!;
+  const params = new URL(next, page.url()).searchParams;
+  expect(params.get("source")).toBe("construction");
+  expect(params.get("dashboard")).toBe("field-service");
+});

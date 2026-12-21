@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
+import { contractorBrief } from "@/config/construction";
 import {
   landingPageConcepts,
   type LandingPageConcept
@@ -77,6 +78,7 @@ type QuizOption = {
 };
 
 function startDesignHref(concept: LandingPageConcept) {
+  if (concept.slug === "contractor-pro") return contractorBrief("starter");
   const params = new URLSearchParams({
     package: "landing-page",
     source: concept.slug,

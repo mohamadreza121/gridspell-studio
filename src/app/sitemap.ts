@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/work",
     "/services",
+    "/industries/construction",
     "/dashboards",
     ...dashboards.map(({ slug }) => `/dashboards/${slug}`),
     "/process",

@@ -36,7 +36,7 @@ const context = await browser.newContext({
 const captureStyle = `
   body > header, body > .tiny-phone-nav, nextjs-portal { display: none !important; }
   body .demo-page-shell > main > section:first-child,
-  .field-book-page > section:first-of-type,
+  [data-contractor-cover],
   .restaurant-menu-demo > div:has(> .restaurant-menu-shell) { padding-top: 18px !important; }
   .demo-page-shell video[poster] { display: block !important; }
 `;
