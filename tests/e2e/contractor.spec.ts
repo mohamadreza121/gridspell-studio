@@ -35,13 +35,16 @@ test("contractor project selection, area check and sample brief work locally", a
 }) => {
   await page.goto("/demo/contractor-pro");
   const selector = page.getByRole("button", { name: "A quieter downstairs" });
-  if (page.viewportSize()!.width > 760) {
-    await selector.click();
-    await expect(selector).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#projects article:visible")).toHaveCount(1);
-  } else {
-    await expect(page.locator("#projects article:visible")).toHaveCount(4);
+  await selector.click();
+  await expect(selector).toHaveAttribute("aria-expanded", "true");
+  if (page.viewportSize()!.width <= 760) {
+    await expect
+      .poll(async () => (await selector.boundingBox())!.y)
+      .toBeGreaterThanOrEqual(82);
+    await expect(selector).toBeInViewport({ ratio: 0.99 });
   }
+  await expect(page.locator("#projects article h3")).toHaveCount(4);
+  await expect(page.locator("#projects article a:visible")).toHaveCount(1);
   await page
     .locator("#projects article")
     .filter({ hasText: "A quieter downstairs" })
@@ -87,4 +90,42 @@ test("contractor headline keeps accessible text and respects reduced motion", as
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(canvas).toBeHidden();
   await expect(title.getByText("Built for", { exact: true })).toHaveCSS("opacity", "1");
+});
+
+test("contractor accordion switches drawings and sends the matching footprint to the calculator", async ({
+  page
+}) => {
+  await page.goto("/demo/contractor-pro#projects");
+  const gallery = page.locator("#projects");
+  const mode = gallery.getByRole("button", { name: "Floor plan" });
+  await mode.click();
+  await expect(mode).toHaveAttribute("aria-pressed", "true");
+  for (const [title, width, depth, trade] of [
+    ["Out to the garden", 25, 18, "Home addition"],
+    ["Under the rafters", 36, 25, "Attic & insulation"],
+    ["The corner bakery", 40, 20, "Commercial fit-out"],
+    ["A quieter downstairs", 30, 25, "Basement finishing"]
+  ] as const) {
+    const item = gallery.locator("article").filter({ hasText: title });
+    const panel = item.getByRole("button", { name: title, exact: true });
+    if ((await panel.getAttribute("aria-expanded")) === "false")
+      await panel.press("Enter");
+    await expect(panel).toHaveAttribute("aria-expanded", "true");
+    await expect(gallery.locator("button[aria-expanded=true]")).toHaveCount(1);
+    await expect(panel).toContainText(width * depth + " sq ft");
+    await expect(panel.locator("svg[role=img]")).toHaveAttribute(
+      "aria-label",
+      `Concept floor plan, ${width} by ${depth} feet`
+    );
+    await item.getByRole("link").click();
+    await expect(page.getByLabel("Type of work").locator("option:checked")).toHaveText(
+      trade
+    );
+    await expect(page.getByLabel("Area (sq ft)")).toHaveValue(String(width * depth));
+  }
+  await gallery.getByRole("button", { name: "Photo", exact: true }).click();
+  await expect(gallery.locator("button[aria-expanded=true] img")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth)
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
 });

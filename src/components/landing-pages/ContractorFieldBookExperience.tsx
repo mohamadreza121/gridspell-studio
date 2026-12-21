@@ -10,13 +10,21 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronsLeftRight,
+  DraftingCompass,
+  Camera,
   Download,
   MapPin,
   Plus
 } from "lucide-react";
 import { contractorBrief } from "@/config/construction";
+import { ProjectPlan, footprints } from "./ProjectPlan";
 import { TechText } from "./TechText";
 import s from "./Contractor.module.css";
+
+function projectArea(name: keyof typeof footprints) {
+  const [width, depth] = footprints[name];
+  return width * depth;
+}
 
 // Illustrative renovation rates only. Never pass this estimate into GridSpell pricing.
 const trades = [
@@ -30,28 +38,28 @@ const trades = [
   {
     name: "Attic & insulation",
     rate: 8,
-    area: 900,
+    area: projectArea("attic"),
     includes: "Air sealing, insulation and hatch detailing",
     exception: "Roof repairs and conversion to living space"
   },
   {
     name: "Commercial fit-out",
     rate: 125,
-    area: 800,
+    area: projectArea("bakery"),
     includes: "Partitions, millwork, flooring and paint",
     exception: "Kitchen equipment and specialty ventilation"
   },
   {
     name: "Basement finishing",
     rate: 90,
-    area: 750,
+    area: projectArea("basement"),
     includes: "Framing, drywall, lighting and flooring",
     exception: "Underpinning and water remediation"
   },
   {
     name: "Home addition",
     rate: 320,
-    area: 450,
+    area: projectArea("addition"),
     includes: "Foundation, framing, exterior and interior finishes",
     exception: "Design fees, surveys and utility upgrades"
   },
@@ -97,7 +105,7 @@ const projects = [
     detail:
       "An Etobicoke family wanted a den below the bedrooms. Sound insulation went in before drywall, and low shelving keeps both windows clear."
   }
-];
+] as const;
 
 const handover = [
   [
@@ -150,50 +158,109 @@ function Brand() {
 
 function Projects({ choose }: { choose: (trade: number) => void }) {
   const [selected, setSelected] = useState(0);
+  const [plan, setPlan] = useState(false);
   return (
     <section className={s.journal} id="projects" aria-labelledby="project-title">
-      <h2 id="project-title">Projects.</h2>
-      <div className={s.thumbs} role="group" aria-label="Choose a project">
-        {projects.map((project, index) => (
-          <button
-            key={project.image}
-            type="button"
-            aria-label={project.title}
-            aria-pressed={selected === index}
-            aria-controls="project-spread"
-            onClick={() => setSelected(index)}
-          >
-            <Image
-              unoptimized
-              width={150}
-              height={150}
-              src={`/images/contractor/${project.image}.webp`}
-              alt=""
-            />
+      <div className={s.galleryHeader}>
+        <h2 id="project-title">
+          Projects<span>.</span>
+        </h2>
+        <div className={s.viewMode} role="group" aria-label="Project view">
+          <button type="button" aria-pressed={!plan} onClick={() => setPlan(false)}>
+            <Camera size={19} aria-hidden="true" /> Photo
           </button>
-        ))}
+          <button type="button" aria-pressed={plan} onClick={() => setPlan(true)}>
+            <DraftingCompass size={19} aria-hidden="true" /> Floor plan
+          </button>
+        </div>
       </div>
-      <div id="project-spread" className={s.spread} aria-live="polite">
-        {projects.map((project, index) => (
-          <article key={project.image} data-selected={selected === index}>
-            <Image
-              unoptimized
-              width={623}
-              height={623}
-              src={`/images/contractor/${project.image}.webp`}
-              alt={project.alt}
-            />
-            <div>
+      <div
+        className={s.accordion}
+        style={{
+          gridTemplateColumns: projects
+            .map((_, i) => (i === selected ? "4.6fr" : "1fr"))
+            .join(" ")
+        }}
+      >
+        {projects.map((project, i) => {
+          const open = selected === i;
+          const drawing = open && plan;
+          const id = "project-" + project.image;
+          return (
+            <article key={project.image}>
               <h3>
-                <em>{project.title}</em>
+                <button
+                  type="button"
+                  className={s.panel}
+                  data-plan={drawing}
+                  aria-label={project.title}
+                  aria-expanded={open}
+                  aria-disabled={open}
+                  aria-controls={id}
+                  id={id + "-heading"}
+                  onClick={(event) => {
+                    if (open) return;
+                    setSelected(i);
+                    const article = event.currentTarget.closest("article");
+                    if (article && window.matchMedia("(max-width: 760px)").matches) {
+                      // Let the previous panel collapse before checking the new position.
+                      requestAnimationFrame(() => {
+                        article.scrollIntoView({
+                          block: "nearest",
+                          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                            .matches
+                            ? "instant"
+                            : "smooth"
+                        });
+                      });
+                    }
+                  }}
+                >
+                  <Image
+                    fill
+                    unoptimized
+                    src={`/images/contractor/${project.image}.webp`}
+                    alt=""
+                  />
+                  {drawing && (
+                    <span className={s.plan}>
+                      <ProjectPlan plan={project.image} />
+                    </span>
+                  )}
+                  <span className={s.marker} aria-hidden="true">
+                    {open ? <>{projectArea(project.image)} sq ft</> : <Plus size={22} />}
+                  </span>
+                  <span className={s.projectName}>{project.title}</span>
+                </button>
               </h3>
-              <p>{project.detail}</p>
-              <a href="#calculator" onClick={() => choose(project.trade)}>
-                Price a similar job <ArrowDownRight size={20} />
-              </a>
-            </div>
-          </article>
-        ))}
+              <div
+                role="region"
+                className={s.projectCopy}
+                id={id}
+                aria-labelledby={id + "-heading"}
+                hidden={!open}
+              >
+                <p>
+                  <span className="sr-only">
+                    {drawing
+                      ? "Concept floor plan, " +
+                        footprints[project.image].join(" by ") +
+                        " feet."
+                      : project.alt + ". "}
+                  </span>
+                  {project.detail}
+                </p>
+                <a
+                  href="#calculator"
+                  className={s.paper}
+                  onClick={() => choose(project.trade)}
+                >
+                  Price a similar job <ArrowDownRight size={20} aria-hidden="true" />
+                </a>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
