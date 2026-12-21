@@ -15,7 +15,7 @@ for (const { slug } of landingPageConcepts) {
     const footer = page.locator('footer img[src^="/images/brands/"]').last();
     await expect(footer).toBeVisible();
     expect((await footer.getAttribute("src"))?.split("#")[0]).toEqual(src);
-    await expect(page.locator(`link[rel="icon"][href^="/demo/${slug}/icon.svg"]`)).toHaveCount(1);
+    await expect(page.locator(`link[rel="icon"][href^="/demo/${slug}/icon"][type="image/svg+xml"]`)).toHaveCount(1);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content", new RegExp(`/landing-page-screenshots/${slug}\\.jpg$`)
     );

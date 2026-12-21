@@ -1,0 +1,40 @@
+name: Render landing previews for PR 113
+on:
+  push:
+    branches: [codex/landing-identities]
+    paths: [.github/workflows/render-identities.yml]
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GALLERY_BASE_URL: http://127.0.0.1:3350
+      PLAYWRIGHT_BASE_URL: http://127.0.0.1:3350
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Render the eleven demos and their gallery and homepage previews
+        run: |
+          npx next start -H 127.0.0.1 -p 3350 &
+          sleep 5
+          sed '/  "contractor-pro",/d' scripts/capture-landing-page-screenshots.mjs | node --input-type=module
+          node scripts/capture-selected-work-screenshots.mjs --studio-only
+          node scripts/recapture-landing-gallery-mobile.mjs
+          git add public/landing-page-screenshots public/images/work/selected-work
+          git config user.name "gridspell-gallery-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "Refresh the eleven branded demos and their device previews"
+          git push origin HEAD:codex/landing-identities
+      - name: Check the demo identities and gallery
+        run: |
+          curl -fsS "$PLAYWRIGHT_BASE_URL/images/brands/sora.svg" >/dev/null || (npx next start -H 127.0.0.1 -p 3350 & sleep 5)
+          npx playwright test tests/e2e/demo-identities.spec.ts tests/e2e/landing-gallery.spec.ts --project=desktop-chromium --project=mobile-chromium
