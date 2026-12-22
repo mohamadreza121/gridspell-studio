@@ -212,7 +212,7 @@ export function LawFirmClassicExperience() {
 
           <div className="relative min-h-[65svh] overflow-hidden bg-[#d5cec0] lg:min-h-0">
             <Image width={1600} height={1000} sizes="100vw" unoptimized
-              src="https://images.pexels.com/photos/5668882/pexels-photo-5668882.jpeg?auto=compress&cs=tinysrgb&w=2200"
+              src="/images/demo-covers/alder-finch.webp"
               alt="Legal counsel reviewing a matter"
               className="absolute inset-0 h-full w-full object-cover grayscale-[18%]"
             />

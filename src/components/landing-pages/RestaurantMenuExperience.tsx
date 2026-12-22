@@ -285,7 +285,7 @@ export function RestaurantMenuExperience({ startHref }: { startHref: string }) {
 
                 <div className="menu-photo relative min-h-[31rem] overflow-hidden rounded-[1.9rem] border-[8px] border-[#efe0c3] bg-[#2b120d] shadow-[0_34px_90px_rgba(74,31,18,.28)] sm:min-h-[38rem]">
                   <Image width={1600} height={1000} sizes="100vw" unoptimized
-                    src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=1600&q=88"
+                    src="/images/demo-covers/casa-ember.webp"
                     alt="Handmade pasta served at Casa Ember"
                     className="absolute inset-0 h-full w-full object-cover"
                     loading="eager"

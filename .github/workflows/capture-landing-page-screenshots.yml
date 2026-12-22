@@ -2,66 +2,91 @@ name: Capture landing page screenshots
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
+  pull_request:
     paths:
       - "scripts/capture-landing-page-screenshots.mjs"
       - ".github/workflows/capture-landing-page-screenshots.yml"
       - "src/app/(marketing)/demo/**"
+      - "src/app/(immersive)/demo/**"
       - "src/components/landing-pages/**"
+      - "public/images/demo-covers/**"
+      - "public/images/brands/**"
+      - "public/images/pulse-drip/**"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/capture-landing-page-screenshots.mjs"
+      - ".github/workflows/capture-landing-page-screenshots.yml"
+      - "src/app/(marketing)/demo/**"
+      - "src/app/(immersive)/demo/**"
+      - "src/components/landing-pages/**"
+      - "public/images/demo-covers/**"
+      - "public/images/brands/**"
+      - "public/images/pulse-drip/**"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: landing-page-screenshots
+  group: landing-page-screenshots-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   capture:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+
+      # Capture this commit even when Vercel is still serving the previous deployment.
+      - name: Capture production build
+        env:
+          GALLERY_BASE_URL: http://127.0.0.1:3000
+        run: |
+          node_modules/.bin/next start -H 127.0.0.1 -p 3000 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl --fail --retry 15 --retry-connrefused --retry-delay 1 -o /dev/null "$GALLERY_BASE_URL/demo/contractor-pro"
+          node scripts/capture-landing-page-screenshots.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: landing-page-screenshots
+          path: public/landing-page-screenshots/*.jpg
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: capture
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Synchronize latest main
-        run: |
-          git fetch origin main
-          git checkout main
-          git reset --hard origin/main
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/download-artifact@v4
         with:
-          node-version: 20
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-
-      - name: Capture production demos
-        env:
-          GALLERY_BASE_URL: https://gridspellstudio.com
-        run: node scripts/capture-landing-page-screenshots.mjs
-
+          name: landing-page-screenshots
+          path: public/landing-page-screenshots
       - name: Commit refreshed screenshots
         run: |
           git config user.name "gridspell-gallery-bot"
           git config user.email "actions@users.noreply.github.com"
           git add public/landing-page-screenshots
-
           if git diff --cached --quiet; then
             echo "No screenshot changes to commit."
             exit 0
           fi
-
           git commit -m "Refresh landing page gallery screenshots"
           bash scripts/push-screenshots.sh

@@ -225,7 +225,7 @@ export function DentalTrustExperience() {
               loop
               playsInline
               preload="metadata"
-              poster="https://images.pexels.com/videos/6763242/aching-tooth-clinic-computer-dentist-6763242.jpeg?auto=compress&cs=tinysrgb&w=1920"
+              poster="/images/demo-covers/luma.webp"
               aria-hidden="true"
             >
               <source

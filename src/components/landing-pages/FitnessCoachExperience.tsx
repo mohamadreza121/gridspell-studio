@@ -173,7 +173,7 @@ export function FitnessCoachExperience() {
           loop
           playsInline
           preload="metadata"
-          poster="https://images.pexels.com/photos/841130/pexels-photo-841130.jpeg?auto=compress&cs=tinysrgb&w=2200"
+          poster="/images/demo-covers/volt.webp"
           aria-hidden="true"
         >
           <source
