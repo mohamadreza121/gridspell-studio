@@ -7,12 +7,17 @@ import { createPageMetadata } from "@/lib/metadata";
 
 const concept = getLandingPageConcept("restaurant-local");
 
-export const metadata: Metadata = createPageMetadata({
-  title: "Casa Ember — Restaurant Menu Landing Page Demo",
-  description:
-    "A warm restaurant landing page designed as a complete printed menu, with signature dishes, dining-room atmosphere, reservations, hours, location, and guest notes.",
-  path: "/demo/restaurant-local"
-});
+export const metadata: Metadata = {
+  icons: null,
+  ...createPageMetadata({
+    title: "Casa Ember — Restaurant Menu Landing Page Demo",
+    description:
+      "A warm restaurant landing page designed as a complete printed menu, with signature dishes, dining-room atmosphere, reservations, hours, location, and guest notes.",
+    path: "/demo/restaurant-local",
+    image: "/landing-page-screenshots/restaurant-local.jpg",
+    imageAlt: "Casa Ember landing page demo"
+  })
+};
 
 function startHref() {
   const params = new URLSearchParams({

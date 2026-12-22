@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoLogo } from "@/components/landing-pages/DemoLogo";
 import Image from "next/image";
 
 import Link from "next/link";
@@ -120,10 +121,7 @@ export function LuxuryRealEstateExperience() {
 
         <header className="relative z-30 mx-auto flex w-full max-w-[1500px] items-center justify-between px-5 py-6 sm:px-8 lg:px-12">
           <Link href="/landing-pages" className="flex items-end gap-3" aria-label="Back to landing page gallery">
-            <span className="font-display text-2xl font-medium tracking-[-0.06em] sm:text-3xl">MORROW</span>
-            <span className="mb-1 hidden text-[0.56rem] font-bold uppercase tracking-[0.22em] text-white/55 sm:block">
-              Private Realty
-            </span>
+            <DemoLogo name="morrow" />
           </Link>
 
           <nav className="hidden items-center gap-8 text-[0.66rem] font-bold uppercase tracking-[0.18em] text-white/72 lg:flex">
@@ -459,7 +457,7 @@ export function LuxuryRealEstateExperience() {
       <footer className="bg-[#11110f] px-5 pb-8 text-white sm:px-8 lg:px-12">
         <div className="mx-auto grid max-w-[1500px] gap-9 border-t border-white/15 pt-9 md:grid-cols-[1fr_auto_auto] md:items-end">
           <div>
-            <p className="font-display text-4xl font-medium tracking-[-0.065em]">MORROW</p>
+            <DemoLogo name="morrow" />
             <p className="mt-3 max-w-sm text-sm leading-7 text-white/42">Private real estate represented with restraint, clarity, and a strong point of view.</p>
           </div>
           <div className="text-sm leading-7 text-white/52">

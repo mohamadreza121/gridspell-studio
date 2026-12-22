@@ -82,7 +82,7 @@ const themes: Record<string, ReturnType<typeof theme>> = {
     "A menu you can flip through, with hours, directions and reservations close at hand."
   ),
   "product-3d-launch": theme(
-    "Dota 2",
+    "Veyrn",
     Gem,
     "#b43316",
     "#ff855f",

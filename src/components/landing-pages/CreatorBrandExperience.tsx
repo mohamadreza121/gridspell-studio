@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoLogo } from "@/components/landing-pages/DemoLogo";
 import Image from "next/image";
 
 import Link from "next/link";
@@ -128,20 +129,6 @@ function ActionLink({ href, children, light = false }: { href: string; children:
   );
 }
 
-function BrandMark() {
-  return (
-    <span className="flex items-center gap-3">
-      <span className="grid h-10 w-10 place-items-center rounded-full border border-current/30 bg-[#d8a73a] text-[#241b16]">
-        <span className="font-display text-lg font-black tracking-[-0.08em]">NV</span>
-      </span>
-      <span>
-        <strong className="block font-display text-xl font-semibold leading-none tracking-[-0.06em]">NORA VALE</strong>
-        <small className="mt-1 block text-[0.46rem] font-black uppercase tracking-[0.24em] opacity-55">Writer · strategist · maker</small>
-      </span>
-    </span>
-  );
-}
-
 export function CreatorBrandExperience() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeOffer, setActiveOffer] = useState<OfferKey>("strategy");
@@ -154,7 +141,7 @@ export function CreatorBrandExperience() {
       <section className="creator-paper relative min-h-svh overflow-hidden border-b border-[#241b16]/16 bg-[#f2e3c8]">
         <header className="relative z-40 mx-auto flex w-full max-w-[1560px] items-center justify-between px-5 py-5 sm:px-8 lg:px-12 lg:py-7">
           <Link href="/landing-pages" aria-label="Back to landing page gallery">
-            <BrandMark />
+            <DemoLogo name="nora-vale" />
           </Link>
 
           <nav className="hidden items-center gap-8 text-[0.61rem] font-black uppercase tracking-[0.19em] text-[#241b16]/60 lg:flex">
@@ -541,7 +528,7 @@ export function CreatorBrandExperience() {
 
       <footer className="bg-[#241b16] px-5 py-10 text-[#f6ead5] sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-[1480px] flex-col gap-8 border-t border-white/14 pt-8 md:flex-row md:items-end md:justify-between">
-          <BrandMark />
+          <DemoLogo name="nora-vale" reverse />
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-[0.54rem] font-black uppercase tracking-[0.18em] text-white/40">
             <Link className="hover:text-[#d8a73a]" href={startHref}>Use this design</Link>
             <Link className="hover:text-[#d8a73a]" href="/landing-pages">Back to gallery</Link>

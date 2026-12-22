@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoLogo } from "@/components/landing-pages/DemoLogo";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -114,21 +115,6 @@ function ActionLink({
   );
 }
 
-function BrandMark() {
-  return (
-    <span className="flex items-center gap-3 text-white">
-      <span className="relative grid h-10 w-10 place-items-center overflow-hidden rounded-full border border-white/18 bg-white/[0.06]">
-        <span className="absolute h-8 w-8 rotate-45 border-2 border-[var(--pulse-primary)] transition-colors duration-700" />
-        <Zap className="relative z-10 h-4 w-4 fill-[var(--pulse-primary)] text-[var(--pulse-primary)] transition-colors duration-700" />
-      </span>
-      <span>
-        <strong className="block text-lg font-black leading-none tracking-[-0.045em]">PULSE DRIP</strong>
-        <small className="mt-1 block text-[0.45rem] font-black uppercase tracking-[0.25em] text-white/42">Clean energy system</small>
-      </span>
-    </span>
-  );
-}
-
 function MetricCard({
   value,
   unit,
@@ -191,7 +177,7 @@ export function EcommerceDropExperience() {
 
         <header className="relative z-40 mx-auto flex w-full max-w-[1580px] items-center justify-between px-5 py-5 sm:px-8 lg:px-12 lg:py-7">
           <Link href="/landing-pages" aria-label="Back to landing page gallery">
-            <BrandMark />
+            <DemoLogo name="pulse-drip" />
           </Link>
 
           <nav className="hidden items-center gap-8 text-[0.6rem] font-black uppercase tracking-[0.19em] text-white/46 lg:flex">
@@ -595,7 +581,7 @@ export function EcommerceDropExperience() {
 
       <footer className="bg-[#090b0e] px-5 py-10 sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-[1480px] flex-col gap-8 border-t border-white/10 pt-8 md:flex-row md:items-end md:justify-between">
-          <BrandMark />
+          <DemoLogo name="pulse-drip" />
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-[0.52rem] font-black uppercase tracking-[0.18em] text-white/34">
             <Link className="hover:text-[var(--pulse-primary)]" href={startHref}>Use this design</Link>
             <Link className="hover:text-[var(--pulse-primary)]" href="/landing-pages">Back to gallery</Link>

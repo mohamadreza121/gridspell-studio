@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314 100" width="314" height="100" role="img" aria-label="Luma Dental">
+<style>#reverse:target .type,#reverse:target .stand{fill:url(#night)}</style>
+<g id="reverse" fill="#0c463d" color="#0c463d">
+<defs>
+ <linearGradient id="arm" x1="0" y1=".6" x2=".98" y2=".45">
+  <stop stop-color="#083f37"/><stop offset=".55" stop-color="#04604c"/><stop offset="1" stop-color="#1fb48c"/>
+ </linearGradient>
+ <linearGradient id="word" x1=".5" y1="1" x2=".53" y2="0">
+  <stop stop-color="#073b34"/><stop offset=".55" stop-color="#096655"/><stop offset="1" stop-color="#27ac82"/>
+ </linearGradient>
+ <linearGradient id="night" x2=".9" y2=".1"><stop stop-color="#f0fff7"/><stop offset="1" stop-color="#71dfbd"/></linearGradient>
+ <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+  <stop stop-color="#8ffad4" stop-opacity="0"/><stop offset=".5" stop-color="#5aefc0" stop-opacity=".58"/><stop offset="1" stop-color="#a7ffdd" stop-opacity="0"/>
+ </linearGradient>
+</defs>
+<g transform="rotate(0.8 75 25)">
+ <path d="M75 17L253 8V42L75 33Z" fill="url(#beam)"/>
+ <path d="M74 22L253 25L74 28Z" fill="#edfff7"/>
+</g>
+<path class="stand" fill="url(#arm)" d="M2 80V45C2 18 20 4 38 4C56 4 61 17 76 17C82 17 82 33 76 33C57 33 53 19 38 19C26 19 17 29 17 45V74Q17 79 22 79H43Q49 79 49 86Q49 93 43 93H15Q2 93 2 80Z"/>
+<ellipse cx="76" cy="25" rx="3.1" ry="6.5" fill="#e6fff7"/>
+<g class="type" fill="url(#word)"><path d="M71.1 94Q65 94 60.9 91.6Q56.9 89.2 55 84.5Q53 79.7 53 72.6L53 46.9Q53 43.5 54.6 41.9Q56.2 40.2 59.2 40.2Q62.3 40.2 63.9 41.9Q65.6 43.5 65.6 46.9L65.6 72.8Q65.6 78.3 67.7 81Q69.8 83.6 74.4 83.6Q79.5 83.6 82.7 79.9Q85.9 76.3 85.9 70.2L85.9 46.9Q85.9 43.5 87.5 41.9Q89.1 40.2 92.1 40.2Q95.2 40.2 96.8 41.9Q98.5 43.5 98.5 46.9L98.5 87Q98.5 93.8 92.3 93.8Q89.4 93.8 87.8 92Q86.2 90.3 86.2 87L86.2 78.9L87.6 82.1Q85.5 87.8 81.2 90.9Q76.9 94 71.1 94ZM115 93.8Q112 93.8 110.3 92Q108.7 90.3 108.7 87L108.7 46.9Q108.7 43.6 110.3 41.9Q112 40.2 114.9 40.2Q117.8 40.2 119.4 41.9Q121 43.6 121 46.9L121 54.6L119.9 51.5Q121.9 46.2 126.1 43.1Q130.4 40 136.2 40Q142.1 40 146 43Q149.8 45.9 151.3 52.1L149.9 52.1Q151.9 46.5 156.5 43.2Q161.2 40 167.2 40Q172.8 40 176.5 42.3Q180.2 44.7 182 49.4Q183.8 54.1 183.8 61.3L183.8 87Q183.8 90.3 182.1 92Q180.5 93.8 177.4 93.8Q174.4 93.8 172.8 92Q171.2 90.3 171.2 87L171.2 61.9Q171.2 55.9 169.3 53.2Q167.5 50.4 163.1 50.4Q158.1 50.4 155.3 54.1Q152.5 57.7 152.5 64.2L152.5 87Q152.5 90.3 150.9 92Q149.3 93.8 146.3 93.8Q143.2 93.8 141.6 92Q139.9 90.3 139.9 87L139.9 61.9Q139.9 55.9 138.1 53.2Q136.2 50.4 131.9 50.4Q126.9 50.4 124.1 54.1Q121.3 57.7 121.3 64.2L121.3 87Q121.3 93.8 115 93.8ZM209.9 94Q204.6 94 200.4 91.8Q196.3 89.7 193.9 85.9Q191.5 82.2 191.5 77.6Q191.5 71.8 194.3 68.5Q197.2 65.1 203.5 63.7Q209.8 62.2 220.5 62.2L225.5 62.2L225.5 69.8L220.6 69.8Q214.4 69.8 210.6 70.4Q206.9 71.1 205.4 72.6Q203.8 74.2 203.8 76.9Q203.8 80.4 206.1 82.6Q208.4 84.9 212.6 84.9Q215.9 84.9 218.4 83.2Q221 81.6 222.5 78.7Q224 75.9 224 72.1L224 59.9Q224 54.6 221.8 52.3Q219.6 50 214.4 50Q211.5 50 208.1 50.7Q204.7 51.5 201 53.3Q199.1 54.2 197.6 53.8Q196.2 53.4 195.4 52Q194.6 50.7 194.6 49.1Q194.6 47.5 195.4 46Q196.2 44.5 198.1 43.7Q202.7 41.7 207 40.8Q211.3 40 214.8 40Q222 40 226.7 42.3Q231.4 44.7 233.7 49.4Q236 54.1 236 61.5L236 87Q236 90.3 234.5 92Q233 93.8 230.2 93.8Q227.3 93.8 225.8 92Q224.2 90.3 224.2 87L224.2 81.9L225 81.9Q224.3 85.6 222.3 88.3Q220.2 91 217.1 92.5Q214 94 209.9 94Z"/></g>
+<g transform="translate(233 11) scale(.84)"><defs>
+ <linearGradient id="glaze" x2=".9" y2=".45">
+  <stop stop-color="#87f6d1"/><stop offset=".39" stop-color="#15b399"/><stop offset="1" stop-color="#00685d"/>
+ </linearGradient>
+ <radialGradient id="enamel" cx=".4" cy=".32" r=".68">
+  <stop stop-color="#fff"/><stop offset=".48" stop-color="#f5fff9"/><stop offset=".75" stop-color="#a9e1d7"/><stop offset="1" stop-color="#f7fff9"/>
+ </radialGradient>
+ <radialGradient id="glint">
+  <stop stop-color="#fff"/><stop offset=".4" stop-color="#58f4bf" stop-opacity=".93"/><stop offset="1" stop-color="#58f4bf" stop-opacity="0"/>
+ </radialGradient>
+</defs>
+<path fill="url(#enamel)" stroke="url(#glaze)" stroke-width="4" d="M51 18C64 18 75 4 87 19C99 34 86 51 84 61C80 81 75 95 66 95C57 95 63 65 51 65C39 65 44 95 35 95C25 95 20 73 18 60C16 47 4 32 16 18C27 6 39 18 51 18Z"/>
+<path fill="#148b79" opacity=".36" d="M32 19C58 31 69 7 81 22Q77 18 64 25Q46 34 32 19Z"/>
+<path fill="#fff" d="M74 59Q91 23 69 30Q88 14 86 35Q84 48 74 59ZM24 55Q25 73 33 86Q26 83 24 55Z"/>
+<circle cx="23" cy="20" r="23" fill="url(#glint)"/>
+<path fill="#fff" stroke="#36d6ac" stroke-width="1" d="M23 0Q25 17 43 20Q25 22 23 41Q20 23 2 20Q20 17 23 0Z"/></g>
+</g>
+</svg>

@@ -1,3 +1,4 @@
+import { DemoLogo } from "@/components/landing-pages/DemoLogo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -23,12 +24,17 @@ import { createPageMetadata } from "@/lib/metadata";
 
 const concept = getLandingPageConcept("saas-modern");
 
-export const metadata: Metadata = createPageMetadata({
-  title: "FlowPilot AI SaaS Landing Page Demo",
-  description:
-    "A luxury dashboard-inspired SaaS landing page demo with terminal navigation, premium product UI, automation workflows, pricing, integrations, and conversion CTAs.",
-  path: "/demo/saas-modern"
-});
+export const metadata: Metadata = {
+  icons: null,
+  ...createPageMetadata({
+    title: "FlowPilot AI SaaS Landing Page Demo",
+    description:
+      "A luxury dashboard-inspired SaaS landing page demo with terminal navigation, premium product UI, automation workflows, pricing, integrations, and conversion CTAs.",
+    path: "/demo/saas-modern",
+    image: "/landing-page-screenshots/saas-modern.jpg",
+    imageAlt: "FlowPilot AI landing page demo"
+  })
+};
 
 type Feature = {
   icon: LucideIcon;
@@ -143,14 +149,10 @@ function TerminalNavbar() {
         <div className="flex flex-wrap items-center gap-2 text-white/50">
           <Link href="/landing-pages" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-white/45 transition hover:text-cyan-200">
             <ArrowLeft className="h-3.5 w-3.5" />
-            cd ../gallery
+            <span><span className="hidden sm:inline">cd ../</span>gallery</span>
           </Link>
-          <span className="hidden text-white/20 sm:inline">/</span>
-          <span className="inline-flex items-center gap-2 text-cyan-200">
-            <span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_24px_rgba(103,232,249,0.9)]" />
-            flowpilot.ai
-          </span>
-          <span className="text-white/22">/</span>
+          <span className="order-first mr-2"><DemoLogo name="flowpilot" /></span>
+          <span className="basis-full md:hidden" />
           <a href="#product" className="transition hover:text-white">product</a>
           <span className="text-white/22">/</span>
           <a href="#workflow" className="transition hover:text-white">workflow</a>
@@ -610,6 +612,7 @@ export default function SaasModernDemoPage() {
             </div>
 
             <footer className="mt-14 grid gap-6 border-t border-white/10 pt-8 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="col-span-full"><DemoLogo name="flowpilot" /></div>
               {[
                 ["Product", "Dashboard", "Automations", "Integrations"],
                 ["Use cases", "Sales", "Support", "Operations"],

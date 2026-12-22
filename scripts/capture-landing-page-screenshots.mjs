@@ -50,6 +50,18 @@ try {
     if (!response?.ok()) throw new Error(`Failed to load ${url}`);
     await page.locator("main").first().waitFor();
     await page.addStyleTag({ content: captureStyle });
+    if (slug === "product-3d-launch") {
+      // The portraits live inside SVG letters, outside the HTML image decode loop.
+      await page.locator('#veyrn-experience [data-assembled="true"]').waitFor();
+      await page.locator("[data-letter] image").evaluateAll(async (portraits) => {
+        if (portraits.length !== 5) throw new Error("Incomplete Veyrn title");
+        await Promise.all(portraits.map((portrait) => {
+          const image = new Image();
+          image.src = portrait.getAttribute("href");
+          return image.decode();
+        }));
+      });
+    }
     await page.evaluate(async () => {
       window.scrollTo({ top: 0, behavior: "instant" });
       await document.fonts.ready;

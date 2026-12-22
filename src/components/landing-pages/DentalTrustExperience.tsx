@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoLogo } from "@/components/landing-pages/DemoLogo";
 import Image from "next/image";
 
 import Link from "next/link";
@@ -105,20 +106,6 @@ function TextLink({ href, children, dark = false }: { href: string; children: Re
   );
 }
 
-function LumaMark() {
-  return (
-    <span className="flex items-center gap-3">
-      <span className="relative grid h-9 w-9 place-items-center rounded-full border border-current/25">
-        <span className="h-3.5 w-3.5 rounded-[45%_55%_52%_48%] border border-current" />
-      </span>
-      <span>
-        <strong className="block font-display text-xl font-semibold leading-none tracking-[-0.055em]">LUMA</strong>
-        <small className="mt-1 block text-[0.48rem] font-black uppercase tracking-[0.24em] opacity-55">Dental Studio</small>
-      </span>
-    </span>
-  );
-}
-
 export function DentalTrustExperience() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(true);
@@ -145,7 +132,7 @@ export function DentalTrustExperience() {
       <section className="relative min-h-svh bg-[#f5f8f5]">
         <header className="relative z-40 mx-auto flex w-full max-w-[1540px] items-center justify-between px-5 py-5 sm:px-8 lg:px-12 lg:py-7">
           <Link href="/landing-pages" aria-label="Back to landing page gallery">
-            <LumaMark />
+            <DemoLogo name="luma" />
           </Link>
 
           <nav className="hidden items-center gap-8 text-[0.63rem] font-black uppercase tracking-[0.18em] text-[#15312b]/62 lg:flex">
@@ -551,7 +538,7 @@ export function DentalTrustExperience() {
       <footer className="bg-[#0d2d27] px-5 py-10 text-white sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-[1450px] flex-col gap-8 border-t border-white/15 pt-9 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <LumaMark />
+            <DemoLogo name="luma" reverse />
             <p className="mt-5 max-w-sm text-sm leading-7 text-white/48">A modern dental landing-page concept focused on calm, clarity, and patient trust.</p>
           </div>
           <div className="flex flex-wrap gap-x-7 gap-y-3 text-[0.57rem] font-black uppercase tracking-[0.18em] text-white/48">

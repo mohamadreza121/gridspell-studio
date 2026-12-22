@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoLogo } from "@/components/landing-pages/DemoLogo";
 import Image from "next/image";
 
 import Link from "next/link";
@@ -140,21 +141,6 @@ function ActionLink({ href, children, light = false }: { href: string; children:
   );
 }
 
-function BrandMark() {
-  return (
-    <span className="flex items-center gap-3">
-      <span className="relative grid h-10 w-10 place-items-center overflow-hidden border border-current/30">
-        <span className="absolute h-8 w-2 -rotate-45 bg-[#d8ff3f]" />
-        <span className="relative h-2.5 w-2.5 bg-current" />
-      </span>
-      <span>
-        <strong className="block font-display text-xl font-black leading-none tracking-[-0.055em]">VOLT</strong>
-        <small className="mt-1 block text-[0.48rem] font-black uppercase tracking-[0.25em] opacity-55">Performance coaching</small>
-      </span>
-    </span>
-  );
-}
-
 export function FitnessCoachExperience() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(true);
@@ -204,7 +190,7 @@ export function FitnessCoachExperience() {
 
         <header className="relative z-40 mx-auto flex w-full max-w-[1580px] items-center justify-between px-5 py-5 sm:px-8 lg:px-12 lg:py-7">
           <Link href="/landing-pages" aria-label="Back to landing page gallery">
-            <BrandMark />
+            <DemoLogo name="volt" />
           </Link>
 
           <nav className="hidden items-center gap-8 text-[0.62rem] font-black uppercase tracking-[0.2em] text-white/62 lg:flex">
@@ -562,7 +548,7 @@ export function FitnessCoachExperience() {
 
       <footer className="bg-[#11120f] px-5 py-10 text-white sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-8 border-t border-white/14 pt-8 md:flex-row md:items-end md:justify-between">
-          <BrandMark />
+          <DemoLogo name="volt" />
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-[0.56rem] font-black uppercase tracking-[0.18em] text-white/42">
             <Link className="hover:text-[#d8ff3f]" href={startHref}>Use this design</Link>
             <Link className="hover:text-[#d8ff3f]" href="/landing-pages">Back to gallery</Link>

@@ -29,9 +29,8 @@ for (const f of pulseFlavors) {
 <path d="M-750 1195 L90 1925 L-750 1420 Z M750 1050 L50 228 L750 733 Z" fill="${f.secondary}"/>
 <path d="M-750 1560 L-130 2150 L-750 1780 Z M750 480 L210 123 L750 325 Z" fill="${f.base}"/>
 <path d="M-750 1610 L-360 1930 L-750 1830 Z M750 338 L435 188 L750 273 Z" fill="#fff" opacity=".45"/>
-<g transform="translate(-5 334) skewX(-9) scale(1.3)">
-<rect x="-53" y="-53" width="106" height="106" fill="none" stroke="${f.ink}" stroke-width="8" transform="rotate(45)"/>
-<path d="M-8 -44H22L1 -7H26L-23 46L-8 8H-31Z"/>
+<g transform="translate(-5 334) scale(2.12) translate(-49 -50)" fill="${f.ink === "#ffffff" ? "#fff" : "#000"}">
+<path d="M13 59C18 39 46 17 60 1C58 26 84 36 86 55H69L64 46L55 58L48 27L34 59ZM12 66H39L46 49L52 78L64 60L67 63H86C83 108 13 112 12 66Z"/>
 </g>
 <g transform="translate(0 721) skewX(-7) scale(.90 1.23)" stroke="${f.ink}" stroke-width="10" stroke-linejoin="round">
 ${svgText("PULSE", 0, 254, 'letter-spacing="-12"')}

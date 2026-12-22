@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoLogo } from "@/components/landing-pages/DemoLogo";
 import Image from "next/image";
 
 import Link from "next/link";
@@ -113,20 +114,6 @@ function PrimaryLink({ href, children, light = false }: { href: string; children
   );
 }
 
-function FirmMark() {
-  return (
-    <span className="flex items-center gap-3">
-      <span className="grid h-10 w-10 place-items-center border border-current/28">
-        <span className="font-display text-lg font-semibold tracking-[-0.08em]">A&F</span>
-      </span>
-      <span>
-        <strong className="block font-display text-xl font-semibold leading-none tracking-[-0.055em]">ALDER & FINCH</strong>
-        <small className="mt-1 block text-[0.46rem] font-black uppercase tracking-[0.24em] opacity-55">Barristers & solicitors</small>
-      </span>
-    </span>
-  );
-}
-
 export function LawFirmClassicExperience() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activePractice, setActivePractice] = useState<PracticeKey>("business");
@@ -142,7 +129,7 @@ export function LawFirmClassicExperience() {
 
         <header className="relative z-40 mx-auto flex w-full max-w-[1540px] items-center justify-between px-5 py-5 sm:px-8 lg:px-12 lg:py-7">
           <Link href="/landing-pages" aria-label="Back to landing page gallery">
-            <FirmMark />
+            <DemoLogo name="alder-finch" />
           </Link>
 
           <nav className="hidden items-center gap-8 text-[0.61rem] font-black uppercase tracking-[0.19em] text-[#252321]/58 lg:flex">
@@ -500,7 +487,7 @@ export function LawFirmClassicExperience() {
 
       <footer className="bg-[#252321] px-5 py-10 text-white sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-[1450px] flex-col gap-8 border-t border-white/14 pt-8 md:flex-row md:items-end md:justify-between">
-          <FirmMark />
+          <DemoLogo name="alder-finch" reverse />
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-[0.52rem] font-black uppercase tracking-[0.17em] text-white/38">
             <Link className="hover:text-[#c59d67]" href={startHref}>Use this design</Link>
             <Link className="hover:text-[#c59d67]" href="/landing-pages">Back to gallery</Link>

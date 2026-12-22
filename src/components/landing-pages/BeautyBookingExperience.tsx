@@ -1,5 +1,6 @@
 "use client";
 
+import { DemoLogo } from "@/components/landing-pages/DemoLogo";
 import Image from "next/image";
 
 import Link from "next/link";
@@ -133,21 +134,6 @@ function ActionLink({ href, children, light = false }: { href: string; children:
   );
 }
 
-function StudioMark() {
-  return (
-    <span className="flex items-center gap-3">
-      <span className="relative grid h-10 w-10 place-items-center overflow-hidden rounded-full border border-current/25">
-        <span className="absolute h-8 w-8 rounded-[45%_55%_38%_62%] border border-current/55" />
-        <span className="h-2 w-2 rounded-full bg-[#c9785d]" />
-      </span>
-      <span>
-        <strong className="block font-display text-xl font-semibold leading-none tracking-[-0.06em]">SORA</strong>
-        <small className="mt-1 block text-[0.46rem] font-black uppercase tracking-[0.25em] opacity-55">Beauty atelier</small>
-      </span>
-    </span>
-  );
-}
-
 export function BeautyBookingExperience() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(true);
@@ -175,7 +161,7 @@ export function BeautyBookingExperience() {
       <section className="relative min-h-svh overflow-hidden bg-[#f6eee6]">
         <header className="relative z-40 mx-auto flex w-full max-w-[1560px] items-center justify-between px-5 py-5 sm:px-8 lg:px-12 lg:py-7">
           <Link href="/landing-pages" aria-label="Back to landing page gallery">
-            <StudioMark />
+            <DemoLogo name="sora" />
           </Link>
 
           <nav className="hidden items-center gap-8 text-[0.61rem] font-black uppercase tracking-[0.19em] text-[#3b241f]/58 lg:flex">
@@ -558,7 +544,7 @@ export function BeautyBookingExperience() {
 
       <footer className="bg-[#3b241f] px-5 py-10 text-white sm:px-8 lg:px-12">
         <div className="mx-auto flex max-w-[1450px] flex-col gap-8 border-t border-white/14 pt-8 md:flex-row md:items-end md:justify-between">
-          <StudioMark />
+          <DemoLogo name="sora" reverse />
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-[0.54rem] font-black uppercase tracking-[0.18em] text-white/42">
             <Link className="hover:text-[#f0b49e]" href={startHref}>Use this design</Link>
             <Link className="hover:text-[#f0b49e]" href="/landing-pages">Back to gallery</Link>
