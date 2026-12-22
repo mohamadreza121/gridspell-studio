@@ -42,8 +42,7 @@ const properties = [
     beds: "6 beds",
     baths: "7 baths",
     area: "8,110 sq ft",
-    image:
-      "https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1800"
+    image: "/images/demo-covers/morrow.webp"
   },
   {
     name: "The Yorkville Residence",

@@ -259,7 +259,7 @@ export function BeautyBookingExperience() {
               loop
               playsInline
               preload="metadata"
-              poster="https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=2200"
+              poster="/images/demo-covers/sora.webp"
               aria-hidden="true"
             >
               <source src="https://videos.pexels.com/video-files/3998266/3998266-hd_1920_1080_25fps.mp4" type="video/mp4" />

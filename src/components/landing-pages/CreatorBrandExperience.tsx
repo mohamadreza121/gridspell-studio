@@ -229,7 +229,7 @@ export function CreatorBrandExperience() {
             <div className="absolute inset-x-[4%] inset-y-[8%] rotate-[-2deg] rounded-[2.2rem] border border-[#241b16]/22 bg-[#d8a73a]" />
             <div className="absolute inset-x-[10%] inset-y-[1%] rotate-[1.4deg] overflow-hidden rounded-[2.2rem] border border-[#241b16]/18 bg-[#7a7047] shadow-[0_38px_110px_rgba(58,38,25,.2)]">
               <Image width={1600} height={1000} sizes="100vw" unoptimized
-                src="https://images.pexels.com/photos/3764016/pexels-photo-3764016.jpeg?auto=compress&cs=tinysrgb&w=1900"
+                src="/images/demo-covers/nora-vale.webp"
                 alt="Independent creator working in a warm studio"
                 className="absolute inset-0 h-full w-full object-cover grayscale-[8%] sepia-[10%]"
               />
@@ -250,7 +250,7 @@ export function CreatorBrandExperience() {
 
             <div className="absolute bottom-[7%] left-0 w-[42%] rotate-[-5deg] rounded-[1.4rem] border border-[#241b16]/18 bg-[#f7ecd8] p-3 shadow-[0_24px_70px_rgba(58,38,25,.18)] sm:p-4">
               <Image width={1600} height={1000} sizes="100vw" unoptimized
-                src="https://images.pexels.com/photos/4050315/pexels-photo-4050315.jpeg?auto=compress&cs=tinysrgb&w=800"
+                src="/images/demo-covers/nora-detail.webp"
                 alt="Notebook and creative planning"
                 className="aspect-[4/3] w-full rounded-[1rem] object-cover sepia-[18%]"
               />
