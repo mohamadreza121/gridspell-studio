@@ -1,9 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 282 100" width="282" height="100" role="img" aria-label="Luma Dental">
-<style>#reverse:target{fill:#bdf4df;color:#bdf4df}#reverse:target .accent{fill:currentColor}</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 314 100" width="314" height="100" role="img" aria-label="Luma Dental">
+<style>#reverse:target .type,#reverse:target .stand{fill:url(#night)}</style>
 <g id="reverse" fill="#0c463d" color="#0c463d">
-<path fill="none" stroke="#29ad88" stroke-width="8" stroke-linecap="round" d="M46 23C30 14 6 13 6 42C6 56 16 93 27 93C37 93 36 76 47 76S58 93 66 93C77 93 87 55 87 42Q87 29 77 23M46 23Q52 26 63 20"/>
-<path class="accent" fill="#0e7769" d="M82 0Q84 13 98 15Q84 17 82 31Q80 17 66 15Q80 13 82 0"/>
-<path d="M27 48Q32 40 37 48M56 48Q61 40 66 48M39 57Q46 64 54 57" stroke="#08705a" stroke-linecap="round" fill="none" stroke-width="4"/>
-<path stroke="currentColor" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round" d="M113 24V56Q113 64 121 64H136M150 35V51a13 13 0 0 0 26 0V35M193 64V46a11 11 0 0 1 22 0V64M215 46a11 11 0 0 1 22 0V64M276 64V50a14 14 0 1 0-14 14Q274 64 276 50"/><path d="M112 92L112 78L118.3 78Q121.6 78 123.7 78.9Q125.8 79.7 126.9 81.3Q127.9 82.9 127.9 85Q127.9 87.1 126.9 88.7Q125.8 90.3 123.7 91.1Q121.6 92 118.3 92ZM115.6 89.7L118.1 89.7Q120.4 89.7 121.7 89.1Q123.1 88.6 123.6 87.5Q124.2 86.5 124.2 85Q124.2 83.5 123.6 82.5Q123.1 81.4 121.7 80.9Q120.4 80.3 118.1 80.3L115.6 80.3ZM144.2 92L144.2 78L156.5 78L156.5 80.2L147.8 80.2L147.8 83.8L155.7 83.8L155.7 85.9L147.8 85.9L147.8 89.8L156.5 89.8L156.5 92ZM173 92L173 78L176.6 78L185.2 87.7L185.2 87.7L185.2 78L188.9 78L188.9 92L185.2 92L176.6 82.4L176.6 82.4L176.6 92ZM210.1 92L210.1 80.2L204.6 80.2L204.6 78L219.2 78L219.2 80.2L213.7 80.2L213.7 92ZM231.7 92L238.5 78L242.6 78L249.5 92L245.7 92L240.6 81.1L240.6 81.1L235.5 92ZM234.7 88.8L235.7 86.7L245.2 86.7L246.2 88.8ZM265.1 92L265.1 78L268.8 78L268.8 89.9L277 89.9L277 92Z"/>
+<defs>
+ <linearGradient id="arm" x2="0.6" y2="0.9"><stop stop-color="#23836c"/><stop offset=".28" stop-color="#064635"/><stop offset="1" stop-color="#073a31"/></linearGradient>
+ <linearGradient id="shine" x1=".22" y1="0" x2=".38" y2=".9"><stop stop-color="#51d7a1"/><stop offset=".48" stop-color="#087163"/><stop offset="1" stop-color="#063832"/></linearGradient>
+ <linearGradient id="night" x2=".24" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#71dfbd"/></linearGradient>
+ <linearGradient id="beam" x1=".16" x2=".33" y2="1"><stop stop-color="#83ffba" stop-opacity=".63"/><stop offset="1" stop-color="#adffd8" stop-opacity="0"/></linearGradient>
+</defs>
+<path fill="url(#beam)" d="M50 33L81 21L204 72H47Z"/>
+<path class="stand" fill="url(#arm)" d="M2 85V27C2 3 55 -10 68 10L72 16L61 20C52 1 19 16 19 29V67H44Q46 67 46 70V85Z"/>
+<g transform="rotate(-17 68 24)">
+ <path class="stand" fill="url(#arm)" d="M47 27V23C47 8 89 8 89 23V27Z"/>
+ <ellipse fill="#e5ffcf" stroke="#168d6a" stroke-width="2.6" cx="68" cy="27" rx="20" ry="5"/>
+</g>
+<path class="type" fill="url(#shine)" fill-rule="evenodd" d="M50 39H64V62Q64 73 74 73Q84 73 84 62V39H98V63Q98 86 74 86Q50 86 50 63ZM104 85V59C104 36 130 31 141 45C153 31 178 36 178 59V85H164V59C164 46 148 46 148 59V85H134V59C134 46 118 46 118 59V85ZM219 39H233V85H219V81C206 93 183 84 183 62C183 40 205 31 219 43ZM197 62a11.5 11.5 0 1 0 23 0a11.5 11.5 0 1 0-23 0Z"/>
+<g transform="translate(232 5) scale(.84)"><defs>
+ <linearGradient id="glaze" x2=".9" y2=".45">
+  <stop stop-color="#87f6d1"/><stop offset=".39" stop-color="#15b399"/><stop offset="1" stop-color="#00685d"/>
+ </linearGradient>
+ <radialGradient id="enamel" cx=".4" cy=".32" r=".68">
+  <stop stop-color="#fff"/><stop offset=".48" stop-color="#f5fff9"/><stop offset=".75" stop-color="#a9e1d7"/><stop offset="1" stop-color="#f7fff9"/>
+ </radialGradient>
+ <radialGradient id="glint">
+  <stop stop-color="#fff"/><stop offset=".4" stop-color="#58f4bf" stop-opacity=".93"/><stop offset="1" stop-color="#58f4bf" stop-opacity="0"/>
+ </radialGradient>
+</defs>
+<path fill="url(#enamel)" stroke="url(#glaze)" stroke-width="4" d="M51 18C64 18 75 4 87 19C99 34 86 51 84 61C80 81 75 95 66 95C57 95 63 65 51 65C39 65 44 95 35 95C25 95 20 73 18 60C16 47 4 32 16 18C27 6 39 18 51 18Z"/>
+<path fill="#148b79" opacity=".36" d="M32 19C58 31 69 7 81 22Q77 18 64 25Q46 34 32 19Z"/>
+<path fill="#fff" d="M74 59Q91 23 69 30Q88 14 86 35Q84 48 74 59ZM24 55Q25 73 33 86Q26 83 24 55Z"/>
+<circle cx="23" cy="20" r="23" fill="url(#glint)"/>
+<path fill="#fff" stroke="#36d6ac" stroke-width="1" d="M23 0Q25 17 43 20Q25 22 23 41Q20 23 2 20Q20 17 23 0Z"/></g>
 </g>
 </svg>

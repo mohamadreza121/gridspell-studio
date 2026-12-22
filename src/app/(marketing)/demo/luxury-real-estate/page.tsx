@@ -6,7 +6,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = {
   icons: null,
   ...createPageMetadata({
-    title: "Luxury Real Estate Landing Page Demo",
+    title: "Morrow Private Realty — Luxury Real Estate Landing Page Demo",
     description:
       "A cinematic luxury real estate landing page with a video-led hero, curated residences, lifestyle storytelling, private advisory, and showing-focused calls to action.",
     path: "/demo/luxury-real-estate",

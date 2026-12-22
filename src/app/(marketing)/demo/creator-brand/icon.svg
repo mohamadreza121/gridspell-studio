@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Nora Vale">
-<g fill="#2f1a12"><g transform="rotate(29 44 50)"><path fill="#c18218" d="M31 25V8Q31 4 35 4H54Q58 4 58 8V25ZM28 29H61V36H28ZM32 40H57L65 66Q55 72 47 93V65A6 6 0 1 0 42 65V93Q34 72 24 66Z"/></g>
+<g id="reverse" fill="#2f1a12" color="#2f1a12">
+<g transform="translate(9)"><g transform="rotate(29 44 50)"><path fill="#c18218" d="M31 25V8Q31 4 35 4H54Q58 4 58 8V25ZM28 29H61V36H28ZM32 40H57L65 66Q55 72 47 93V65A6 6 0 1 0 42 65V93Q34 72 24 66Z"/></g>
 <path d="M23 90Q33 105 63 84" stroke="currentColor" stroke-width="3" fill="none"/></g>
+</g>
 </svg>

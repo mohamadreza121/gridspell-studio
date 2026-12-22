@@ -1,3 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Pulse Drip">
-<g fill="#fff"><defs><linearGradient id="juice" x2="0.3" y2="1"><stop stop-color="#ff4fb7"/><stop offset="1" stop-color="#934bff"/></linearGradient></defs><path fill="url(#juice)" fill-rule="evenodd" d="M69 1C51 24 10 48 12 73C15 107 72 106 78 68C82 44 64 32 69 1ZM57 30 23 71 44 67 34 98 70 54 50 58Z"/></g>
+<g id="reverse" fill="#fff" color="#fff">
+<defs><linearGradient id="juice" x1=".25" x2=".7" y2="1">
+ <stop stop-color="#ff53ba"/><stop offset="1" stop-color="#a567ff"/>
+</linearGradient></defs>
+<path fill="url(#juice)" d="M13 59C18 39 46 17 60 1C58 26 84 36 86 55H69L64 46L55 58L48 27L34 59ZM12 66H39L46 49L52 78L64 60L67 63H86C83 108 13 112 12 66Z"/>
+</g>
 </svg>

@@ -1,4 +1,4 @@
-name: Render landing previews for PR 113
+name: Render revised wordmarks for PR 113
 on:
   push:
     branches: [codex/landing-identities]

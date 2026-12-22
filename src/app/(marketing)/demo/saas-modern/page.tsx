@@ -149,7 +149,7 @@ function TerminalNavbar() {
         <div className="flex flex-wrap items-center gap-2 text-white/50">
           <Link href="/landing-pages" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-white/45 transition hover:text-cyan-200">
             <ArrowLeft className="h-3.5 w-3.5" />
-            cd ../gallery
+            <span><span className="hidden sm:inline">cd ../</span>gallery</span>
           </Link>
           <span className="order-first mr-2"><DemoLogo name="flowpilot" /></span>
           <span className="basis-full md:hidden" />

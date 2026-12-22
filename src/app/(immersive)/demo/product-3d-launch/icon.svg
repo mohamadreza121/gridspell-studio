@@ -1,3 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Veyrn">
-<g fill="#f1dfbd"><g fill="none" stroke="#e49760" stroke-width="3"><circle cx="50" cy="50" r="35"/><path d="M3 50H22M78 50H97M50 4V20M50 80V96M24 24 35 35M76 24 65 35M24 76 35 65M76 76 65 65"/></g><path fill="#ff9254" d="M11 22 43 43 50 68 57 43 89 22 50 93Z"/><path fill="#efd09a" d="M50 15 55 36 67 40 55 44 50 57 45 44 33 40 45 36Z"/></g>
+<g id="reverse" fill="#f1dfbd" color="#f1dfbd">
+<g fill="none" stroke="#e49760" stroke-width="3"><circle cx="50" cy="50" r="35"/><path d="M3 50H22M78 50H97M50 4V20M50 80V96M24 24 35 35M76 24 65 35M24 76 35 65M76 76 65 65"/></g><path fill="#ff9254" d="M6 17H34L50 66L66 17H94L83 25L53 88H47L17 25Z"/><path fill="#efd09a" d="M50 15 55 36 67 40 55 44 50 57 45 44 33 40 45 36Z"/>
+</g>
 </svg>

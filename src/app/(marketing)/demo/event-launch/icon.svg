@@ -1,3 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Signal Live">
-<g fill="#fff"><g fill="none" stroke-width="6" transform="translate(10) skewX(-12)"><path stroke="#dfff34" d="M17 54A44 44 0 0 1 61 10H91M24 52A34 34 0 0 1 58 18H91M31 50A24 24 0 0 1 55 26H91M38 48A14 14 0 0 1 52 34H91"/><path stroke="#aa62ff" d="M83 46A44 44 0 0 1 39 90H9M76 48A34 34 0 0 1 42 82H9M69 50A24 24 0 0 1 45 74H9M62 52A14 14 0 0 1 48 66H9"/></g></g>
+<g id="reverse" fill="#fff" color="#fff">
+<defs><linearGradient id="frequency" x1="0" x2="1" y2=".36">
+ <stop stop-color="#dfff34"/><stop offset=".39" stop-color="#78e8d5"/><stop offset=".7" stop-color="#ad8dff"/><stop offset="1" stop-color="#ff6aae"/>
+</linearGradient></defs>
+<path d="M7 44V57M21 28V72M35 10V90M49 36V64M63 18V82M77 30V70M91 45V55" fill="none" stroke="url(#frequency)" stroke-width="10" stroke-linecap="round"/>
+</g>
 </svg>
